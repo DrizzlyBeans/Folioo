@@ -334,7 +334,21 @@
       </article>
     </section>
     <section class="view" id="view-settings">
-      <div class="section-head"><div><h2>Settings</h2><p>Manage your local financial data and backups.</p></div></div>
+      <div class="section-head"><div><h2>Settings</h2><p>Manage your account and data.</p></div></div>
+      <article class="card settings-backup" id="cloudPanel">
+        <div class="chart-header"><div><h2>Account &amp; automatic history</h2><p>Sign in once to save your portfolio history privately across devices.</p></div></div>
+        <div class="field-grid" id="cloudLoginFields">
+          <div class="field"><label for="cloudEmail">Email address</label><input id="cloudEmail" type="email" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+          <div class="field"><label for="cloudPassword">Account password</label><input id="cloudPassword" type="password" autocomplete="current-password" minlength="12"></div>
+        </div>
+        <div class="footer-actions" id="cloudLoginActions"><button type="button" class="btn primary" id="cloudSignIn">Sign in</button><button type="button" class="btn small" id="cloudSignUp">Create account</button></div>
+        <div id="cloudUnlockFields" class="hide">
+          <div class="footer-actions"><button type="button" class="btn small" id="cloudSyncNow">Sync now</button><button type="button" class="btn small" id="cloudSignOut">Sign out</button></div>
+        </div>
+        <p class="small-copy" id="cloudStatus" role="status" aria-live="polite">Not signed in. Your local data is retained.</p>
+        <p class="small-copy">Your profile is stored in your account, protected by account access controls and encrypted transport, not a separate encryption passphrase. Daily server valuations use the last synced quantities and available prices. Local data remains accessible on this device.</p>
+      </article>
+      <details class="card settings-backup"><summary>Advanced data and backup options</summary>
       <section class="card import-panel" id="importPanel" aria-labelledby="importHeading">
     <h2 id="importHeading">Import financial data</h2>
     <p class="small-copy">Select the private profile saved in Files. Your data is read on this device and is not uploaded. Import replaces balances and budget, but merges chart history, keeping your existing record on overlapping dates. A recovery copy is saved before import.</p>
@@ -351,23 +365,10 @@
         <div class="field"><label for="backupPassphrase">Backup passphrase (encrypted export / import)</label><input type="password" id="backupPassphrase" autocomplete="new-password" placeholder="At least 12 characters"><small>Only used on this device. Keep it in your password manager; it cannot be recovered.</small></div>
         <div class="footer-actions"><button class="btn primary" type="button" id="encryptedExportBtn">Export encrypted backup</button><button class="btn small" type="button" id="exportBtn">Export unencrypted JSON</button></div>
         <div class="footer-actions"><button class="btn small" type="button" id="restoreLatestBtn">Restore automatic recovery</button><button class="btn small" type="button" id="restoreCheckpointBtn">Undo last import / reset</button><button class="btn small" type="button" id="persistBtn">Request protected storage</button><button class="expense-remove" type="button" id="resetBtn">Reset this device</button></div>
-        <p class="small-copy" id="protectionStatus" role="status" aria-live="polite">Checking local recovery storage…</p><p class="small-copy">Save an encrypted backup in Files → iCloud Drive. Local recovery copies do not survive clearing all website data. Cloud backup is available below.</p>
+        <p class="small-copy" id="protectionStatus" role="status" aria-live="polite">Checking local recovery storage…</p><p class="small-copy">Save an encrypted backup in Files → iCloud Drive. Local recovery copies do not survive clearing all website data. Account sync is available above.</p>
       </article>
-      <article class="card settings-backup" id="cloudPanel">
-        <div class="chart-header"><div><h2>Private cloud backup</h2><p>Encrypted before upload. Access is restricted to your own account.</p></div></div>
-        <div class="field-grid" id="cloudLoginFields">
-          <div class="field"><label for="cloudEmail">Email address</label><input id="cloudEmail" type="email" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
-          <div class="field"><label for="cloudPassword">Account password</label><input id="cloudPassword" type="password" autocomplete="current-password" minlength="12"></div>
-        </div>
-        <div class="footer-actions" id="cloudLoginActions"><button type="button" class="btn primary" id="cloudSignIn">Sign in</button><button type="button" class="btn small" id="cloudSignUp">Create account</button></div>
-        <div id="cloudUnlockFields" class="hide">
-          <div class="field"><label for="cloudPassphrase">Separate encryption passphrase (12+ characters)</label><input type="password" id="cloudPassphrase" autocomplete="off" minlength="12"><small>Use the same passphrase on every device. It is never sent to the server and cannot be recovered.</small></div>
-          <div class="footer-actions" style="margin-top:10px"><button type="button" class="btn primary" id="cloudConnect">Unlock and enable backup</button><button type="button" class="btn small" id="cloudSyncNow">Back up now</button><button type="button" class="btn small" id="cloudSignOut">Sign out</button></div>
-        </div>
-        <p class="small-copy" id="cloudStatus" role="status" aria-live="polite">Not signed in. No financial data has been sent.</p>
-        <p class="small-copy">Automatic backups run while Folioo is open and unlocked. When you reopen, sign in and unlock again. Cloud login protects the remote backup, not the local dashboard. Keep an independent encrypted export too.</p>
-      </article>
-      <div class="data-note">Your financial data is stored locally in this browser. Keep exported backups private.</div>
+      </details>
+      <div class="data-note">Your financial data is stored locally and synced privately when signed in. Keep exported backups private.</div>
     </section>
   </main>
 
@@ -763,40 +764,50 @@
   }
   const CLOUD_URL='https://kpvvrsurqtfrggmgngof.supabase.co';
   const CLOUD_KEY='sb_publishable_ZRlgWbLbrGVPgiMQcynkFw_c6jy-rGV';
-  let cloudSession=null,cloudSecret=null,cloudRevision=null,cloudBusy=false,cloudTimer=null,cloudLastRaw=null,cloudDirty=false;
+  const SESSION_KEY=STORAGE_KEY+'-account-session';
+  const OWNER_KEY=STORAGE_KEY+'-account-owner';
+  let cloudSession=null,cloudEnabled=false,cloudRevision=null,cloudBusy=false,cloudTimer=null,cloudLastRaw=null,cloudDirty=false;
   function cloudMessage(message){document.getElementById('cloudStatus').textContent=message;}
-  function cloudUI(){const logged=!!cloudSession;document.getElementById('cloudLoginFields').classList.toggle('hide',logged);document.getElementById('cloudLoginActions').classList.toggle('hide',logged);document.getElementById('cloudUnlockFields').classList.toggle('hide',!logged);document.getElementById('cloudSyncNow').disabled=!cloudSecret;}
+  function cloudUI(){const logged=!!cloudSession;document.getElementById('cloudLoginFields').classList.toggle('hide',logged);document.getElementById('cloudLoginActions').classList.toggle('hide',logged);document.getElementById('cloudUnlockFields').classList.toggle('hide',!logged);}
   async function cloudRequest(path,method='GET',body=null,auth=false,extra={}){
     const headers={apikey:CLOUD_KEY,'Content-Type':'application/json',...extra};if(auth){if(!cloudSession?.access_token)throw Error('Sign in first.');headers.Authorization='Bearer '+cloudSession.access_token;}
     const r=await fetch(CLOUD_URL+path,{method,headers,cache:'no-store',...(body===null?{}:{body:JSON.stringify(body)})});let data=null;const raw=await r.text();if(raw){try{data=JSON.parse(raw);}catch(e){}}
     if(!r.ok){const error=new Error(data?.msg||data?.message||data?.error_description||data?.error||'Cloud request failed ('+r.status+').');error.status=r.status;throw error;}return data;
   }
-  function acceptCloudSession(data){if(!data?.access_token||!data?.user?.id)throw Error('No authenticated session returned.');cloudSession={access_token:data.access_token,refresh_token:data.refresh_token,user:data.user,expiresAt:Date.now()+Number(data.expires_in||3600)*1000};}
+  function acceptCloudSession(data){if(!data?.access_token||!data?.user?.id)throw Error('No authenticated session returned.');cloudSession={access_token:data.access_token,refresh_token:data.refresh_token,user:{id:data.user.id,email:data.user.email},expiresAt:Date.now()+Number(data.expires_in||3600)*1000};try{localStorage.setItem(SESSION_KEY,JSON.stringify(cloudSession));}catch(e){}}
+  function forgetCloudSession(){cloudSession=null;try{localStorage.removeItem(SESSION_KEY);}catch(e){}cloudUI();}
   async function ensureCloudSession(){if(!cloudSession)throw Error('Sign in first.');if(Date.now()<cloudSession.expiresAt-60000)return;if(!cloudSession.refresh_token)throw Error('Session expired. Sign in again.');const data=await cloudRequest('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:cloudSession.refresh_token});acceptCloudSession(data);}
   async function cloudLogin(create){
-    if(cloudBusy)return;const email=document.getElementById('cloudEmail').value.trim(),field=document.getElementById('cloudPassword');if(!email||field.value.length<12){cloudMessage('Enter an email and an account password of at least 12 characters.');return;}cloudBusy=true;
-    try{const data=await cloudRequest(create?'/auth/v1/signup':'/auth/v1/token?grant_type=password','POST',{email,password:field.value});field.value='';if(data?.access_token){acceptCloudSession(data);cloudUI();cloudMessage('Signed in. Enter your separate encryption passphrase to enable cloud backup.');}else{cloudMessage('Account requested. Confirm your email, then return here and sign in.');}}catch(e){cloudMessage('Account request failed: '+e.message);}finally{cloudBusy=false;}
+    if(cloudBusy)return;const email=document.getElementById('cloudEmail').value.trim(),field=document.getElementById('cloudPassword');if(!email||field.value.length<12){cloudMessage('Enter your Folioo email and password (12+ characters).');return;}cloudBusy=true;
+    try{const data=await cloudRequest(create?'/auth/v1/signup':'/auth/v1/token?grant_type=password','POST',{email,password:field.value});field.value='';if(data?.access_token){acceptCloudSession(data);cloudUI();}else{cloudMessage('Confirm your email, then sign in.');}}catch(e){cloudMessage('Sign-in failed: '+e.message);}finally{cloudBusy=false;}if(cloudSession)await cloudEnable();
   }
-  async function cloudRead(){await ensureCloudSession();const result=await cloudRequest('/rest/v1/folioo_backups?select=envelope,revision,updated_at&user_id=eq.'+encodeURIComponent(cloudSession.user.id),'GET',null,true);if(!Array.isArray(result)||result.length>1)throw Error('Unexpected backup response.');return result[0]||null;}
-  function stopCloudBackup(){clearTimeout(cloudTimer);cloudTimer=null;cloudSecret=null;cloudRevision=null;cloudLastRaw=null;cloudDirty=false;cloudUI();}
+  async function cloudRead(){await ensureCloudSession();const result=await cloudRequest('/rest/v1/folioo_profiles?select=profile,revision,updated_at&user_id=eq.'+encodeURIComponent(cloudSession.user.id),'GET',null,true);if(!Array.isArray(result)||result.length>1)throw Error('Unexpected backup response.');return result[0]||null;}
+  async function loadCloudDays(){
+    const user=encodeURIComponent(cloudSession.user.id);let offset=0;for(;;){const rows=await cloudRequest('/rest/v1/folioo_daily?select=day,value,assets&user_id=eq.'+user+'&order=day.asc&limit=500&offset='+offset,'GET',null,true);if(!Array.isArray(rows))throw Error('Invalid daily history.');const history=[],assets={};for(const row of rows){if(typeof row.day!=='string'||!Number.isFinite(Number(row.value)))continue;history.push({date:row.day,value:Number(row.value)});for(const [id,value] of Object.entries(row.assets||{})){if((id==='isa'||id==='tao'||/^asset-[a-z0-9-]+$/i.test(id))&&Number.isFinite(Number(value))){(assets[id]??=[]).push({date:row.day,value:Number(value)});}}}state.history=mergePoints(state.history,history);for(const id of Object.keys(assets))state.assetHistory[id]=mergePoints(state.assetHistory[id],assets[id]);if(rows.length<500)break;offset+=500;}
+  }
+  function stopCloudBackup(){clearTimeout(cloudTimer);cloudTimer=null;cloudEnabled=false;cloudRevision=null;cloudLastRaw=null;cloudDirty=false;cloudUI();}
   async function cloudEnable(){
-    if(cloudBusy||!cloudSession)return;const field=document.getElementById('cloudPassphrase'),pass=field.value;if(pass.length<12){cloudMessage('Enter your encryption passphrase of at least 12 characters.');return;}cloudBusy=true;
-    try{const row=await cloudRead();if(row){const remote=await decryptBackup(row.envelope,pass);if(!remote||typeof remote!=='object'||!Array.isArray(remote.expenses)||!('isaValue' in remote))throw Error('Invalid decrypted backup.');if(!confirm('A cloud backup exists. Restore its balances and budget, while preserving your local chart history?')){cloudMessage('Cloud backup unchanged. Export local data first if you need to retain local balances.');return;}if(hasFinancialData(state))await checkpoint();state=mergeHistories(normalise(remote),state);cloudRevision=row.revision;recoveryReady=true;saveState();renderAll();}else{if(!hasFinancialData(state))throw Error('No local financial data to back up yet. Import your profile first.');if(!confirm('Create an encrypted cloud backup of your current financial data?'))return;cloudRevision=null;}
-      cloudSecret=pass;field.value='';cloudLastRaw=null;cloudDirty=true;cloudUI();cloudMessage('Unlocked. Preparing encrypted backup.');
-    }catch(e){stopCloudBackup();cloudMessage('Could not unlock cloud backup. Check the passphrase and account. '+(e.status?('HTTP '+e.status):e.name==='OperationError'?'Incorrect passphrase or damaged backup.':e.message));}finally{cloudBusy=false;if(cloudSecret)await cloudFlush();}
+    if(cloudBusy||!cloudSession)return;cloudBusy=true;
+    try{await ensureCloudSession();const owner=localStorage.getItem(OWNER_KEY);if(owner&&owner!==cloudSession.user.id){throw Error('This device contains another account’s local data. Sign out and use a separate browser profile.');}
+      const row=await cloudRead();if(row){const remote=row.profile;if(!remote||!Array.isArray(remote.expenses)||!('isaValue' in remote))throw Error('Invalid cloud profile.');if(hasFinancialData(state)&&!owner&&!confirm('Link this device’s existing chart history to your account? Cloud balances will be restored.')){stopCloudBackup();return;}
+        if(hasFinancialData(state))await checkpoint();state=mergeHistories(normalise(remote),state);cloudRevision=row.revision;recoveryReady=true;
+      }else{if(hasFinancialData(state)&&!owner&&!confirm('Save this device’s financial data privately to your Folioo account? No separate encryption passphrase is used.')){stopCloudBackup();return;}cloudRevision=null;}
+      localStorage.setItem(OWNER_KEY,cloudSession.user.id);await loadCloudDays();cloudEnabled=true;cloudLastRaw=null;cloudDirty=true;saveState();renderAll();cloudMessage('Signed in. Automatic sync enabled.'); 
+    }catch(e){stopCloudBackup();if(e.status===401||e.status===403)forgetCloudSession();cloudMessage('Sync paused: '+e.message+' Your local data is retained.');}finally{cloudBusy=false;if(cloudEnabled)await cloudFlush();}
   }
-  function queueCloudBackup(){if(!cloudSecret||!cloudSession||!hasFinancialData(state))return;cloudDirty=true;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>cloudFlush(),2500);}
+  function queueCloudBackup(){if(!cloudEnabled||!cloudSession||!hasFinancialData(state))return;cloudDirty=true;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>cloudFlush(),800);}
   async function cloudFlush(force=false){
-    if(!cloudSession||!cloudSecret||cloudBusy)return;if(!hasFinancialData(state)){cloudMessage('No financial data to upload. Existing remote backup retained.');return;}clearTimeout(cloudTimer);cloudTimer=null;const raw=JSON.stringify(state);if(raw===cloudLastRaw&&!force){cloudDirty=false;return;}cloudBusy=true;cloudDirty=false;cloudMessage('Encrypting and saving…');
-    try{await ensureCloudSession();const envelope=await encryptBackup(JSON.parse(raw),cloudSecret);const user=cloudSession.user.id;let result;
-      if(cloudRevision===null){result=await cloudRequest('/rest/v1/folioo_backups','POST',{user_id:user,envelope,revision:1,updated_at:new Date().toISOString()},true,{Prefer:'return=representation'});}
-      else{result=await cloudRequest('/rest/v1/folioo_backups?user_id=eq.'+encodeURIComponent(user)+'&revision=eq.'+encodeURIComponent(cloudRevision),'PATCH',{envelope,revision:Number(cloudRevision)+1,updated_at:new Date().toISOString()},true,{Prefer:'return=representation'});}
-      if(!Array.isArray(result)||result.length!==1){const error=Error('Backup changed on another device. Unlock again to merge history safely.');error.status=409;throw error;}
-      cloudRevision=result[0].revision;cloudLastRaw=raw;cloudMessage('Encrypted cloud backup saved '+new Date().toLocaleString('en-GB')+'.');
-    }catch(e){if(e.status===409){stopCloudBackup();cloudMessage('Cloud version conflict. Unlock again before saving; no remote backup was overwritten.');}else if(e.status===401||e.status===403){stopCloudBackup();cloudSession=null;cloudUI();cloudMessage('Session expired or access denied. Sign in again.');}else{cloudDirty=true;cloudMessage('Backup not saved. Local data retained. Tap Back up now to retry.');}}
-    finally{cloudBusy=false;cloudUI();if(cloudSecret&&cloudDirty&&JSON.stringify(state)!==raw)queueCloudBackup();}
+    if(!cloudSession||cloudBusy)return;if(!cloudEnabled){if(force)await cloudEnable();return;}if(!hasFinancialData(state)){cloudMessage('No local financial data. Existing cloud records retained.');return;}clearTimeout(cloudTimer);cloudTimer=null;const raw=JSON.stringify(state);if(raw===cloudLastRaw&&!force){cloudDirty=false;return;}cloudBusy=true;cloudDirty=false;
+    try{await ensureCloudSession();const profile=JSON.parse(raw),user=cloudSession.user.id;let result;
+      if(cloudRevision===null)result=await cloudRequest('/rest/v1/folioo_profiles','POST',{user_id:user,profile,revision:1,updated_at:new Date().toISOString()},true,{Prefer:'return=representation'});
+      else result=await cloudRequest('/rest/v1/folioo_profiles?user_id=eq.'+encodeURIComponent(user)+'&revision=eq.'+encodeURIComponent(cloudRevision),'PATCH',{profile,revision:Number(cloudRevision)+1,updated_at:new Date().toISOString()},true,{Prefer:'return=representation'});
+      if(!Array.isArray(result)||result.length!==1){const error=Error('Cloud data changed on another device.');error.status=409;throw error;}
+      cloudRevision=result[0].revision;cloudLastRaw=raw;cloudMessage('Synced automatically · '+new Date().toLocaleString('en-GB')+'.');
+    }catch(e){if(e.status===409){stopCloudBackup();cloudMessage('Another device changed your cloud data. Tap Sync now to merge chart history and restore cloud balances.');}else if(e.status===401||e.status===403){stopCloudBackup();forgetCloudSession();cloudMessage('Session expired. Sign in again.');}else{cloudDirty=true;cloudMessage('Sync unavailable. Local history retained. Retrying when prices refresh.');}}
+    finally{cloudBusy=false;cloudUI();if(cloudEnabled&&cloudDirty&&JSON.stringify(state)!==raw)queueCloudBackup();}
   }
-  async function cloudLogout(){if(cloudBusy){cloudMessage('A cloud request is in progress. Try signing out again after it finishes.');return;}cloudBusy=true;try{if(cloudSession)await cloudRequest('/auth/v1/logout','POST',null,true);}catch(e){}finally{stopCloudBackup();cloudSession=null;cloudBusy=false;cloudUI();cloudMessage('Signed out. Remote encrypted backup retained.');}}
+  async function initCloud(){try{const saved=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');if(saved?.access_token&&saved?.user?.id){cloudSession=saved;cloudUI();await cloudEnable();}}catch(e){forgetCloudSession();}}
+  async function cloudLogout(){if(cloudBusy){cloudMessage('Sync is in progress. Try signing out again shortly.');return;}if(cloudEnabled)await cloudFlush();cloudBusy=true;try{if(cloudSession)await cloudRequest('/auth/v1/logout','POST',null,true);}catch(e){}finally{stopCloudBackup();forgetCloudSession();cloudBusy=false;cloudMessage('Signed out. Cloud history is retained.');}}
   function importStatus(message){document.getElementById('importStatus').textContent=message;toast(message);}
   async function importText(raw){
     try{
@@ -841,7 +852,6 @@
   document.getElementById('persistBtn').addEventListener('click',requestPersistence);
   document.getElementById('cloudSignIn').addEventListener('click',()=>cloudLogin(false));
   document.getElementById('cloudSignUp').addEventListener('click',()=>cloudLogin(true));
-  document.getElementById('cloudConnect').addEventListener('click',cloudEnable);
   document.getElementById('cloudSyncNow').addEventListener('click',()=>cloudFlush(true));
   document.getElementById('cloudSignOut').addEventListener('click',cloudLogout);
   document.getElementById('resetBtn').addEventListener('click',resetData);
@@ -849,8 +859,8 @@
     const el=e.target;
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
-  cloudUI();loadState();initRecovery();saveState();renderAll();refreshPrices(false);refreshIsa();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=12').then(reg=>reg.update()).catch(()=>{});
+  cloudUI();loadState();initRecovery();saveState();renderAll();initCloud();refreshPrices(false);refreshIsa();
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=13').then(reg=>reg.update()).catch(()=>{});
   setInterval(()=>{if(document.visibilityState==='visible'){refreshPrices(false);refreshIsa();}},5*60*1000);
 })();
 </script>
