@@ -102,6 +102,14 @@
     .toast.show{opacity:1;transform:translate(-50%,0)}
     .empty{color:var(--muted);font-size:12px}
     .hide{display:none!important}
+    .import-panel{scroll-margin-top:20px;margin-top:18px;display:grid;gap:12px}
+    .import-panel input[type=file],.import-panel textarea{width:100%;font-size:16px;color:var(--text);background:#0e1b22;border:1px solid #304751;border-radius:10px;padding:12px}
+    .import-panel textarea{min-height:90px;resize:vertical}
+    .import-panel h2{font-size:18px;margin:0}
+    .import-panel p{margin:0}
+    .import-panel .btn{justify-self:start}
+    a.btn{text-decoration:none}
+    #importStatus{min-height:1.3em;overflow-wrap:anywhere}
     @media(max-width:800px){.app{padding:17px 15px 35px}.hero{padding:23px 21px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}.forecast-grid{grid-template-columns:1fr 1fr}.forecast-grid .forecast-card:last-child{grid-column:span 2}}
     @media(max-width:520px){.topbar{margin-bottom:18px}.brand{font-size:19px}.brand-mark{width:33px;height:33px}.top-actions .btn{padding:8px 9px;font-size:10px}.hero{border-radius:21px;padding:20px 17px}.hero-main{align-items:flex-start;flex-direction:column;gap:12px}.price-status{text-align:left}.hero-stats{gap:10px}.hero-stat strong{font-size:16px}.hero-stat span{font-size:9px}.tabs{width:100%;justify-content:space-between}.tab{padding:9px 11px;font-size:11px}.grid,.grid.two{grid-template-columns:1fr 1fr;gap:9px}.card{padding:15px;border-radius:16px}.metric{font-size:22px}.card-head{font-size:10px}.card-icon{width:27px;height:27px}.legend{grid-template-columns:1fr}.field-grid{grid-template-columns:1fr}.forecast-grid{grid-template-columns:1fr}.forecast-grid .forecast-card:last-child{grid-column:auto}.section-head{align-items:flex-start;flex-direction:column}.debit-date{font-size:24px}.footer{align-items:flex-start;flex-direction:column}}
   </style>
@@ -111,7 +119,7 @@
   <header class="topbar">
     <div class="brand"><div class="brand-mark">F</div><div>folio<small>PERSONAL FINANCE</small></div></div>
     <div class="top-actions">
-      <button class="btn ghost" id="importTop">Import data</button>
+      <a class="btn ghost" id="importTop" href="#importPanel">Import data</a>
       <button class="btn primary" id="refreshBtn">Refresh prices</button>
     </div>
   </header>
@@ -232,13 +240,24 @@
     </section>
   </main>
 
+  <section class="card import-panel" id="importPanel" aria-labelledby="importHeading">
+    <h2 id="importHeading">Import financial data</h2>
+    <p class="small-copy">Select the private profile saved in Files. Your data is read on this device and is not uploaded. Import replaces your existing balances and budget.</p>
+    <label for="importFile">Choose your financial profile</label>
+    <input type="file" id="importFile">
+    <p class="small-copy">If the iPhone file picker is unavailable, paste your profile JSON below instead.</p>
+    <label for="importText">Paste backup JSON</label>
+    <textarea id="importText" placeholder="Paste your financial profile here" autocapitalize="off" spellcheck="false"></textarea>
+    <button class="btn primary" id="importPaste" type="button">Import pasted data</button>
+    <p id="importStatus" role="status" aria-live="polite">Ready to import.</p>
+  </section>
   <footer class="footer">
     <div>Folio · Personal tracker · Saved locally in this browser</div>
     <div class="footer-actions">
       <button class="btn small" id="exportBtn">Export backup</button>
-      <button class="btn small" id="importBtn">Import backup</button>
+      <a class="btn small" id="importBtn" href="#importPanel">Import backup</a>
       <button class="btn small ghost" id="resetBtn">Reset this device</button>
-      <input class="hide" type="file" id="importFile" accept="application/json,.json">
+
     </div>
   </footer>
 </div>
@@ -267,13 +286,14 @@
   const money = n => Number.isFinite(Number(n)) ? Number(n).toLocaleString('en-GB',{style:'currency',currency:'GBP',minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
   const num = v => v === '' || v === null || v === undefined ? 0 : Number(v);
   const safe = v => Number.isFinite(v) ? v : 0;
-  let state = structuredClone(BASE);
+  const clone = value => JSON.parse(JSON.stringify(value));
+  let state = clone(BASE);
   let storageAvailable = true;
   let liveUpdatedThisSession = false;
 
   function normalise(incoming) {
-    const merged = {...structuredClone(BASE), ...incoming};
-    merged.expenses = Array.isArray(incoming.expenses) ? incoming.expenses.map(x => ({...x,amount:safe(Number(x.amount))})) : structuredClone(BASE.expenses);
+    const merged = {...clone(BASE), ...incoming};
+    merged.expenses = Array.isArray(incoming.expenses) ? incoming.expenses.map(x => ({...x,amount:safe(Number(x.amount))})) : clone(BASE.expenses);
     if (!merged.expenses.some(x => x.id === 'isa')) merged.expenses.push({id:'isa',name:'Vanguard ISA direct debit',amount:num(merged.isaMonthly)});
     merged.isaMonthly = num(merged.isaMonthly);
     const isaRow = merged.expenses.find(x => x.id === 'isa');
@@ -443,16 +463,33 @@
     const blob=new Blob([JSON.stringify({...state,backupCreatedAt:new Date().toISOString()},null,2)],{type:'application/json'});
     const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='folio-finance-backup.json';a.click();URL.revokeObjectURL(url);toast('Backup exported. Keep it private.');
   }
-  function importBackup(file){
-    if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);state=normalise(parsed);saveState();renderAll();toast('Your finance data has been imported.');}catch(e){toast('That file could not be read as a Folio backup.');}};reader.readAsText(file);
+  function importStatus(message){document.getElementById('importStatus').textContent=message;toast(message);}
+  function importText(raw){
+    try{
+      const parsed=JSON.parse(String(raw).replace(/^\uFEFF/,''));
+      if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||!('isaValue' in parsed)||!('expenses' in parsed)||!Array.isArray(parsed.expenses))throw new Error('Not a Folioo profile');
+      const next=normalise(parsed);
+      if(!Number.isFinite(Number(next.isaValue))||!Number.isFinite(Number(next.isaMonthly)))throw new Error('Invalid financial values');
+      state=next;saveState();renderAll();
+      document.getElementById('importText').value='';
+      importStatus(storageAvailable?'Financial profile imported and saved on this device.':'Imported, but browser storage is unavailable. Export a backup before closing.');
+      if(storageAvailable){switchTab('overview');window.scrollTo({top:0,behavior:'smooth'});}
+    }catch(e){importStatus('Import failed. Choose a valid Folioo JSON profile or paste its full contents.');console.warn('Import error',e);}
   }
-  function resetData(){if(!confirm('Reset the finance data saved in this browser? Export a backup first if you need one.'))return;state=structuredClone(BASE);saveState();renderAll();toast('This device has been reset.');}
+  function importBackup(file){
+    if(!file){importStatus('No file selected.');return;}
+    document.getElementById('importStatus').textContent='Reading '+file.name+'…';
+    const reader=new FileReader();
+    reader.onload=()=>importText(reader.result);
+    reader.onerror=()=>importStatus('Could not read this file. Save it to Files first or use the paste option.');
+    reader.readAsText(file);
+  }
+  function resetData(){if(!confirm('Reset the finance data saved in this browser? Export a backup first if you need one.'))return;state=clone(BASE);saveState();renderAll();toast('This device has been reset.');}
 
   document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
   document.getElementById('refreshBtn').addEventListener('click',()=>refreshPrices(true));
-  document.getElementById('importTop').addEventListener('click',()=>document.getElementById('importFile').click());
-  document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
   document.getElementById('importFile').addEventListener('change',e=>{importBackup(e.target.files[0]);e.target.value='';});
+  document.getElementById('importPaste').addEventListener('click',()=>importText(document.getElementById('importText').value));
   document.getElementById('exportBtn').addEventListener('click',exportBackup);
   document.getElementById('resetBtn').addEventListener('click',resetData);
   document.addEventListener('change',e=>{
@@ -463,7 +500,7 @@
     }
   });
   loadState();renderAll();refreshPrices(false);
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=2').then(reg=>reg.update()).catch(()=>{});
   setInterval(()=>{if(document.visibilityState==='visible')refreshPrices(false);},5*60*1000);
 })();
 </script>
