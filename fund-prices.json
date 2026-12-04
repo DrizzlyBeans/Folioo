@@ -15,6 +15,13 @@
       "nav": 1.5919999999999999,
       "source": "https://www.fidelity.co.uk/factsheet-data/factsheet/GB00B0CNH387-legal--general-glb-hlthpharm-ind-i-acc/performance"
     },
+    "GB00B3TYHH97": {
+      "currency": "GBP",
+      "date": "2026-12-03",
+      "name": "Vanguard LifeStrategy 60% GBP Acc",
+      "nav": 302.3943,
+      "source": "https://www.vanguard.co.uk/professional/product/fund/lifestrategy/9241/lifestrategy-60-equity-fund-accumulation-shares"
+    },
     "GB00B4PQW151": {
       "currency": "GBP",
       "date": "2026-12-03",
@@ -28,6 +35,13 @@
       "name": "Vanguard US Equity Index GBP Acc",
       "nav": 1288.2259,
       "source": "https://www.vanguard.co.uk/professional/product/fund/equity/9218/us-equity-index-fund-gbp-acc"
+    },
+    "GB00BZ82ZY13": {
+      "currency": "GBP",
+      "date": "2026-12-03",
+      "name": "Vanguard Global Emerging Markets Fund GBP Acc",
+      "nav": 315.4616,
+      "source": "https://www.vanguard.co.uk/professional/product/fund/equity/9413/global-emerging-markets-gbp-accumulation-shares"
     }
   }
 }
