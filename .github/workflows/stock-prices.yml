@@ -1,0 +1,33 @@
+name: Public US stock reference prices
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/update_stock_prices.py'
+      - '.github/workflows/stock-prices.yml'
+  schedule:
+    - cron: '37 13 * * 1-6'
+permissions:
+  contents: write
+concurrency:
+  group: folioo-stock-prices
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/update_stock_prices.py
+      - run: |
+          git config user.name "Folioo public data bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add stock-prices.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update IEX historical reference prices"
+            git pull --rebase
+            git push
+          fi
