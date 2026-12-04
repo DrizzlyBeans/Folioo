@@ -1,4 +1,19 @@
 {
   "format": "folioo-fund-nav-v1",
-  "quotes": {}
+  "quotes": {
+    "GB00B4PQW151": {
+      "currency": "GBP",
+      "date": "2026-12-03",
+      "name": "Vanguard LifeStrategy 80% GBP Acc",
+      "nav": 388.717,
+      "source": "https://www.vanguard.co.uk/professional/product/fund/lifestrategy/9244/lifestrategy-80-equity-fund-gbp-acc"
+    },
+    "GB00B5B71Q71": {
+      "currency": "GBP",
+      "date": "2026-12-03",
+      "name": "Vanguard US Equity Index GBP Acc",
+      "nav": 1288.2259,
+      "source": "https://www.vanguard.co.uk/professional/product/fund/equity/9218/us-equity-index-fund-gbp-acc"
+    }
+  }
 }
