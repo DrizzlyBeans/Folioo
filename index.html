@@ -192,6 +192,20 @@
     .budget-comparison{font-size:13px;font-weight:700;margin:7px 0 10px;font-variant-numeric:tabular-nums}
     .budget-meter{height:5px;border-radius:999px;background:var(--budget-track);overflow:hidden;margin:0 0 10px}
     .budget-meter i{display:block;height:100%;width:0;background:var(--budget-fill);border-radius:999px;transition:width .2s ease}
+    .privacy-toggle{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.privacy-toggle[aria-pressed="true"]{color:var(--accent2);border-color:#315c49;background:#14251e}
+    .isa-split{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.isa-split>div{display:grid;gap:5px;background:#0c100e;border:1px solid var(--line);border-radius:8px;padding:9px;min-width:0}.isa-split span{font-size:11px;color:var(--muted)}.isa-split strong{font-size:17px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.isa-actions{margin-top:10px}.isa-settle{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:8px}.isa-settle summary{cursor:pointer;font-size:13px;font-weight:650}
+    .privacy-mode #totalAssets,.privacy-mode .metric,.privacy-mode .chart-summary strong,.privacy-mode .holding-value strong,.privacy-mode .donut-center strong,.privacy-mode .legend-item strong,.privacy-mode .legend-pct,.privacy-mode #overviewIncome,.privacy-mode #overviewExpenses,.privacy-mode #annualIsa,.privacy-mode #debitAmount,.privacy-mode #budgetTotal,.privacy-mode .isa-split strong,.privacy-mode .bar-value,.privacy-mode #forecastTable td:not(:first-child){position:relative;color:transparent!important;user-select:none}
+    .privacy-mode #totalAssets::after,.privacy-mode .metric::after,.privacy-mode .chart-summary strong::after,.privacy-mode .holding-value strong::after,.privacy-mode .donut-center strong::after,.privacy-mode .legend-item strong::after,.privacy-mode .legend-pct::after,.privacy-mode #overviewIncome::after,.privacy-mode #overviewExpenses::after,.privacy-mode #annualIsa::after,.privacy-mode #debitAmount::after,.privacy-mode #budgetTotal::after,.privacy-mode .isa-split strong::after,.privacy-mode .bar-value::after,.privacy-mode #forecastTable td:not(:first-child)::after{content:'••••••';position:absolute;inset:0;color:var(--muted);text-align:center;pointer-events:none}
+    .privacy-mode .holding-value span,.privacy-mode #chartChange,.privacy-mode #assetChartChange,.privacy-mode #nextDebitCountdown,.privacy-mode #budgetComparison,.privacy-mode #portfolioTaoSub,.privacy-mode #isaQuoteStatus,.privacy-mode #priceStatus,.privacy-mode #priceTimestamp,.privacy-mode .extra-asset .small-copy,.privacy-mode .forecast-card .submetric,.privacy-mode #isaCashStatus,.privacy-mode #investmentStatus,.privacy-mode #expenseStatus,.privacy-mode .cash-track,.privacy-mode .budget-meter,.privacy-mode #toast{visibility:hidden!important}
+    .privacy-mode input,.privacy-mode textarea,.privacy-mode select{visibility:hidden!important}
+    .privacy-mode .performance-chart,.privacy-mode #forecastChart{position:relative}
+    .privacy-mode .performance-chart svg,.privacy-mode #forecastChart>*{visibility:hidden!important}
+    .privacy-mode .performance-chart::after,.privacy-mode #forecastChart::after{content:'Chart hidden';position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:12px}
+    .privacy-mode #allocationBar{background:#252c29!important}
+    .privacy-mode .budget-outgoings-card{background:var(--panel);border-color:var(--line);--budget-color:var(--muted)}
+    .privacy-mode #view-settings>*:not(.section-head){display:none}
+    .privacy-mode #view-settings::after{content:'Settings hidden in privacy mode.';display:block;padding:20px;color:var(--muted)}
+    @media(max-width:580px){.privacy-toggle{padding:8px 8px!important}.privacy-toggle svg{width:15px;height:15px}.privacy-toggle span{font-size:10px}}
   </style>
 </head>
 <body>
@@ -199,6 +213,7 @@
   <header class="topbar">
     <div class="brand"><div class="brand-mark">F</div><div>folioo<small>PORTFOLIO DASHBOARD</small></div></div>
     <div class="top-actions">
+      <button class="btn ghost privacy-toggle" id="privacyToggle" type="button" aria-pressed="false" aria-label="Hide financial figures"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="privacySlash" d="M3 3l18 18" style="display:none"/></svg><span id="privacyToggleText">Hide</span></button>
       <button class="btn primary" id="refreshBtn">Refresh prices</button>
     </div>
   </header>
@@ -210,7 +225,7 @@
     <button class="tab" data-tab="forecast">Forecast</button>
     <button class="tab" data-tab="settings">Settings</button>
   </nav>
-  <section class="hero" aria-label="Total portfolio value">
+  <section class="hero" id="balanceHero" aria-label="Total portfolio value">
     <div class="hero-main"><h1 id="totalAssets">£—</h1></div>
   </section>
   <main>
@@ -229,7 +244,7 @@
       </div>
       <div class="section-head"><div><h2>Your holdings</h2><p>Latest available valuations</p></div><span class="pill neutral" id="snapshotStatus">Initial setup required</span></div>
       <div class="holdings-grid">
-        <article class="card holding"><div class="holding-icon vanguard-icon">V</div><div class="holding-name"><strong>Vanguard ISA</strong><span>Global All Cap · Acc</span></div><div class="holding-value"><strong id="overviewIsa">£—</strong><span id="overviewIsaQuote">Awaiting daily price</span><button type="button" class="btn small ghost" id="isaChartLink">Chart</button></div></article>
+        <article class="card holding"><div class="holding-icon vanguard-icon">V</div><div class="holding-name"><strong>Vanguard ISA</strong><span>Global All Cap · Acc</span></div><div class="holding-value"><strong id="overviewIsa">£—</strong><span id="overviewIsaQuote">Awaiting daily price</span><span id="overviewIsaCash"></span><button type="button" class="btn small ghost" id="isaChartLink">Chart</button></div></article>
         <article class="card holding"><div class="holding-icon tao-icon">τ</div><div class="holding-name"><strong>Bittensor</strong><span>TAO · Crypto</span></div><div class="holding-value"><strong id="overviewTao">£—</strong><span id="overviewTaoSub">Waiting for price</span><button type="button" class="btn small ghost" id="taoChartLink">Chart</button></div></article>
       </div>
       <div class="holdings-grid" id="extraOverview" style="margin-top:9px"></div>
@@ -251,16 +266,22 @@
       <div class="grid two">
         <article class="card asset-card">
           <div class="card-head"><span>Vanguard Stocks & Shares ISA</span><span class="card-icon">ISA</span></div>
-          <div class="metric" id="portfolioIsaValue">£—</div>
+          <div class="metric" id="portfolioIsaValue">£—</div><div class="isa-split"><div><span>Invested fund</span><strong id="isaInvestedDisplay">£—</strong></div><div><span>Cash awaiting investment</span><strong id="isaCashDisplay">£—</strong></div></div>
           <div class="submetric">FTSE Global All Cap Index Fund · Accumulation</div>
           <div class="submetric" id="isaQuoteStatus">Awaiting daily fund price</div>
           <div class="field-grid" style="margin-top:12px">
-            <div class="field"><label for="isaValue">Last confirmed ISA value (£)</label><input id="isaValue" type="number" min="0" step="0.01" data-field="isaValue"></div>
+            <div class="field"><label for="isaValue">Last confirmed fund value (£, excluding cash)</label><input id="isaValue" type="number" min="0" step="0.01" data-field="isaValue"></div>
             <div class="field"><label for="isaUnits">Confirmed fund units held</label><input id="isaUnits" type="number" min="0" step="0.0001" data-field="isaUnits"></div>
             <div class="field"><label for="isaMonthly">Monthly direct debit (£)</label><input id="isaMonthly" type="number" min="0" step="1" data-field="isaMonthly"></div>
             <div class="field"><label for="isaDay">Debit day each month</label><input id="isaDay" type="number" min="1" max="28" step="1" data-field="isaDay"></div>
           </div>
-          <div class="asset-footer">Daily value = confirmed units × latest published GBP NAV. Update your confirmed units after each purchase. Direct debits are included in forecasts, not counted as completed purchases.</div>
+          <div class="field" style="margin-top:12px"><label for="isaCash">Current uninvested ISA cash (£)</label><input id="isaCash" type="number" min="0" step="0.01" inputmode="decimal" data-field="isaCash"></div>
+          <div class="isa-actions"><button type="button" class="btn small" id="recordIsaDebit">Record received direct debit</button><p id="isaCashStatus" class="small-copy" role="status" aria-live="polite"></p></div>
+          <details class="isa-settle"><summary>Record completed fund purchase</summary>
+          <div class="field-grid" style="margin-top:10px"><div class="field"><label for="settlementUnits">New total confirmed fund units</label><input id="settlementUnits" type="number" min="0" step="any" inputmode="decimal" placeholder="Total units after purchase"></div><div class="field"><label for="settlementCash">Cash remaining after purchase (£)</label><input id="settlementCash" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div></div>
+          <button type="button" class="btn primary" id="settleIsaPurchase" style="margin-top:10px">Confirm fund purchase</button>
+          <p class="small-copy">Enter actual figures from Vanguard after the trade completes. Both balances update together.</p></details>
+          <div class="asset-footer">ISA total = invested fund value + uninvested cash. The scheduled direct debit is not assumed to have arrived; record it once received. Use a confirmed fund purchase to move cash into units without counting the money twice.</div>
         </article>
         <article class="card asset-card">
           <div class="card-head"><span>Bittensor</span><span class="card-icon">TAO</span></div>
@@ -388,7 +409,7 @@
   const RECOVERY_KEY = STORAGE_KEY+'-recovery';
   const RECOVERY_DB = 'folioo-recovery-v1';
   const BASE = {
-    isaValue: 0, isaUnits: 0, isaMonthly: 0, isaDay: 1,
+    isaValue: 0, isaUnits: 0, isaMonthly: 0, isaDay: 1, isaCash: 0, isaLastDebitMonth: null,
     taoUnits: 0, taoManualPrice: null, taoLivePrice: null, taoPriceChange: null, taoPriceUpdatedAt: null,
     cash: 0, income: 0, annualReturn: 7, isaNav: null, isaNavDate: null, history: [], investments: [], assetHistory: {}, archivedAssets: {},
     expenses: [
@@ -417,6 +438,8 @@
   function normalise(incoming) {
     const merged = {...clone(BASE), ...incoming};
     delete merged.pensionValue;
+    merged.isaCash=Math.max(0,safe(Number(merged.isaCash)));
+    merged.isaLastDebitMonth=typeof merged.isaLastDebitMonth==="string"&&/^\d{4}-\d{2}$/.test(merged.isaLastDebitMonth)?merged.isaLastDebitMonth:null;
     const validPrice=v=>v!==null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>0?Number(v):null;
     const ids=new Set(['isa','tao','cash']);
     merged.investments=(Array.isArray(incoming.investments)?incoming.investments:[]).filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('asset-')&&!ids.has(x.id)&&ids.add(x.id)&&typeof x.name==='string'&&x.name.trim()).map(x=>({id:x.id,name:x.name.trim().slice(0,60),coin:Object.hasOwn(COINS,x.coin)?x.coin:null,units:Math.max(0,safe(Number(x.units))),manualPrice:validPrice(x.manualPrice),livePrice:validPrice(x.livePrice),quoteDate:typeof x.quoteDate==='string'?x.quoteDate:null,cost:x.cost!==null&&x.cost!==''&&Number.isFinite(Number(x.cost))&&Number(x.cost)>=0?Number(x.cost):null}));
@@ -466,7 +489,7 @@
       recoveryReady=true;await mirrorLatest();
     }catch(e){reportProtection('Recovery storage unavailable. Export a backup to protect your history.');}
   }
-  function hasFinancialData(v){return !!(v.history?.length||v.isaValue||v.isaUnits||v.taoUnits||v.income||v.cash||v.investments?.length);}
+  function hasFinancialData(v){return !!(v.history?.length||v.isaValue||v.isaUnits||v.isaCash||v.taoUnits||v.income||v.cash||v.investments?.length);}
   async function checkpoint(){
     const raw=JSON.stringify({savedAt:new Date().toISOString(),state});
     let ok=false;try{localStorage.setItem(RECOVERY_KEY,raw);ok=true;}catch(e){}
@@ -496,6 +519,7 @@
     clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2600);
   }
   function isaMarketValue(){return num(state.isaUnits)>0&&num(state.isaNav)>0&&state.isaNavDate&&(Date.now()-Date.parse(state.isaNavDate+'T00:00:00Z'))/86400000<=5?num(state.isaUnits)*num(state.isaNav):Math.max(0,num(state.isaValue));}
+  function isaAccountValue(){return isaMarketValue()+Math.max(0,num(state.isaCash));}
   function renderIsaQuote(){
     const age=state.isaNavDate?Math.floor((Date.now()-Date.parse(state.isaNavDate+'T00:00:00Z'))/86400000):null;
     const label=num(state.isaNav)>0&&num(state.isaUnits)>0?money(state.isaNav)+' per unit · '+state.isaNavDate+(age>5?' · stale; showing last confirmed balance':''):'Last confirmed balance · daily price unavailable';
@@ -530,11 +554,12 @@
   }
   function renderOverview() {
     const taoPrice=activeTaoPrice(); const taoValue=taoPrice===null?null:num(state.taoUnits)*taoPrice;
-    const knownTotal=isaMarketValue()+num(state.cash)+(taoValue||0)+investmentTotal();
-    const accessible=isaMarketValue()+num(state.cash)+(taoValue||0);
+    const knownTotal=isaAccountValue()+num(state.cash)+(taoValue||0)+investmentTotal();
+    const accessible=isaAccountValue()+num(state.cash)+(taoValue||0);
     document.getElementById('totalAssets').textContent=money(knownTotal);
     document.getElementById('totalAssets').setAttribute('aria-label',missingPrices()?'Partial portfolio value, '+missingPrices()+' unpriced holdings: '+money(knownTotal):'Total portfolio value: '+money(knownTotal));
-    document.getElementById('overviewIsa').textContent=money(isaMarketValue());
+    document.getElementById('overviewIsa').textContent=money(isaAccountValue());
+    document.getElementById('overviewIsaCash').textContent=num(state.isaCash)>0?money(state.isaCash)+' awaiting investment':'';
     document.getElementById('overviewTao').textContent=taoValue===null?'Price pending':money(taoValue);
     const changeText=state.taoPriceChange!==null&&state.taoPriceChange!==undefined&&Number.isFinite(Number(state.taoPriceChange))?` · 24h ${Number(state.taoPriceChange)>=0?'+':''}${Number(state.taoPriceChange).toFixed(2)}%`:'';
     document.getElementById('overviewTaoSub').textContent=`${num(state.taoUnits).toLocaleString('en-GB',{maximumFractionDigits:4})} TAO · ${taoPrice===null?'price unavailable':money(taoPrice)+' per TAO'}${changeText}`;
@@ -556,7 +581,7 @@
     renderPriceStatus();
   }
   function renderAllocation(taoValue) {
-    const items=[{name:'ISA',value:isaMarketValue(),color:'#24d39a'},{name:'TAO',value:taoValue||0,color:'#668bf4'},{name:'Cash',value:num(state.cash),color:'#e7b860'},...state.investments.map((x,i)=>({name:x.name,value:investmentValue(x)||0,color:ASSET_COLORS[i%ASSET_COLORS.length]}))].filter(x=>x.value>0);
+    const items=[{name:'ISA fund',value:isaMarketValue(),color:'#24d39a'},{name:'ISA cash',value:num(state.isaCash),color:'#72d9cd'},{name:'TAO',value:taoValue||0,color:'#668bf4'},{name:'Cash',value:num(state.cash),color:'#e7b860'},...state.investments.map((x,i)=>({name:x.name,value:investmentValue(x)||0,color:ASSET_COLORS[i%ASSET_COLORS.length]}))].filter(x=>x.value>0);
     const total=items.reduce((sum,x)=>sum+x.value,0);const bar=document.getElementById('allocationBar');const legend=document.getElementById('allocationLegend');legend.innerHTML='';
     document.getElementById('allocationTotal').textContent=money(total);
     if(!total){bar.style.background='#252c29';legend.innerHTML='<div class="empty">Add holdings to see allocation.</div>';return;}
@@ -574,7 +599,7 @@
   let selectedAsset='isa',assetRange=30,assetOptionsKey='';
   function recordAssetSnapshots(taoValue){
     const now=new Date();const date=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-    const holdings=[{id:'isa',value:isaMarketValue()},{id:'tao',value:taoValue===null?(num(state.taoUnits)===0?0:null):taoValue},...state.investments.map(x=>({id:x.id,value:investmentValue(x)}))];
+    const holdings=[{id:'isa',value:isaAccountValue()},{id:'tao',value:taoValue===null?(num(state.taoUnits)===0?0:null):taoValue},...state.investments.map(x=>({id:x.id,value:investmentValue(x)}))];
     let changed=false;holdings.forEach(h=>{const old=state.assetHistory[h.id]||[];if(h.value===null||!Number.isFinite(h.value)||h.value<0||(!h.value&&!old.length))return;const v=Math.round(h.value*100)/100;const previous=old.find(x=>x.date===date);if(!previous||previous.value!==v){state.assetHistory[h.id]=old.filter(x=>x.date!==date).concat({date,value:v}).sort((a,b)=>a.date.localeCompare(b.date));changed=true;}});if(changed)saveState();
   }
   function renderAssetHistory(){
@@ -607,11 +632,14 @@
   }
   function renderPortfolio() {
     const taoPrice=activeTaoPrice(); const taoValue=taoPrice===null?null:num(state.taoUnits)*taoPrice;
-    document.getElementById('portfolioIsaValue').textContent=money(isaMarketValue());
+    document.getElementById('portfolioIsaValue').textContent=money(isaAccountValue());
+    document.getElementById('isaInvestedDisplay').textContent=money(isaMarketValue());
+    document.getElementById('isaCashDisplay').textContent=money(state.isaCash);
+    const month=lastScheduledDebitMonth(new Date(),state.isaDay);const recorded=state.isaLastDebitMonth===month;const debitBtn=document.getElementById('recordIsaDebit');debitBtn.disabled=recorded||num(state.isaMonthly)<=0;debitBtn.textContent=recorded?'Direct debit recorded':'Record received direct debit';
     document.getElementById('portfolioTaoValue').textContent=taoValue===null?'Price pending':money(taoValue);
     document.getElementById('portfolioTaoSub').textContent=`${num(state.taoUnits).toLocaleString('en-GB',{maximumFractionDigits:4})} TAO · ${taoPrice===null?'no price':money(taoPrice)+' each'}`;
     document.getElementById('portfolioCashValue').textContent=money(state.cash);
-    ['isaValue','isaUnits','isaMonthly','isaDay','taoUnits','taoManualPrice','cash'].forEach(id=>{
+    ['isaValue','isaUnits','isaMonthly','isaDay','isaCash','taoUnits','taoManualPrice','cash'].forEach(id=>{
       const el=document.getElementById(id==='cash'?'cashValue':id); if(el && document.activeElement!==el) el.value=state[id]===null?'':state[id];
     });
   }
@@ -686,7 +714,7 @@
     state.expenses=state.expenses.filter(x=>x.id!==id);saveState();renderAll();expenseNotice('Removed '+item.name+'.');
   }
   function futureValue(years, annualRate) {
-    let balance=Math.max(0,isaMarketValue());
+    let balance=Math.max(0,isaAccountValue());
     const dailyRate=Math.pow(1+annualRate/100,1/365.25)-1;
     const start=new Date(); const end=new Date(start); end.setFullYear(end.getFullYear()+years);
     let d=new Date(start.getFullYear(),start.getMonth(),start.getDate());
@@ -740,6 +768,35 @@
   function switchTab(tab){
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
     document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+tab));
+  }
+  function lastScheduledDebitMonth(now,day){
+    const d=new Date(now.getFullYear(),now.getMonth()-(now.getDate()<Math.min(28,Math.max(1,Math.round(num(day)||1)))?1:0),1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  }
+  function isaNotice(message){document.getElementById('isaCashStatus').textContent=message;}
+  function recordReceivedDebit(){
+    const month=lastScheduledDebitMonth(new Date(),state.isaDay),amount=Math.round(num(state.isaMonthly)*100)/100;
+    if(amount<=0||!Number.isFinite(amount)||state.isaLastDebitMonth===month)return;
+    if(!confirm('Confirm '+money(amount)+' for '+month+' has actually arrived in your Vanguard cash balance and has not already been entered or invested?'))return;
+    state.isaCash=Math.round((num(state.isaCash)+amount)*100)/100;state.isaLastDebitMonth=month;saveState();renderAll();isaNotice('Direct debit recorded in ISA cash.');
+  }
+  function calculateIsaSettlement(oldUnits,oldCash,oldFund,newUnits,remaining){
+    if(![oldUnits,oldCash,oldFund,newUnits,remaining].every(Number.isFinite)||oldCash<=0||newUnits<=oldUnits||remaining<0||remaining>=oldCash)throw Error('Enter the new total units and a cash balance lower than the current uninvested cash.');
+    return {isaUnits:newUnits,isaCash:Math.round(remaining*100)/100,isaValue:Math.round((oldFund+oldCash-remaining)*100)/100};
+  }
+  function settleIsaPurchase(){
+    const units=document.getElementById('settlementUnits'),cash=document.getElementById('settlementCash');if(!units.value.trim()||!cash.value.trim()){isaNotice('Enter both the confirmed total units and remaining cash.');return;}
+    try{const change=calculateIsaSettlement(num(state.isaUnits),num(state.isaCash),isaMarketValue(),Number(units.value),Number(cash.value));if(!confirm('Record the completed fund purchase and update both units and cash?'))return;Object.assign(state,change);saveState();renderAll();units.value='';cash.value='';isaNotice('Fund purchase recorded. Cash and units updated together.');}catch(e){isaNotice(e.message);}
+  }
+  const PRIVACY_KEY=STORAGE_KEY+'-privacy';
+  let privacyEnabled=false;
+  function applyPrivacy(){
+    document.documentElement.classList.toggle('privacy-mode',privacyEnabled);
+    const toggle=document.getElementById('privacyToggle');toggle.setAttribute('aria-pressed',String(privacyEnabled));toggle.setAttribute('aria-label',privacyEnabled?'Show financial figures':'Hide financial figures');
+    document.getElementById('privacyToggleText').textContent=privacyEnabled?'Show':'Hide';document.getElementById('privacySlash').style.display=privacyEnabled?'':'none';
+    document.getElementById('balanceHero').setAttribute('aria-hidden',String(privacyEnabled));
+    // The financial panels are a visual preview only while privacy mode is on.
+    document.querySelectorAll('main').forEach(el=>{el.inert=privacyEnabled;});
+    try{localStorage.setItem(PRIVACY_KEY,privacyEnabled?'1':'0');}catch(e){}
   }
   function updateField(field,value){
     if(field==='isaMonthly'){
@@ -856,6 +913,10 @@
   document.getElementById('addInvestmentForm').addEventListener('submit',e=>{e.preventDefault();addInvestment();});
   document.getElementById('assetHistorySelect').addEventListener('change',()=>{selectedAsset=document.getElementById('assetHistorySelect').value;renderAssetHistory();});
   document.querySelectorAll('[data-asset-range]').forEach(b=>b.addEventListener('click',()=>{assetRange=Number(b.dataset.assetRange);document.querySelectorAll('[data-asset-range]').forEach(el=>el.classList.toggle('active',el===b));renderAssetHistory();}));
+  document.getElementById('privacyToggle').addEventListener('click',()=>{privacyEnabled=!privacyEnabled;applyPrivacy();});
+  document.getElementById('recordIsaDebit').addEventListener('click',recordReceivedDebit);
+  document.getElementById('settleIsaPurchase').addEventListener('click',settleIsaPurchase);
+  try{privacyEnabled=localStorage.getItem(PRIVACY_KEY)==='1';}catch(e){}applyPrivacy();
   document.getElementById('addExpenseForm').addEventListener('submit',e=>{e.preventDefault();addExpense();});
   document.getElementById('refreshBtn').addEventListener('click',()=>{refreshPrices(true);refreshIsa();});
   document.getElementById('importFile').addEventListener('change',e=>{importBackup(e.target.files[0]);e.target.value='';});
@@ -875,7 +936,7 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   cloudUI();loadState();initRecovery();saveState();renderAll();initCloud();refreshPrices(false);refreshIsa();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=14').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=15').then(reg=>reg.update()).catch(()=>{});
   setInterval(()=>{if(document.visibilityState==='visible'){refreshPrices(false);refreshIsa();}},5*60*1000);
 })();
 </script>
