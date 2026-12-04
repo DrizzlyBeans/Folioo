@@ -906,15 +906,24 @@
     }catch(e){stopCloudBackup();if(e.status===401||e.status===403)forgetCloudSession();cloudMessage('Sync paused: '+e.message+' Your local data is retained.');}finally{cloudBusy=false;if(cloudEnabled)await cloudFlush();}
   }
   function queueCloudBackup(){if(!cloudEnabled||!cloudSession||!hasFinancialData(state))return;cloudDirty=true;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>cloudFlush(),800);}
+  const ISA_AUTO_FIELDS=['isaUnits','isaValue','isaCash','isaLastDebitMonth','isaAutoPending','isaAutoLastTrade'];
+  function canonicalProfile(value){if(Array.isArray(value))return value.map(canonicalProfile);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonicalProfile(value[k])]));return value;}
+  function nonAutomaticProfile(p){const copy={...p};ISA_AUTO_FIELDS.forEach(k=>delete copy[k]);return JSON.stringify(canonicalProfile(copy));}
+  async function reconcileAutomaticIsa(){
+    if(!cloudLastRaw)return false;
+    const base=JSON.parse(cloudLastRaw),row=await cloudRead();if(!row||nonAutomaticProfile(row.profile)!==nonAutomaticProfile(base)||state.isaManualRevision!==base.isaManualRevision)return false;
+    for(const key of ISA_AUTO_FIELDS)state[key]=clone(row.profile[key]??base[key]??null);
+    cloudRevision=row.revision;cloudLastRaw=JSON.stringify(row.profile);await loadCloudDays();saveState();renderAll();cloudDirty=true;return true;
+  }
   async function cloudFlush(force=false){
-    if(!cloudSession||cloudBusy)return;if(!cloudEnabled){if(force)await cloudEnable();return;}if(!hasFinancialData(state)){cloudMessage('No local financial data. Existing cloud records retained.');return;}clearTimeout(cloudTimer);cloudTimer=null;const raw=JSON.stringify(state);if(raw===cloudLastRaw&&!force){cloudDirty=false;return;}cloudBusy=true;cloudDirty=false;
+    if(!cloudSession||cloudBusy)return;if(!cloudEnabled){if(force)await cloudEnable();return;}if(!hasFinancialData(state)){cloudMessage('No local financial data. Existing cloud records retained.');return;}clearTimeout(cloudTimer);cloudTimer=null;const raw=JSON.stringify(state);if(raw===cloudLastRaw&&!force){cloudDirty=false;return;}cloudBusy=true;cloudDirty=false;let reconciled=false;
     try{await ensureCloudSession();const profile=JSON.parse(raw),user=cloudSession.user.id;let result;
       if(cloudRevision===null)result=await cloudRequest('/rest/v1/folioo_profiles','POST',{user_id:user,profile,revision:1,updated_at:new Date().toISOString()},true,{Prefer:'return=representation'});
       else result=await cloudRequest('/rest/v1/folioo_profiles?user_id=eq.'+encodeURIComponent(user)+'&revision=eq.'+encodeURIComponent(cloudRevision),'PATCH',{profile,revision:Number(cloudRevision)+1,updated_at:new Date().toISOString()},true,{Prefer:'return=representation'});
       if(!Array.isArray(result)||result.length!==1){const error=Error('Cloud data changed on another device.');error.status=409;throw error;}
       cloudRevision=result[0].revision;cloudLastRaw=raw;cloudMessage('Synced automatically · '+new Date().toLocaleString('en-GB')+'.');
-    }catch(e){if(e.status===409){stopCloudBackup();cloudMessage('Another device changed your cloud data. Tap Sync now to merge chart history and restore cloud balances.');}else if(e.status===401||e.status===403){stopCloudBackup();forgetCloudSession();cloudMessage('Session expired. Sign in again.');}else{cloudDirty=true;cloudMessage('Sync unavailable. Local history retained. Retrying when prices refresh.');}}
-    finally{cloudBusy=false;cloudUI();if(cloudEnabled&&cloudDirty&&JSON.stringify(state)!==raw)queueCloudBackup();}
+    }catch(e){if(e.status===409){try{reconciled=await reconcileAutomaticIsa();}catch(err){}if(reconciled){cloudMessage('Automatic ISA activity synced.');}else{stopCloudBackup();cloudMessage('Another device changed your cloud data. Tap Sync now to merge chart history and restore cloud balances.');}}else if(e.status===401||e.status===403){stopCloudBackup();forgetCloudSession();cloudMessage('Session expired. Sign in again.');}else{cloudDirty=true;cloudMessage('Sync unavailable. Local history retained. Retrying when prices refresh.');}}
+    finally{cloudBusy=false;cloudUI();if(cloudEnabled&&cloudDirty&&(reconciled||JSON.stringify(state)!==raw))queueCloudBackup();}
   }
   async function initCloud(){try{const saved=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');if(saved?.access_token&&saved?.user?.id){cloudSession=saved;cloudUI();await cloudEnable();}}catch(e){forgetCloudSession();}}
   async function cloudLogout(){if(cloudBusy){cloudMessage('Sync is in progress. Try signing out again shortly.');return;}if(cloudEnabled)await cloudFlush();cloudBusy=true;try{if(cloudSession)await cloudRequest('/auth/v1/logout','POST',null,true);}catch(e){}finally{stopCloudBackup();forgetCloudSession();cloudBusy=false;cloudMessage('Signed out. Cloud history is retained.');}}
