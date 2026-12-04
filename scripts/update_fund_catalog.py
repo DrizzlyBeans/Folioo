@@ -71,7 +71,7 @@ def main():
             data=json.loads(fetch(os.environ["FUND_NAV_FEED_URL"],os.getenv("FUND_NAV_FEED_TOKEN","")))
             if data.get("format")!="folioo-fund-nav-v1" or not isinstance(data.get("quotes"),dict):raise ValueError("Unexpected feed format")
             for isin,q in data["quotes"].items():
-                try:incoming[isin]=validated(isin,q,today)
+                try:incoming[isin]=validated(isin,{**q,"source":"Administrator-authorized NAV feed"},today)
                 except (ValueError,KeyError,TypeError):failures+=1
         except Exception as e:
             failures+=1
