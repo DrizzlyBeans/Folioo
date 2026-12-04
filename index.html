@@ -230,7 +230,7 @@
     <button class="tab active" data-tab="overview">Dashboard</button>
     <button class="tab" data-tab="portfolio">Investments</button>
     <button class="tab" data-tab="budget">Budget</button>
-    <button class="tab" data-tab="mortgage">Mortgage</button>
+    <button class="tab" data-tab="mortgage">Property</button>
     <button class="tab" data-tab="forecast" id="forecastTab">Forecast</button>
     <button class="tab" data-tab="settings">Settings</button>
   </nav>
@@ -241,14 +241,14 @@
     <section class="view active" id="view-overview">
       <div class="analytics-grid">
         <article class="card performance-card">
-          <div class="chart-header"><div><h2>Portfolio performance</h2></div><div class="range-picker" aria-label="Chart range"><button type="button" data-range="7">1W</button><button type="button" data-range="30" class="active">1M</button><button type="button" data-range="90">3M</button><button type="button" data-range="365">1Y</button><button type="button" data-range="0">All</button></div></div>
+          <div class="chart-header"><div><h2>Investment &amp; cash performance</h2></div><div class="range-picker" aria-label="Chart range"><button type="button" data-range="7">1W</button><button type="button" data-range="30" class="active">1M</button><button type="button" data-range="90">3M</button><button type="button" data-range="365">1Y</button><button type="button" data-range="0">All</button></div></div>
           <div class="chart-summary"><strong id="chartValue">£—</strong><span id="chartChange" class="muted">Recording starts today</span></div>
           <div id="performanceChart" class="performance-chart" role="img" aria-label="Recorded portfolio history"></div>
           <div class="chart-foot"><span id="historyNote">Snapshots are recorded on this device.</span><span>GBP</span></div>
         </article>
         <article class="card allocation-card">
-          <div class="chart-header"><div><h2>Asset allocation</h2><p>Investments, cash and positive property equity</p></div><span class="pill neutral">GBP</span></div>
-          <div class="allocation-wrap"><div class="donut" id="allocationBar"><div class="donut-center"><span>Allocated value</span><strong id="allocationTotal">£—</strong></div></div><div class="legend" id="allocationLegend"></div></div><div id="allocationPropertySummary" class="isa-split hide"><div><span>Property value</span><strong id="allocationPropertyValue">£—</strong></div><div><span>Mortgage outstanding</span><strong id="allocationMortgageDebt">£—</strong></div><div><span>Net worth incl. property</span><strong id="allocationNetWorth">£—</strong></div></div><p id="allocationEquityNote" class="small-copy private-detail"></p>
+          <div class="chart-header"><div><h2>Asset allocation</h2><p>Investments, cash and included positive property equity</p></div><span class="pill neutral">GBP</span></div>
+          <div class="allocation-wrap"><div class="donut" id="allocationBar"><div class="donut-center"><span>Allocated value</span><strong id="allocationTotal">£—</strong></div></div><div class="legend" id="allocationLegend"></div></div><div id="allocationPropertySummary" class="isa-split hide"><div><span>Property value</span><strong id="allocationPropertyValue">£—</strong></div><div><span>Mortgage outstanding</span><strong id="allocationMortgageDebt">£—</strong></div><div><span>Net worth incl. property</span><strong id="allocationNetWorth">£—</strong></div></div><p id="allocationEquityNote" class="small-copy private-detail"></p><label class="auto-isa-toggle"><input id="overviewPropertyToggle" type="checkbox"> Include property equity in dashboard</label>
         </article>
       </div>
       <div class="section-head"><div><h2>Your holdings</h2><p>Latest available valuations</p></div><span class="pill neutral" id="snapshotStatus">Initial setup required</span></div>
@@ -257,7 +257,7 @@
         <article class="card holding hide" id="overviewTaoCard"><div class="holding-icon tao-icon">τ</div><div class="holding-name"><strong>Bittensor</strong><span>TAO · Crypto</span></div><div class="holding-value"><strong id="overviewTao">£—</strong><span id="overviewTaoSub">Waiting for price</span><button type="button" class="btn small ghost" id="taoChartLink">Chart</button></div></article>
         <article class="card holding" id="overviewCashCard"><div class="holding-icon" style="background:#263729;color:#a5d8a0">£</div><div class="holding-name"><strong>Cash savings</strong><span>Cash held outside investments</span></div><div class="holding-value"><strong id="overviewCash">£—</strong></div></article>
       </div>
-      <div class="holdings-grid" id="extraOverview" style="margin-top:9px"></div>
+      <div class="holdings-grid hide" id="overviewProperties" style="margin-top:9px"></div><div class="holdings-grid" id="extraOverview" style="margin-top:9px"></div>
       <div class="two-col lower-grid" style="margin-top:13px">
         <article class="card debit-card hide" id="overviewDebitCard">
           <div class="card-head"><span>Next Vanguard direct debit</span><span class="pill">Scheduled</span></div>
@@ -267,7 +267,7 @@
         </article>
         <article class="card"><div class="chart-header"><div><h2>Monthly cash flow</h2><p>Income vs planned spending</p></div></div><div class="cash-flow"><div><span>Income</span><strong id="overviewIncome">£—</strong></div><div class="cash-track"><i id="incomeBar"></i></div><div><span>Planned outgoings</span><strong id="overviewExpenses">£—</strong></div><div class="cash-track outgoings"><i id="expenseBar"></i></div></div></article>
       </div>
-      <p class="small-copy">The portfolio performance chart tracks investments and cash separately from property. Allocation includes positive property equity; net worth deducts the outstanding mortgage. Changes in portfolio value include contributions and withdrawals, not just investment returns.</p>
+      <p class="small-copy">The historical chart tracks investments and cash only. The dashboard total includes combined property equity when enabled; allocation shows positive equity only. Negative equity reduces the dashboard total when enabled. Changes in portfolio value include contributions and withdrawals, not just investment returns.</p>
       <div class="data-note"><strong>Data handling:</strong> balances are stored in this browser on this device. Public market prices update supported holdings; a fixed public list of coin IDs and a public stock-price file are requested, never your quantities, balances or selected stock tickers. Your accounts are not connected.</div>
     </section>
 
@@ -356,21 +356,21 @@
           <button type="submit" class="btn primary">+ Add outgoing</button>
         </form>
         <div id="budgetRows" class="expense-list"></div>
-        <div id="budgetMortgageRow" class="expense-total hide"><span>Mortgage payment (linked)</span><strong class="private-figure" id="budgetMortgageValue">£—</strong></div><div class="expense-total"><strong>Total monthly outgoings</strong><strong id="budgetTotal">£—</strong></div>
+        <div id="budgetMortgageRow" class="expense-total hide"><span>Mortgage payments (linked)</span><strong class="private-figure" id="budgetMortgageValue">£—</strong></div><div class="expense-total"><strong>Total monthly outgoings</strong><strong id="budgetTotal">£—</strong></div>
         <p class="small-copy" id="expenseStatus" role="status" aria-live="polite"></p>
       </div>
       <div class="data-note" id="isaBudgetNote"><strong>ISA line:</strong> the Vanguard contribution is treated as a monthly direct debit on the selected day. Change it in Portfolio or here; the forecast uses the same amount. To pause it, set its amount to £0.</div>
     </section>
 
     <section class="view" id="view-mortgage">
-      <div class="section-head"><div><h2>Mortgage &amp; property</h2><p>Track your mortgage, principal repayments and property equity.</p></div></div>
-      <div class="grid two">
+      <div class="section-head"><div><h2>Properties &amp; mortgages</h2><p>Track individual properties, outright ownership and outstanding mortgages.</p></div></div><article class="card outgoing-editor"><div class="isa-split"><div><span>Total property value</span><strong class="private-figure" id="allPropertyValue">£—</strong></div><div><span>Total mortgage debt</span><strong class="private-figure" id="allPropertyDebt">£—</strong></div><div><span>Total equity</span><strong class="private-figure" id="allPropertyEquity">£—</strong></div></div><label class="auto-isa-toggle"><input id="propertyIncludeToggle" type="checkbox"> Include property equity in dashboard</label><div class="field"><label for="propertySelector">Select a property</label><select id="propertySelector"></select></div><div class="footer-actions"><button type="button" class="btn primary" id="propertyAddMortgaged">Add mortgaged property</button><button type="button" class="btn" id="propertyAddOutright">Add outright-owned property</button></div><p id="propertyEmpty" class="small-copy">No properties tracked. Add one above if you own a property.</p></article><div id="propertyEditor" class="hide"><article class="card outgoing-editor" style="margin-top:13px"><div class="field"><label for="propertyName">Property name</label><input id="propertyName" maxlength="70" placeholder="e.g. Main home"></div><div class="field"><label for="propertyOwnership">Ownership</label><select id="propertyOwnership"><option value="mortgaged">With mortgage</option><option value="outright">Owned outright</option></select></div><div class="footer-actions"><button type="button" class="btn small" id="propertyClearMortgage">Clear mortgage only</button><button type="button" class="btn small" id="propertyRemove">Remove property / mortgage</button></div><p class="small-copy">Clearing a mortgage retains the property and its valuation. Removing a property removes its associated mortgage, budget link and forecast.</p></article>
+      <div class="grid two" style="margin-top:13px">
         <article class="card"><div class="card-head"><span>Mortgage remaining</span><span class="card-icon">£</span></div><div class="metric" id="mortRemaining">£—</div><div class="submetric private-detail" id="mortNext">No mortgage configured</div></article>
         <article class="card"><div class="card-head"><span>Principal repaid</span><span class="card-icon">✓</span></div><div class="metric" id="mortPaid">£—</div><div class="budget-meter"><i id="mortBar" style="background:var(--accent)"></i></div><div class="submetric private-detail" id="mortPct">—</div></article>
         <article class="card"><div class="card-head"><span>Estimated property value</span><span class="card-icon">H</span></div><div class="metric" id="mortProperty">£—</div><div class="submetric private-detail" id="mortPriceStatus">Enter a valuation below</div></article>
         <article class="card"><div class="card-head"><span>Property equity</span><span class="card-icon">EQ</span></div><div class="metric" id="mortEquity">£—</div><div class="submetric">Property value minus mortgage</div></article>
       </div>
-      <article class="card outgoing-editor" style="margin-top:13px"><h2>Mortgage details</h2><div class="field-grid">
+      <div id="propertyMortgageEditor"><article class="card outgoing-editor" style="margin-top:13px"><h2>Mortgage details</h2><div class="field-grid">
       <div class="field"><label>Original mortgage (£)</label><input id="mortOriginal" type="number" min="0" step="0.01" inputmode="decimal"></div>
       <div class="field"><label>Outstanding balance (£)</label><input id="mortBalance" type="number" min="0" step="0.01" inputmode="decimal"></div>
       <div class="field"><label>Monthly payment (£)</label><input id="mortPayment" type="number" min="0" step="0.01" inputmode="decimal"></div>
@@ -406,16 +406,16 @@
         <button type="button" class="btn small" id="mortSimFull">Full mortgage forecast</button>
         <p class="small-copy">Illustration assumes a constant rate and unchanged normal payment, with monthly interest and no early repayment fees. Actual lender calculations may differ. This never changes your actual mortgage or budget.</p>
       </article>
-      <article class="card outgoing-editor" style="margin-top:13px"><h2>Property valuation</h2><div class="field-grid">
+      </div><article class="card outgoing-editor" style="margin-top:13px"><h2>Property valuation</h2><div class="field-grid">
       <div class="field"><label>Known property value (£)</label><input id="mortBaseValue" type="number" min="0" step="0.01"></div>
       <div class="field"><label>Valuation month</label><input id="mortBaseMonth" type="month"></div>
       <div class="field"><label>Pricing method</label><select id="mortPriceMode"><option value="manual">Manual valuation</option><option value="index">Automatic regional estimate</option></select></div>
       <div class="field"><label>Property region</label><select id="mortRegion"><option>United Kingdom</option><option>England</option><option>North West</option><option>North East</option><option>Yorkshire and The Humber</option><option>East Midlands</option><option>West Midlands</option><option>East of England</option><option>London</option><option>South East</option><option>South West</option><option>Scotland</option><option>Wales</option><option>Northern Ireland</option></select></div>
       </div><button class="btn small" id="mortRefresh" type="button">Refresh property index</button><p class="small-copy">Automatic estimate = known value × latest regional HPI ÷ HPI at valuation month. Monthly public Land Registry data, not a live individual-property appraisal. If a baseline is not yet published, the manual value is retained.</p></article>
-      <article class="card" style="margin-top:13px"><div class="card-head"><span>Net worth including property equity</span></div><div class="metric" id="mortNetWorth">£—</div><p class="small-copy">Investment portfolio plus property equity; investment performance chart remains separate.</p></article>
+      <article class="card" style="margin-top:13px"><div class="card-head"><span>Net worth including property equity</span></div><div class="metric" id="mortNetWorth">£—</div><p class="small-copy">Investment portfolio plus all property equity; investment performance chart remains separate.</p></article></div>
     </section>
     <section class="view" id="view-forecast">
-      <div class="section-head"><div><h2>Financial forecasts</h2><p>Explore investment growth and mortgage repayment scenarios.</p></div><span class="pill neutral">v35</span></div>
+      <div class="section-head"><div><h2>Financial forecasts</h2><p>Explore investment growth and mortgage repayment scenarios.</p></div><span class="pill neutral">v36</span></div>
       <div class="forecast-switch" role="group" aria-label="Forecast type"><button type="button" id="forecastIsaChoice" class="btn" aria-pressed="false">ISA growth</button><button type="button" id="forecastMortgageChoice" class="btn primary" aria-pressed="true">Mortgage forecast</button></div>
       <div id="isaForecastSection" class="hide"><p class="data-note hide" id="forecastSetupNote">Add the Vanguard ISA tracker in Investments to configure its balance and monthly contribution for these scenarios.</p>
       <div class="section-head"><div><h2>ISA growth scenarios</h2><p>Starting balance plus recurring contributions on your selected day each month.</p></div><span class="pill warn">Illustrative only</span></div>
@@ -433,7 +433,7 @@
         <p class="small-copy" style="margin:14px 0 0">The calculation compounds a daily equivalent return and adds the monthly contribution on the chosen day. It excludes fees, tax changes, inflation and any contribution interruptions. Actual returns are uneven and can be negative; these are scenarios, not predictions or guarantees.</p>
       </article>
       </div>
-      <div id="mortForecastPane"><div class="section-head" style="margin-top:16px"><div><h2>Mortgage forecast</h2><p>Projected repayments, interest and property equity using your mortgage details.</p></div><span class="pill warn">Illustrative only</span></div>
+      <div id="mortForecastPane"><div class="field"><label for="forecastPropertySelector">Property to forecast</label><select id="forecastPropertySelector"></select></div><div class="section-head" style="margin-top:16px"><div><h2>Mortgage forecast</h2><p>Projected repayments, interest and property equity using your mortgage details.</p></div><span class="pill warn">Illustrative only</span></div>
       <div id="mortForecastEmpty" class="card"><p class="small-copy">Enter your outstanding balance, monthly payment and interest rate in Mortgage to see your repayment forecast.</p><button type="button" class="btn small" id="mortForecastSetup">Open mortgage details</button></div>
       <div id="mortForecastSection" class="hide">
         <article class="card" style="margin-bottom:13px">
@@ -511,7 +511,7 @@
   const RECOVERY_KEY = STORAGE_KEY+'-recovery';
   const RECOVERY_DB = 'folioo-recovery-v1';
   const BASE = {
-    mortgageForecast:{overpay:0,lump:0,rate:null,growth:0}, starterVersion:1, showIsa:false, showTao:false, showCash:true, extraIncome: [], mortgage:{original:0,balance:0,payment:0,rate:0,day:1,budget:false,baseValue:0,baseMonth:"",region:"United Kingdom",priceMode:"manual",indexValue:null,indexMonth:null,lastPayment:null,overpayments:[]},
+    mortgageForecast:{overpay:0,lump:0,rate:null,growth:0}, otherProperties:[], showProperty:true, starterVersion:1, showIsa:false, showTao:false, showCash:true, extraIncome: [], mortgage:{propertyId:null,propertyName:"",ownership:"mortgaged",original:0,balance:0,payment:0,rate:0,day:1,budget:false,baseValue:0,baseMonth:"",region:"United Kingdom",priceMode:"manual",indexValue:null,indexMonth:null,lastPayment:null,overpayments:[]},
     isaProvider:'Vanguard', isaValue: 0, isaUnits: 0, isaMonthly: 0, isaDay: 1, isaCash: 0, isaLastDebitMonth: null, isaAutoFrom: null, isaAutoPending: [], isaAutoLastTrade: null, isaAutoEnabled: true, isaManualRevision: null,
     taoUnits: 0, taoManualPrice: null, taoLivePrice: null, taoPriceChange: null, taoPriceUpdatedAt: null,
     cash: 0, income: 0, annualReturn: 7, isaNav: null, isaNavDate: null, history: [], investments: [{id:'asset-starter-btc',name:'Bitcoin (BTC)',coin:'bitcoin',category:'crypto',priceMode:'auto',units:0,manualPrice:null,livePrice:null,quoteDate:null,cost:null}], assetHistory: {}, archivedAssets: {},
@@ -548,6 +548,7 @@
     const seenIncome=new Set();merged.extraIncome=(Array.isArray(incoming.extraIncome)?incoming.extraIncome:[]).filter(x=>x&&typeof x.id==="string"&&/^income-[a-z0-9-]+$/i.test(x.id)&&!seenIncome.has(x.id)&&seenIncome.add(x.id)&&typeof x.name==="string"&&x.name.trim()).map(x=>({id:x.id,name:x.name.trim().slice(0,70),amount:Math.max(0,safe(Number(x.amount)))}));
     merged.mortgage=normaliseMortgage(incoming.mortgage);
     merged.mortgageForecast=normaliseMortgageForecast(incoming.mortgageForecast);
+    normalisePropertyPortfolio(merged,incoming);
     merged.isaCash=Math.max(0,safe(Number(merged.isaCash)));
     merged.isaLastDebitMonth=typeof merged.isaLastDebitMonth==="string"&&/^\d{4}-\d{2}$/.test(merged.isaLastDebitMonth)?merged.isaLastDebitMonth:null;
     merged.isaAutoEnabled=merged.isaAutoEnabled!==false;
@@ -605,7 +606,7 @@
       recoveryReady=true;await mirrorLatest();
     }catch(e){reportProtection('Recovery storage unavailable. Export a backup to protect your history.');}
   }
-  function hasFinancialData(v){return !!(v.history?.length||v.isaValue||v.isaUnits||v.isaCash||v.taoUnits||v.income||v.extraIncome?.length||v.mortgage?.baseValue||v.mortgage?.balance||v.cash||v.investments?.some(x=>num(x.units)>0||x.id!=='asset-starter-btc'));}
+  function hasFinancialData(v){return !!(v.history?.length||v.isaValue||v.isaUnits||v.isaCash||v.taoUnits||v.income||v.extraIncome?.length||v.mortgage?.baseValue||v.mortgage?.balance||v.otherProperties?.length||v.cash||v.investments?.some(x=>num(x.units)>0||x.id!=='asset-starter-btc'));}
   async function checkpoint(){
     const raw=JSON.stringify({savedAt:new Date().toISOString(),state});
     let ok=false;try{localStorage.setItem(RECOVERY_KEY,raw);ok=true;}catch(e){}
@@ -659,7 +660,7 @@
   function investmentTotal(){return state.investments.reduce((sum,item)=>sum+(investmentValue(item)||0),0);}
   function missingPrices(){return (num(state.taoUnits)>0&&activeTaoPrice()===null?1:0)+state.investments.filter(x=>x.units>0&&investmentPrice(x)===null).length;}
   function totalIncome(){return num(state.income)+(state.extraIncome||[]).reduce((sum,x)=>sum+Math.max(0,num(x.amount)),0);}
-  function totalExpenses() { return state.expenses.reduce((s,x) => s + Math.max(0,num(x.amount)),0)+(state.mortgage?.budget&&state.mortgage.balance>0?num(state.mortgage.payment):0); }
+  function totalExpenses() { return state.expenses.reduce((s,x) => s + Math.max(0,num(x.amount)),0) + propertyBudget(state); }
   function dateForNextDebit() {
     const now = new Date(); const day = Math.min(28,Math.max(1,Math.round(num(state.isaDay)||1)));
     let year=now.getFullYear(), month=now.getMonth();
@@ -675,8 +676,8 @@
     const taoPrice=activeTaoPrice(); const taoValue=taoPrice===null?null:num(state.taoUnits)*taoPrice;
     const knownTotal=isaAccountValue()+num(state.cash)+(taoValue||0)+investmentTotal();
     const accessible=isaAccountValue()+num(state.cash)+(taoValue||0);
-    document.getElementById('totalAssets').textContent=money(knownTotal);
-    document.getElementById('totalAssets').setAttribute('aria-label',missingPrices()?'Partial portfolio value, '+missingPrices()+' unpriced holdings: '+money(knownTotal):'Total portfolio value: '+money(knownTotal));
+    const dashboardTotal=knownTotal+(state.showProperty?propertyTotals(state).equity:0);document.getElementById('totalAssets').textContent=money(dashboardTotal);renderOverviewProperties();
+    document.getElementById('totalAssets').setAttribute('aria-label',missingPrices()?'Partial portfolio value, '+missingPrices()+' unpriced holdings: '+money(dashboardTotal):'Total portfolio value: '+money(dashboardTotal));
     document.getElementById('overviewIsaProvider').textContent=state.isaProvider+' ISA';document.getElementById('overviewIsa').textContent=money(isaAccountValue());
     document.getElementById('overviewIsaCash').textContent=num(state.isaCash)>0?money(state.isaCash)+' awaiting investment':'';
     document.getElementById('overviewTao').textContent=taoValue===null?'Price pending':money(taoValue);
@@ -700,13 +701,13 @@
     renderPriceStatus();
   }
   function renderAllocation(taoValue) {
-    const m=state.mortgage,property=propertyEstimate(m),equity=property-m.balance,configured=property>0||m.balance>0;
+    const totals=propertyTotals(state),property=totals.value,equity=totals.equity,configured=state.showProperty&&totals.count>0;
     document.getElementById('allocationPropertySummary').classList.toggle('hide',!configured);
     document.getElementById('allocationPropertyValue').textContent=money(property);
-    document.getElementById('allocationMortgageDebt').textContent=money(m.balance);
+    document.getElementById('allocationMortgageDebt').textContent=money(totals.debt);
     document.getElementById('allocationNetWorth').textContent=money(isaAccountValue()+num(state.cash)+(taoValue||0)+investmentTotal()+equity);
     document.getElementById('allocationEquityNote').textContent=configured?(equity<0?'Negative property equity is deducted from net worth, not drawn as a pie slice.':'Property equity is property value less outstanding mortgage.'):'';
-    const items=[{name:'ISA fund',value:isaMarketValue(),color:'#24d39a'},{name:'ISA cash',value:num(state.isaCash),color:'#72d9cd'},{name:'TAO',value:taoValue||0,color:'#668bf4'},{name:'Cash',value:num(state.cash),color:'#e7b860'},{name:'Property equity',value:Math.max(0,equity),color:'#c4a16f'},...state.investments.map((x,i)=>({name:x.name,value:investmentValue(x)||0,color:ASSET_COLORS[i%ASSET_COLORS.length]}))].filter(x=>x.value>0);
+    const items=[{name:'ISA fund',value:isaMarketValue(),color:'#24d39a'},{name:'ISA cash',value:num(state.isaCash),color:'#72d9cd'},{name:'TAO',value:taoValue||0,color:'#668bf4'},{name:'Cash',value:num(state.cash),color:'#e7b860'},{name:'Property equity',value:state.showProperty?Math.max(0,equity):0,color:'#c4a16f'},...state.investments.map((x,i)=>({name:x.name,value:investmentValue(x)||0,color:ASSET_COLORS[i%ASSET_COLORS.length]}))].filter(x=>x.value>0);
     const total=items.reduce((sum,x)=>sum+x.value,0);const bar=document.getElementById('allocationBar');const legend=document.getElementById('allocationLegend');legend.innerHTML='';
     document.getElementById('allocationTotal').textContent=money(total);
     if(!total){bar.style.background='#252c29';legend.innerHTML='<div class="empty">Add holdings to see allocation.</div>';return;}
@@ -878,7 +879,7 @@
       });
     }
     state.expenses.forEach(item=>{const c=expenseControls.get(item.id);if(!c)return;if(document.activeElement!==c.name)c.name.value=item.name;if(document.activeElement!==c.amount)c.amount.value=num(item.amount).toFixed(2);c.amount.setAttribute('aria-label',item.name+' monthly amount in pounds');if(item.id!=='isa')c.action.setAttribute('aria-label','Remove '+item.name);});
-    document.getElementById('budgetMortgageRow').classList.toggle('hide',!(state.mortgage?.budget&&state.mortgage.balance>0));document.getElementById('budgetMortgageValue').textContent=money(state.mortgage?.payment||0);document.getElementById('budgetTotal').textContent=money(totalExpenses());
+    document.getElementById('budgetMortgageRow').classList.toggle('hide',propertyBudget(state)<=0);document.getElementById('budgetMortgageValue').textContent=money(propertyBudget(state));document.getElementById('budgetTotal').textContent=money(totalExpenses());
   }
   function addExpense(){
     const nameInput=document.getElementById('newExpenseName'),amountInput=document.getElementById('newExpenseAmount');
@@ -933,7 +934,7 @@
   function normaliseMortgage(input){
     const m={...BASE.mortgage,...(input&&typeof input==='object'?input:{})};
     for(const k of ['original','balance','payment','baseValue'])m[k]=Math.min(999999999,Math.max(0,safe(Number(m[k]))));
-    m.rate=Math.min(100,Math.max(0,safe(Number(m.rate))));m.day=Math.min(31,Math.max(1,Math.round(Number(m.day)||1)));m.budget=m.budget===true;
+    m.rate=Math.min(100,Math.max(0,safe(Number(m.rate))));m.day=Math.min(31,Math.max(1,Math.round(Number(m.day)||1)));m.budget=m.budget===true;m.propertyId=typeof m.propertyId==="string"&&/^property-[a-z0-9-]+$/i.test(m.propertyId)?m.propertyId:null;m.propertyName=typeof m.propertyName==="string"?m.propertyName.trim().slice(0,70):"";m.ownership=m.ownership==="outright"&&m.balance===0&&m.original===0?"outright":"mortgaged";if(m.ownership==="outright"){m.payment=0;m.rate=0;m.budget=false;}
     m.priceMode=m.priceMode==='index'?'index':'manual';m.region=HPI_REGIONS.includes(m.region)?m.region:'United Kingdom';
     m.baseMonth=typeof m.baseMonth==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(m.baseMonth)?m.baseMonth:'';
     m.indexValue=Number.isFinite(Number(m.indexValue))&&Number(m.indexValue)>0?Number(m.indexValue):null;
@@ -954,11 +955,31 @@
   function mortgagePayment(m){const interest=Math.round(m.balance*m.rate/1200*100)/100;const principal=Math.min(m.balance,Math.max(0,Math.round((m.payment-interest)*100)/100));return {interest,principal};}
   function mortgageDue(m,today){const y=Number(today.slice(0,4)),mo=Number(today.slice(5,7))-1;const due=(yy,mm)=>new Date(Date.UTC(yy,mm,Math.min(m.day,new Date(Date.UTC(yy,mm+1,0)).getUTCDate()))).toISOString().slice(0,10);const d=due(y,mo);return d>=today?d:due(y,mo+1);}
   function propertyEstimate(m){return m.priceMode==='index'&&m.indexValue>0?m.indexValue:m.baseValue;}
+  function propertyConfigured(m){return !!(m&&(m.propertyId||m.baseValue>0||m.balance>0||m.original>0||m.payment>0||(m.overpayments||[]).length));}
+  function propertyEntries(p){return [...(propertyConfigured(p.mortgage)?[{mortgage:p.mortgage,forecast:p.mortgageForecast}]:[]),...(p.otherProperties||[])];}
+  function propertyTotals(p){return propertyEntries(p).reduce((a,x)=>{const m=x.mortgage,v=propertyEstimate(m);a.value+=v;a.debt+=m.balance;a.equity+=v-m.balance;a.count++;return a;},{value:0,debt:0,equity:0,count:0});}
+  function propertyBudget(p){return propertyEntries(p).reduce((s,x)=>s+(x.mortgage.budget&&x.mortgage.balance>0?num(x.mortgage.payment):0),0);}
+  function normalisePropertyPortfolio(p,incoming){
+    p.showProperty=incoming.showProperty!==false;const used=new Set();
+    function tidy(m,legacyId){if(!propertyConfigured(m))return false;if(!m.propertyId)m.propertyId=legacyId;if(used.has(m.propertyId))return false;used.add(m.propertyId);if(!m.propertyName)m.propertyName="Property";return true;}
+    if(propertyConfigured(p.mortgage)){if(!incoming.mortgage?.ownership&&p.mortgage.balance===0&&p.mortgage.original===0&&p.mortgage.payment===0)p.mortgage.ownership="outright";tidy(p.mortgage,"property-legacy");}
+    p.otherProperties=(Array.isArray(incoming.otherProperties)?incoming.otherProperties:[]).filter(x=>x&&typeof x==="object").map((x,i)=>({mortgage:normaliseMortgage(x.mortgage),forecast:normaliseMortgageForecast(x.forecast),fallback:"property-migrated-"+i})).filter(x=>tidy(x.mortgage,x.fallback)).map(({mortgage,forecast})=>({mortgage,forecast}));
+    if(!propertyConfigured(p.mortgage)&&p.otherProperties.length){const next=p.otherProperties.shift();p.mortgage=next.mortgage;p.mortgageForecast=next.forecast;}
+  }
+  function switchProperty(p,id){if(p.mortgage.propertyId===id)return false;const i=p.otherProperties.findIndex(x=>x.mortgage.propertyId===id);if(i<0)return false;const next=p.otherProperties.splice(i,1)[0];if(propertyConfigured(p.mortgage))p.otherProperties.push({mortgage:p.mortgage,forecast:p.mortgageForecast});p.mortgage=next.mortgage;p.mortgageForecast=next.forecast;return true;}
+  function addProperty(p,ownership,id){if(propertyConfigured(p.mortgage))p.otherProperties.push({mortgage:p.mortgage,forecast:p.mortgageForecast});p.mortgage=normaliseMortgage({propertyId:id,propertyName:ownership==="outright"?"Outright-owned property":"Mortgaged property",ownership});p.mortgageForecast=normaliseMortgageForecast(null);}
+  function removeActiveProperty(p){const next=p.otherProperties.shift();p.mortgage=next?next.mortgage:normaliseMortgage(null);p.mortgageForecast=next?next.forecast:normaliseMortgageForecast(null);}
+  function clearActiveMortgage(p){const m=p.mortgage;p.mortgage=normaliseMortgage({...m,ownership:"outright",original:0,balance:0,payment:0,rate:0,day:1,budget:false,lastPayment:null,overpayments:[]});p.mortgageForecast=normaliseMortgageForecast(null);}
+  function propertyToggle(enabled){state.showProperty=enabled;saveState();renderAll();}
+  function renderOverviewProperties(){const root=document.getElementById("overviewProperties");root.innerHTML="";root.classList.toggle("hide",!state.showProperty||!propertyEntries(state).length);document.getElementById("overviewPropertyToggle").checked=state.showProperty;for(const {mortgage:m} of propertyEntries(state)){const row=document.createElement("article");row.className="card holding";const icon=document.createElement("div");icon.className="holding-icon";icon.textContent="H";const name=document.createElement("div");name.className="holding-name";const title=document.createElement("strong");title.textContent=m.propertyName;const label=document.createElement("span");label.textContent=m.ownership==="outright"?"Owned outright":"Property equity";name.append(title,label);const value=document.createElement("div");value.className="holding-value";const amount=document.createElement("strong");amount.className="private-figure";amount.textContent=money(propertyEstimate(m)-m.balance);const button=document.createElement("button");button.type="button";button.className="btn small ghost";button.textContent="Details";button.addEventListener("click",()=>{switchProperty(state,m.propertyId);saveState();renderAll();switchTab("mortgage");refreshProperty();});value.append(amount,button);row.append(icon,name,value);root.append(row);}}
+  function renderPropertyControls(){const entries=propertyEntries(state),m=state.mortgage,has=propertyConfigured(m),totals=propertyTotals(state);for(const id of ["propertySelector","forecastPropertySelector"]){const select=document.getElementById(id);select.replaceChildren();if(!entries.length){const option=document.createElement("option");option.textContent="No property tracked";option.value="";select.append(option);}else for(const x of entries){const option=document.createElement("option");option.value=x.mortgage.propertyId;option.textContent=x.mortgage.propertyName;select.append(option);}select.value=m.propertyId||"";select.disabled=!entries.length;}document.getElementById("propertyEditor").classList.toggle("hide",!has);document.getElementById("propertyEmpty").classList.toggle("hide",has);document.getElementById("propertyMortgageEditor").classList.toggle("hide",m.ownership==="outright");document.getElementById("propertyClearMortgage").classList.toggle("hide",m.ownership==="outright");document.getElementById("propertyIncludeToggle").checked=state.showProperty;const name=document.getElementById("propertyName");if(document.activeElement!==name)name.value=m.propertyName;document.getElementById("propertyOwnership").value=m.ownership;for(const [id,value] of Object.entries({allPropertyValue:totals.value,allPropertyDebt:totals.debt,allPropertyEquity:totals.equity}))document.getElementById(id).textContent=money(value);}
+  async function removePropertyUI(clearOnly=false){const m=state.mortgage;if(!propertyConfigured(m))return;if(!confirm(clearOnly?"Clear the recorded mortgage and keep the property? Only do this if there is no outstanding debt.":"Remove this property and its mortgage from Folioo?")){renderPropertyControls();return;}try{await checkpoint();if(m!==state.mortgage)return;if(clearOnly){if(m.baseValue>0||m.indexValue>0)clearActiveMortgage(state);else removeActiveProperty(state);}else removeActiveProperty(state);saveState();renderAll();refreshProperty();}catch(e){toast(e.message);renderPropertyControls();}}
   function renderMortgage(){
+    renderPropertyControls();
     const m=state.mortgage,paid=Math.max(0,m.original-m.balance),pct=m.original>0?Math.min(100,paid/m.original*100):0,price=propertyEstimate(m),p=mortgagePayment(m),today=londonDate(new Date());
-    const values={mortRemaining:m.balance,mortPaid:paid,mortProperty:price,mortEquity:price-m.balance,mortInterest:p.interest,mortPrincipal:p.principal,mortNetWorth:isaAccountValue()+num(state.cash)+(activeTaoPrice()||0)*num(state.taoUnits)+investmentTotal()+price-m.balance};Object.entries(values).forEach(([id,value])=>{document.getElementById(id).textContent=money(value);});
+    const values={mortRemaining:m.balance,mortPaid:paid,mortProperty:price,mortEquity:price-m.balance,mortInterest:p.interest,mortPrincipal:p.principal,mortNetWorth:isaAccountValue()+num(state.cash)+(activeTaoPrice()||0)*num(state.taoUnits)+investmentTotal()+propertyTotals(state).equity};Object.entries(values).forEach(([id,value])=>{document.getElementById(id).textContent=money(value);});
     document.getElementById('mortPct').textContent=m.original>0?pct.toFixed(1)+'% of original principal repaid':'Enter original loan amount';document.getElementById('mortBar').style.width=pct+'%';
-    document.getElementById('mortNext').textContent=m.balance>0?'Next scheduled payment: '+mortgageDue(m,today):'No outstanding mortgage';
+    document.getElementById('mortNext').textContent=m.balance>0?'Next scheduled payment: '+mortgageDue(m,today):m.ownership==='outright'?'Owned outright':'No outstanding mortgage';
     document.getElementById('mortPriceStatus').textContent=m.priceMode==='index'&&m.indexValue?'Regional HPI estimate · '+m.indexMonth:m.priceMode==='index'?'Awaiting index data; using known valuation':'Manual valuation';
     document.getElementById('mortRecord').disabled=m.balance<=0||m.payment<=0||p.principal<=0||m.lastPayment===today.slice(0,7);
     for(const [id,k] of Object.entries(MORT_FIELDS)){const el=document.getElementById(id);if(k==='budget')el.checked=m.budget;else if(document.activeElement!==el)el.value=m[k];}
@@ -969,8 +990,8 @@
   let hpiData=null,hpiBusy=false;
   function calculatePropertyIndex(m,data){const series=data?.regions?.[m.region],base=series?.[m.baseMonth];if(!Number.isFinite(base)||base<=0)throw Error('Baseline month not published');const month=Object.keys(series).filter(k=>/^\d{4}-(0[1-9]|1[0-2])$/.test(k)&&k>=m.baseMonth&&k<=new Date().toISOString().slice(0,7)&&Number.isFinite(series[k])&&series[k]>0).sort().pop();if(!month)throw Error('No index quote');const val=Math.round(m.baseValue*series[month]/base*100)/100;if(!Number.isFinite(val)||val<=0)throw Error('Invalid estimate');return {month,val};}
   async function refreshProperty(){
-    const m=state.mortgage;if(m.priceMode!=='index'||!m.baseMonth||m.baseValue<=0||hpiBusy)return;hpiBusy=true;
-    try{const stamp=Date.now(),urls=['https://raw.githubusercontent.com/DrizzlyBeans/Folioo/main/property-index.json?refresh='+stamp,'./property-index.json?refresh='+stamp];const responses=await Promise.allSettled(urls.map(async url=>{const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('Index feed not ready');const data=await r.json();return {data,...calculatePropertyIndex(m,data)};}));const valid=responses.filter(x=>x.status==='fulfilled').map(x=>x.value).sort((a,b)=>b.month.localeCompare(a.month));if(!valid.length)throw Error('No index quote for selected baseline');const {data,month,val}=valid[0];if(m!==state.mortgage)return;if(m.indexMonth&&month<m.indexMonth)return;hpiData=data;if(m.indexValue!==val||m.indexMonth!==month){m.indexValue=val;m.indexMonth=month;saveState();renderAll();}}catch(e){if(m===state.mortgage)document.getElementById('mortPriceStatus').textContent=m.indexValue?'Last saved HPI estimate · '+m.indexMonth:'Index not available yet; using known valuation';}finally{hpiBusy=false;if(m!==state.mortgage)refreshProperty();}
+    if(hpiBusy||!propertyEntries(state).some(({mortgage:m})=>m.priceMode==='index'&&m.baseMonth&&m.baseValue>0))return;const profile=state;hpiBusy=true;
+    try{const stamp=Date.now(),urls=['https://raw.githubusercontent.com/DrizzlyBeans/Folioo/main/property-index.json?refresh='+stamp,'./property-index.json?refresh='+stamp];const responses=await Promise.allSettled(urls.map(async url=>{const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('Index feed not ready');return r.json();}));if(profile!==state)return;const feeds=responses.filter(x=>x.status==='fulfilled').map(x=>x.value);let changed=false;for(const {mortgage:m} of propertyEntries(state)){if(m.priceMode!=='index'||!m.baseMonth||m.baseValue<=0)continue;const valid=[];for(const data of feeds)try{valid.push({data,...calculatePropertyIndex(m,data)});}catch{}valid.sort((a,b)=>b.month.localeCompare(a.month));if(!valid.length)continue;const {data,month,val}=valid[0];if(m.indexMonth&&month<m.indexMonth)continue;hpiData=data;if(m.indexValue!==val||m.indexMonth!==month){m.indexValue=val;m.indexMonth=month;changed=true;}}if(changed){saveState();renderAll();}}catch(e){console.warn('Property index unavailable');}finally{hpiBusy=false;if(profile!==state)refreshProperty();}
   }
   function addBuiltIn(type){const key={'cash-account':'showCash','vanguard-account':'showIsa','tao-account':'showTao'}[type];if(state[key]){investNotice('This holding is already tracked. Edit it above.');return;}state[key]=true;if(type==='vanguard-account'){state.isaAutoFrom=nextAutoStart(new Date(),state.isaDay);state.isaAutoEnabled=true;if(!state.expenses.some(x=>x.id==='isa'))state.expenses.push({id:'isa',name:'Vanguard ISA direct debit',amount:0});}saveState();renderAll();investNotice('Holding added. Enter your balance above.');}
   async function removeBuiltIn(type){const key={cash:'showCash',isa:'showIsa',tao:'showTao'}[type];if(!state[key]||!confirm('Remove this holding? Its current balance will be cleared and recorded history retained.'))return;await checkpoint();state[key]=false;if(type==='cash')state.cash=0;else if(type==='tao'){state.taoUnits=0;state.taoManualPrice=null;}else{Object.assign(state,{isaValue:0,isaUnits:0,isaCash:0,isaMonthly:0,isaAutoEnabled:false,isaAutoPending:[],isaAutoFrom:null,isaManualRevision:new Date().toISOString()});state.expenses=state.expenses.filter(x=>x.id!=='isa');}saveState();renderAll();}
@@ -1265,6 +1286,13 @@
   document.getElementById('mortSimReset').addEventListener('click',()=>{state.mortgageForecast=normaliseMortgageForecast({...state.mortgageForecast,overpay:0,lump:0,rate:null});saveState();renderAll();});
   document.getElementById('mortSimFull').addEventListener('click',()=>{switchTab('forecast');chooseForecast('mortgage');});
   document.getElementById('mortRefresh').addEventListener('click',refreshProperty);
+  for(const id of ['overviewPropertyToggle','propertyIncludeToggle'])document.getElementById(id).addEventListener('change',e=>propertyToggle(e.target.checked));
+  for(const id of ['propertySelector','forecastPropertySelector'])document.getElementById(id).addEventListener('change',e=>{if(switchProperty(state,e.target.value)){saveState();renderAll();refreshProperty();}});
+  for(const [id,ownership] of [['propertyAddMortgaged','mortgaged'],['propertyAddOutright','outright']])document.getElementById(id).addEventListener('click',()=>{addProperty(state,ownership,'property-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9));saveState();renderAll();});
+  document.getElementById('propertyName').addEventListener('change',e=>{state.mortgage.propertyName=e.target.value.trim().slice(0,70)||'Property';saveState();renderAll();});
+  document.getElementById('propertyOwnership').addEventListener('change',e=>{if(e.target.value==='outright'&&state.mortgage.ownership!=='outright')removePropertyUI(true);else if(e.target.value==='mortgaged'){state.mortgage.ownership='mortgaged';saveState();renderAll();}});
+  document.getElementById('propertyClearMortgage').addEventListener('click',()=>removePropertyUI(true));
+  document.getElementById('propertyRemove').addEventListener('click',()=>removePropertyUI(false));
   document.getElementById('addExpenseForm').addEventListener('submit',e=>{e.preventDefault();addExpense();});
   document.getElementById('refreshBtn').addEventListener('click',()=>{refreshPrices(true);refreshIsa();});
   document.getElementById('importFile').addEventListener('change',e=>{importBackup(e.target.files[0]);e.target.value='';});
@@ -1284,7 +1312,7 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   cloudUI();updateInvestmentForm();loadState();initRecovery();saveState();renderAll();initCloud().then(()=>{applyFundCatalog();refreshFundCatalog();refreshProperty();previewStock();refreshStockPrices();});refreshPrices(false);refreshIsa();refreshProperty();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=35').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=36').then(reg=>reg.update()).catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){refreshFundCatalog();refreshProperty();}});
   setInterval(()=>{if(document.visibilityState==='visible'){autoIsaNow();renderAll();refreshPrices(false);refreshIsa();refreshProperty();}},5*60*1000);
 })();
