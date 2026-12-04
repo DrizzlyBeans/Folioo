@@ -454,7 +454,7 @@
   function updateField(field,value){
     if(field==='isaMonthly'){
       state.isaMonthly=Math.max(0,num(value));const row=state.expenses.find(x=>x.id==='isa');if(row)row.amount=state.isaMonthly;
-    }else if(field==='isaDay')state.isaDay=Math.min(28,Math.max(1,Math.round(num(value)||1));
+    }else if(field==='isaDay')state.isaDay=Math.min(28,Math.max(1,Math.round(num(value)||1)));
     else if(field==='annualReturn')state[field]=Math.min(40,Math.max(-30,num(value)));else if(field==='taoManualPrice')state[field]=value===''?null:Math.max(0,num(value));
     else state[field]=Math.max(0,num(value));
     saveState();renderAll();
@@ -500,7 +500,7 @@
     }
   });
   loadState();renderAll();refreshPrices(false);
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=2').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=3').then(reg=>reg.update()).catch(()=>{});
   setInterval(()=>{if(document.visibilityState==='visible')refreshPrices(false);},5*60*1000);
 })();
 </script>
