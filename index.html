@@ -250,12 +250,12 @@
   <main>
     <section class="view active" id="view-overview">
       <div class="analytics-grid">
-        <details class="card performance-card fold-card" id="dashboardPerformance"><summary class="fold-summary"><span class="fold-label"><strong>Investment &amp; cash performance</strong><span>Portfolio history</span></span><span class="fold-chevron" aria-hidden="true"></span></summary><div class="fold-body"><div class="chart-header"><div><h2>Investment &amp; cash performance</h2></div><div class="range-picker" aria-label="Chart range"><button type="button" data-range="7">1W</button><button type="button" data-range="30" class="active">1M</button><button type="button" data-range="90">3M</button><button type="button" data-range="365">1Y</button><button type="button" data-range="0">All</button></div></div>
+        <article class="card performance-card" id="dashboardPerformance"><div class="chart-header"><div><h2>Investment &amp; cash performance</h2></div><div class="range-picker" aria-label="Chart range"><button type="button" data-range="7">1W</button><button type="button" data-range="30" class="active">1M</button><button type="button" data-range="90">3M</button><button type="button" data-range="365">1Y</button><button type="button" data-range="0">All</button></div></div>
           <div class="chart-summary"><strong id="chartValue">£—</strong><span id="chartChange" class="muted">Recording starts today</span></div>
           <div id="performanceChart" class="performance-chart" role="img" aria-label="Recorded portfolio history"></div>
-          <div class="chart-foot"><span id="historyNote">Snapshots are recorded on this device.</span><span>GBP</span></div></div></details>
-        <details class="card allocation-card fold-card" id="dashboardAllocation"><summary class="fold-summary"><span class="fold-label"><strong>Asset allocation</strong><span>Portfolio breakdown</span></span><span class="fold-chevron" aria-hidden="true"></span></summary><div class="fold-body"><div class="chart-header"><div><h2>Asset allocation</h2><p>Investments, cash and included positive property equity</p></div><span class="pill neutral">GBP</span></div>
-          <div class="allocation-wrap"><div class="donut" id="allocationBar"><div class="donut-center"><span>Allocated value</span><strong id="allocationTotal">£—</strong></div></div><div class="legend" id="allocationLegend"></div></div><div id="allocationPropertySummary" class="isa-split hide"><div><span>Property value</span><strong id="allocationPropertyValue">£—</strong></div><div><span>Mortgage outstanding</span><strong id="allocationMortgageDebt">£—</strong></div><div><span>Net worth incl. property</span><strong id="allocationNetWorth">£—</strong></div></div><p id="allocationEquityNote" class="small-copy private-detail"></p><label class="auto-isa-toggle"><input id="overviewPropertyToggle" type="checkbox"> Include property equity in dashboard</label></div></details>
+          <div class="chart-foot"><span id="historyNote">Snapshots are recorded on this device.</span><span>GBP</span></div></article>
+        <article class="card allocation-card" id="dashboardAllocation"><div class="chart-header"><div><h2>Asset allocation</h2><p>Investments, cash and included positive property equity</p></div><span class="pill neutral">GBP</span></div>
+          <div class="allocation-wrap"><div class="donut" id="allocationBar"><div class="donut-center"><span>Allocated value</span><strong id="allocationTotal">£—</strong></div></div><div class="legend" id="allocationLegend"></div></div><div id="allocationPropertySummary" class="isa-split hide"><div><span>Property value</span><strong id="allocationPropertyValue">£—</strong></div><div><span>Mortgage outstanding</span><strong id="allocationMortgageDebt">£—</strong></div><div><span>Net worth incl. property</span><strong id="allocationNetWorth">£—</strong></div></div><p id="allocationEquityNote" class="small-copy private-detail"></p><label class="auto-isa-toggle"><input id="overviewPropertyToggle" type="checkbox"> Include property equity in dashboard</label></article>
       </div>
       <div class="section-head"><div><h2>Your holdings</h2><p>Latest available valuations</p></div><span class="pill neutral" id="snapshotStatus">Initial setup required</span></div>
       <div class="holdings-grid">
@@ -461,7 +461,7 @@
       </div>
     </section>
     <section class="view" id="view-forecast">
-      <div class="section-head"><div><h2>Financial forecasts</h2><p>Explore investment growth and mortgage repayment scenarios.</p></div><span class="pill neutral">v43</span></div>
+      <div class="section-head"><div><h2>Financial forecasts</h2><p>Explore investment growth and mortgage repayment scenarios.</p></div><span class="pill neutral">v44</span></div>
       <div class="forecast-switch" role="group" aria-label="Forecast type"><button type="button" id="forecastIsaChoice" class="btn" aria-pressed="false">ISA growth</button><button type="button" id="forecastMortgageChoice" class="btn primary" aria-pressed="true">Mortgage forecast</button></div>
       <div id="isaForecastSection" class="hide"><p class="data-note hide" id="forecastSetupNote">Add the Vanguard ISA tracker in Investments to configure its balance and monthly contribution for these scenarios.</p>
       <div class="section-head"><div><h2>ISA growth scenarios</h2><p>Starting balance plus recurring contributions on your selected day each month.</p></div><span class="pill warn">Illustrative only</span></div>
@@ -1439,7 +1439,7 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   cloudUI();updateInvestmentForm();loadState();initRecovery();saveState();renderAll();initCloud().then(()=>{applyFundCatalog();refreshFundCatalog();refreshProperty();previewStock();refreshStockPrices();});refreshPrices(false);refreshIsa();refreshProperty();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=43').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=44').then(reg=>reg.update()).catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){refreshFundCatalog();refreshProperty();}});
   setInterval(()=>{if(document.visibilityState==='visible'){autoIsaNow();renderAll();refreshPrices(false);refreshIsa();refreshProperty();}},5*60*1000);
 })();
