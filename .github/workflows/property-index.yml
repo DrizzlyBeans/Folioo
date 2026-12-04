@@ -4,19 +4,25 @@ on:
   push:
     paths:
       - 'scripts/update_property_index.py'
+      - 'scripts/test_property_index.py'
       - '.github/workflows/property-index.yml'
   schedule:
-    - cron: '23 7 * * 3'
+    - cron: '23 12 * * *'
 permissions:
   contents: write
+concurrency:
+  group: folioo-property-index
+  cancel-in-progress: false
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python scripts/test_property_index.py
       - run: python scripts/update_property_index.py
       - run: |
           git config user.name "Folioo public data bot"
@@ -24,5 +30,6 @@ jobs:
           git add property-index.json
           if ! git diff --cached --quiet; then
             git commit -m "Update public UK House Price Index"
+            git pull --rebase
             git push
           fi

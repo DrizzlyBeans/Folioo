@@ -39,7 +39,8 @@ def parse(raw):
             continue
         if date and math.isfinite(value) and value > 0 and date <= dt.date.today():
             regions.setdefault(region, {})[date.strftime("%Y-%m")] = value
-    if not REGIONS.issubset(regions) or any(len(v) < 12 or not 98 <= v.get("2015-01", 0) <= 102 for v in regions.values()):
+    # HMLR rebased UK HPI to January 2023 = 100 in February 2025.
+    if not REGIONS.issubset(regions) or any(len(v) < 12 for v in regions.values()) or not 99 <= regions.get("United Kingdom", {}).get("2023-01", 0) <= 101:
         raise ValueError("Incomplete regional index series")
     return regions
 def main():
@@ -54,10 +55,19 @@ def main():
             with urllib.request.urlopen(req, timeout=45) as response:
                 regions = parse(response.read())
             latest = max(regions["United Kingdom"])
+            # Never publish a truncated or outdated release under a newer filename.
+            if latest != month:
+                raise ValueError("Release month does not match UK index data")
+            latest_date = dt.date.fromisoformat(latest+"-01")
+            for region, series in regions.items():
+                lag = (latest_date - dt.date.fromisoformat(max(series)+"-01")).days
+                if not 0 <= lag <= (100 if region == "Northern Ireland" else 0):
+                    raise ValueError("Incomplete latest observations: "+region)
             if out.exists() and json.loads(out.read_text()).get("latest", "") > latest:
                 return
             out.write_text(json.dumps({"source": url, "attribution": "Contains HM Land Registry data © Crown copyright and database right 2020. Licensed under the Open Government Licence v3.0.", "latest": latest, "regions": regions}, separators=(",", ":")) + "\n")
-            print("Public HPI feed updated:", latest)
+            print("Public HPI feed updated:", latest, "regions:", len(regions), "observations:", sum(map(len, regions.values())))
+            print("UK index:", regions["United Kingdom"][latest], "North West index:", regions["North West"][latest])
             return
         except (OSError, ValueError, KeyError) as exc:
             print(month, str(exc))
