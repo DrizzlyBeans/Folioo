@@ -207,6 +207,7 @@
     .privacy-mode #view-settings::after{content:'Settings hidden in privacy mode.';display:block;padding:20px;color:var(--muted)}
     @media(max-width:580px){.privacy-toggle{padding:8px 8px!important}.privacy-toggle svg{width:15px;height:15px}.privacy-toggle span{font-size:10px}}
     .auto-isa-toggle{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted)}.auto-isa-toggle input{accent-color:var(--accent);width:17px;height:17px;flex:0 0 auto}
+    .investment-quote-preview{align-self:center;color:var(--accent2);padding:8px 0}.privacy-mode #investmentQuotePreview{visibility:hidden!important}
   </style>
 </head>
 <body>
@@ -305,10 +306,12 @@
       <article class="card investment-editor" style="margin-top:13px">
         <div class="chart-header"><div><h2>Add an investment</h2><p>Track additional assets using quantities and GBP unit prices.</p></div></div>
         <form id="addInvestmentForm" class="investment-form">
-          <div class="field"><label for="investmentType">Asset / price source</label><select id="investmentType"><option value="bitcoin">Bitcoin (BTC)</option><option value="ethereum">Ethereum (ETH)</option><option value="solana">Solana (SOL)</option><option value="ripple">XRP</option><option value="chainlink">Chainlink (LINK)</option><option value="cardano">Cardano (ADA)</option><option value="manual">Other investment · manual pricing</option></select></div>
+          <div class="field"><label for="investmentType">Investment</label><select id="investmentType"><option value="bitcoin">Bitcoin (BTC)</option><option value="ethereum">Ethereum (ETH)</option><option value="solana">Solana (SOL)</option><option value="ripple">XRP</option><option value="chainlink">Chainlink (LINK)</option><option value="cardano">Cardano (ADA)</option><option value="manual">Other investment (manual only)</option></select></div>
           <div class="field hide" id="investmentNameField"><label for="investmentName">Asset name / ticker</label><input id="investmentName" type="text" maxlength="60" placeholder="e.g. Apple (AAPL)"></div>
           <div class="field"><label for="investmentUnits">Quantity held</label><input id="investmentUnits" type="number" min="0.00000001" step="any" inputmode="decimal" placeholder="0.1" required></div>
-          <div class="field"><label for="investmentPrice">Current unit price (£)</label><input id="investmentPrice" type="number" min="0.00000001" step="any" inputmode="decimal" placeholder="Optional for crypto"></div>
+          <div class="field" id="investmentPricingField"><label for="investmentPricing">Pricing</label><select id="investmentPricing"><option value="auto" selected>Automatic market price</option><option value="manual">Enter price manually</option></select></div>
+          <div id="investmentQuotePreview" class="small-copy investment-quote-preview" role="status" aria-live="polite">Fetching market price…</div>
+          <div class="field hide" id="investmentPriceField"><label for="investmentPrice">Manual unit price (£)</label><input id="investmentPrice" type="number" min="0.00000001" step="any" inputmode="decimal" placeholder="Enter price"></div>
           <div class="field"><label for="investmentCost">Total acquisition cost (£, optional)</label><input id="investmentCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Including fees"></div>
           <button class="btn primary" type="submit">+ Add investment</button>
         </form>
@@ -447,7 +450,7 @@
     merged.isaAutoLastTrade=validIsoDate(merged.isaAutoLastTrade)?merged.isaAutoLastTrade:null;
     const validPrice=v=>v!==null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>0?Number(v):null;
     const ids=new Set(['isa','tao','cash']);
-    merged.investments=(Array.isArray(incoming.investments)?incoming.investments:[]).filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('asset-')&&!ids.has(x.id)&&ids.add(x.id)&&typeof x.name==='string'&&x.name.trim()).map(x=>({id:x.id,name:x.name.trim().slice(0,60),coin:Object.hasOwn(COINS,x.coin)?x.coin:null,units:Math.max(0,safe(Number(x.units))),manualPrice:validPrice(x.manualPrice),livePrice:validPrice(x.livePrice),quoteDate:typeof x.quoteDate==='string'?x.quoteDate:null,cost:x.cost!==null&&x.cost!==''&&Number.isFinite(Number(x.cost))&&Number(x.cost)>=0?Number(x.cost):null}));
+    merged.investments=(Array.isArray(incoming.investments)?incoming.investments:[]).filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('asset-')&&!ids.has(x.id)&&ids.add(x.id)&&typeof x.name==='string'&&x.name.trim()).map(x=>({id:x.id,name:x.name.trim().slice(0,60),coin:Object.hasOwn(COINS,x.coin)?x.coin:null,priceMode:Object.hasOwn(COINS,x.coin)&&x.priceMode!=='manual'?'auto':'manual',units:Math.max(0,safe(Number(x.units))),manualPrice:validPrice(x.manualPrice),livePrice:validPrice(x.livePrice),quoteDate:typeof x.quoteDate==='string'?x.quoteDate:null,cost:x.cost!==null&&x.cost!==''&&Number.isFinite(Number(x.cost))&&Number(x.cost)>=0?Number(x.cost):null}));
     const incomingHistory=incoming.assetHistory&&typeof incoming.assetHistory==='object'?incoming.assetHistory:{};
     merged.archivedAssets=Object.create(null);
     if(incoming.archivedAssets&&typeof incoming.archivedAssets==='object')Object.entries(incoming.archivedAssets).forEach(([id,name])=>{if(/^asset-[a-z0-9-]+$/i.test(id)&&typeof name==='string')merged.archivedAssets[id]=name.slice(0,60);});
@@ -542,7 +545,7 @@
     }catch(e){renderIsaQuote();return false;}
   }
   function activeTaoPrice() { return num(state.taoLivePrice) > 0 ? num(state.taoLivePrice) : (num(state.taoManualPrice) > 0 ? num(state.taoManualPrice) : null); }
-  function investmentPrice(item){return item.coin&&num(item.livePrice)>0?num(item.livePrice):num(item.manualPrice)>0?num(item.manualPrice):null;}
+  function investmentPrice(item){return item.coin&&item.priceMode!=='manual'&&num(item.livePrice)>0?num(item.livePrice):num(item.manualPrice)>0?num(item.manualPrice):null;}
   function investmentValue(item){const p=investmentPrice(item);return item.units===0?0:p===null?null:item.units*p;}
   function investmentTotal(){return state.investments.reduce((sum,item)=>sum+(investmentValue(item)||0),0);}
   function missingPrices(){return (num(state.taoUnits)>0&&activeTaoPrice()===null?1:0)+state.investments.filter(x=>x.units>0&&investmentPrice(x)===null).length;}
@@ -657,21 +660,33 @@
     const root=document.getElementById('extraOverview');root.innerHTML='';root.style.display=state.investments.length?'grid':'none';
     state.investments.forEach(item=>{const row=document.createElement('article');row.className='card holding';const icon=document.createElement('div');icon.className='holding-icon tao-icon';icon.textContent=item.coin?COINS[item.coin].symbol.slice(0,1):'↗';const label=document.createElement('div');label.className='holding-name';const name=document.createElement('strong');name.textContent=item.name;const units=document.createElement('span');units.textContent=item.units.toLocaleString('en-GB',{maximumFractionDigits:8})+' units';label.append(name,units);const val=document.createElement('div');val.className='holding-value';const amount=document.createElement('strong');const value=investmentValue(item);amount.textContent=value===null?'Price pending':money(value);const button=document.createElement('button');button.className='btn small ghost';button.type='button';button.textContent='Chart';button.addEventListener('click',()=>showAsset(item.id));val.append(amount,button);row.append(icon,label,val);root.appendChild(row);});
   }
+  let publicQuotes=Object.create(null),quoteRequest=null,quoteError=false;
+  function updateInvestmentForm(){
+    const type=document.getElementById('investmentType').value,custom=type==='manual',mode=document.getElementById('investmentPricing'),price=document.getElementById('investmentPrice'),preview=document.getElementById('investmentQuotePreview');
+    if(custom)mode.value='manual';mode.disabled=custom;
+    const manual=custom||mode.value==='manual';
+    document.getElementById('investmentNameField').classList.toggle('hide',!custom);
+    document.getElementById('investmentPriceField').classList.toggle('hide',!manual);
+    price.required=manual;price.disabled=!manual;
+    preview.classList.toggle('hide',manual);
+    if(!manual){const q=publicQuotes[type];preview.textContent=q?'Latest market price: '+money(q.price)+' per unit'+(q.date?' · '+new Date(q.date).toLocaleString('en-GB'):''):quoteError?'Quote temporarily unavailable. You can still add this investment or choose manual pricing.':'Fetching market price…';}
+  }
   function renderExtraInvestments(){
     const root=document.getElementById('extraInvestments'),key=JSON.stringify(state.investments.map(x=>x.id));
     if(extraKey!==key){extraKey=key;extraControls=new Map();root.innerHTML='';state.investments.forEach(item=>{
       const id=item.id;const card=document.createElement('div');card.className='extra-asset';const head=document.createElement('div');head.className='extra-asset-head';const name=document.createElement('strong');name.textContent=item.name;const metric=document.createElement('strong');metric.className='metric';head.append(name,metric);const quote=document.createElement('div');quote.className='small-copy';const fields=document.createElement('div');fields.className='field-grid';const controls={metric,quote,name};
-      [['units','Quantity held'],['manualPrice','Manual unit price (£)'],['cost','Total acquisition cost (£)']].forEach(([key,label])=>{const field=document.createElement('div');field.className='field';const lbl=document.createElement('label');lbl.textContent=label;const input=document.createElement('input');input.type='number';input.min='0';input.step='any';input.inputMode='decimal';input.setAttribute('aria-label',item.name+' '+label);input.addEventListener('change',()=>{const current=state.investments.find(x=>x.id===id);if(!current)return;const raw=input.value.trim(),v=Number(raw);if((key==='units'&&!raw)||!Number.isFinite(v)||v<0||(key==='manualPrice'&&raw&&v===0)){input.value=current[key]??'';investNotice('Enter a valid amount.');return;}current[key]=raw?v:null;saveState();renderAll();investNotice('Investment updated.');});field.append(lbl,input);fields.appendChild(field);controls[key]=input;});
+      const pricing=document.createElement('div');pricing.className='field';const pricingLabel=document.createElement('label');pricingLabel.textContent='Pricing';const mode=document.createElement('select');mode.setAttribute('aria-label',item.name+' pricing');[['auto','Automatic market price'],['manual','Manual price']].forEach(([v,t])=>{const option=document.createElement('option');option.value=v;option.textContent=t;mode.appendChild(option);});mode.disabled=!item.coin;mode.addEventListener('change',()=>{const current=state.investments.find(x=>x.id===id);if(!current)return;if(mode.value==='manual'&&!current.manualPrice){if(!current.livePrice){mode.value=current.priceMode;investNotice('Enter a manual price first.');return;}current.manualPrice=current.livePrice;}current.priceMode=mode.value==='manual'?'manual':'auto';saveState();renderAll();if(current.priceMode==='auto')refreshPrices(false);});pricing.append(pricingLabel,mode);fields.appendChild(pricing);controls.mode=mode;
+      [['units','Quantity held'],['manualPrice','Manual unit price (£)'],['cost','Total acquisition cost (£)']].forEach(([key,label])=>{const field=document.createElement('div');field.className='field';const lbl=document.createElement('label');lbl.textContent=label;const input=document.createElement('input');input.type='number';input.min='0';input.step='any';input.inputMode='decimal';input.setAttribute('aria-label',item.name+' '+label);input.addEventListener('change',()=>{const current=state.investments.find(x=>x.id===id);if(!current)return;const raw=input.value.trim(),v=Number(raw);if((key==='units'&&!raw)||!Number.isFinite(v)||v<0||(key==='manualPrice'&&raw&&v===0)){input.value=current[key]??'';investNotice('Enter a valid amount.');return;}if(key==='manualPrice'&&!raw&&(!current.coin||current.priceMode==='manual')){input.value=current[key]??'';investNotice('Manual pricing requires a positive price.');return;}current[key]=raw?v:null;if(key==='manualPrice'&&raw)current.priceMode='manual';saveState();renderAll();investNotice('Investment updated.');});field.append(lbl,input);fields.appendChild(field);controls[key]=input;if(key==='manualPrice')controls.manualField=field;});
       const actions=document.createElement('div');actions.className='extra-asset-actions';const chart=document.createElement('button');chart.type='button';chart.className='btn small';chart.textContent='View progress';chart.addEventListener('click',()=>showAsset(id));const remove=document.createElement('button');remove.type='button';remove.className='expense-remove';remove.textContent='Remove holding';remove.addEventListener('click',()=>{const current=state.investments.find(x=>x.id===id);if(current&&confirm('Remove '+current.name+'? Its chart history will be archived.')){state.archivedAssets[id]=current.name;state.investments=state.investments.filter(x=>x.id!==id);saveState();renderAll();investNotice('Holding removed.');}});actions.append(chart,remove);card.append(head,quote,fields,actions);root.appendChild(card);extraControls.set(id,controls);
     });}
-    state.investments.forEach(item=>{const c=extraControls.get(item.id);if(!c)return;const value=investmentValue(item),price=investmentPrice(item);c.name.textContent=item.name;c.metric.textContent=value===null?'Price pending':money(value);const pnl=item.cost!==null&&value!==null?' · Unrealised value change '+(value-item.cost>=0?'+':'')+money(value-item.cost):'';c.quote.textContent=(price===null?'No price available':money(price)+' per unit · '+(item.coin&&item.livePrice?'Saved market quote '+(item.quoteDate?item.quoteDate.slice(0,16).replace('T',' ')+' UTC':''):'Manual price'))+pnl;['units','manualPrice','cost'].forEach(k=>{if(document.activeElement!==c[k])c[k].value=item[k]??'';});});
+    state.investments.forEach(item=>{const c=extraControls.get(item.id);if(!c)return;const value=investmentValue(item),price=investmentPrice(item);c.name.textContent=item.name;c.metric.textContent=value===null?'Price pending':money(value);const pnl=item.cost!==null&&value!==null?' · Unrealised value change '+(value-item.cost>=0?'+':'')+money(value-item.cost):'';c.quote.textContent=(price===null?'No price available':money(price)+' per unit · '+(item.coin&&item.priceMode!=='manual'&&item.livePrice?'Market quote '+(item.quoteDate?item.quoteDate.slice(0,16).replace('T',' ')+' UTC':''):'Manual price'))+pnl;c.mode.value=item.coin&&item.priceMode!=='manual'?'auto':'manual';c.manualField.classList.toggle('hide',c.mode.value==='auto'&&!!item.livePrice);['units','manualPrice','cost'].forEach(k=>{if(document.activeElement!==c[k])c[k].value=item[k]??'';});});
   }
   function addInvestment(){
-    const type=document.getElementById('investmentType').value,coin=Object.hasOwn(COINS,type)?type:null;const name=coin?COINS[coin].name+' ('+COINS[coin].symbol+')':document.getElementById('investmentName').value.trim();const units=Number(document.getElementById('investmentUnits').value);const priceRaw=document.getElementById('investmentPrice').value.trim(),costRaw=document.getElementById('investmentCost').value.trim();const price=priceRaw?Number(priceRaw):null,cost=costRaw?Number(costRaw):null;
-    if(!name||name.length>60||!Number.isFinite(units)||units<=0||(!coin&&price===null)||(price!==null&&(!Number.isFinite(price)||price<=0))||(cost!==null&&(!Number.isFinite(cost)||cost<0))){investNotice('Enter a valid asset, positive quantity and (for manual assets) a positive GBP unit price.');return;}
+    const type=document.getElementById('investmentType').value,coin=Object.hasOwn(COINS,type)?type:null;const name=coin?COINS[coin].name+' ('+COINS[coin].symbol+')':document.getElementById('investmentName').value.trim();const units=Number(document.getElementById('investmentUnits').value);const manual=!coin||document.getElementById('investmentPricing').value==='manual';const priceRaw=manual?document.getElementById('investmentPrice').value.trim():'',costRaw=document.getElementById('investmentCost').value.trim();const price=priceRaw?Number(priceRaw):null,cost=costRaw?Number(costRaw):null;
+    if(!name||name.length>60||!Number.isFinite(units)||units<=0||(manual&&price===null)||(price!==null&&(!Number.isFinite(price)||price<=0))||(cost!==null&&(!Number.isFinite(cost)||cost<0))){investNotice('Enter a valid asset, positive quantity and (for manual assets) a positive GBP unit price.');return;}
     if(coin&&state.investments.some(x=>x.coin===coin)){investNotice('This asset is already tracked. Update its quantity and cost below.');return;}
     let id;do{id='asset-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);}while(state.investments.some(x=>x.id===id));
-    state.investments.push({id,name,coin,units,manualPrice:price,livePrice:null,quoteDate:null,cost});state.assetHistory[id]=[];saveState();renderAll();['investmentName','investmentUnits','investmentPrice','investmentCost'].forEach(x=>document.getElementById(x).value='');investNotice('Added '+name+'.');if(coin)refreshPrices(false);
+    const q=coin?publicQuotes[coin]:null;state.investments.push({id,name,coin,units,priceMode:manual?'manual':'auto',manualPrice:price,livePrice:q?.price??null,quoteDate:q?.date??null,cost});state.assetHistory[id]=[];saveState();renderAll();['investmentName','investmentUnits','investmentPrice','investmentCost'].forEach(x=>document.getElementById(x).value='');investNotice('Added '+name+(manual||q?'.':'. Waiting for a market quote.'));if(coin&&!manual)refreshPrices(false);
   }
   let expenseRowKey=null;
   let expenseControls=new Map();
@@ -759,16 +774,21 @@
   }
   function renderAll(){autoIsaNow();renderOverview();renderPortfolio();renderBudget();renderForecast();renderIsaQuote();renderExtraInvestments();}
   async function refreshPrices(showToast=true){
+    if(quoteRequest)return quoteRequest;
+    quoteRequest=refreshMarketQuotes(showToast);try{return await quoteRequest;}finally{quoteRequest=null;}
+  }
+  async function refreshMarketQuotes(showToast=true){
     const btn=document.getElementById('refreshBtn');btn.disabled=true;btn.textContent='Refreshing…';
     try{
       const url='https://api.coingecko.com/api/v3/simple/price?ids=bittensor,bitcoin,ethereum,solana,ripple,chainlink,cardano&vs_currencies=gbp&include_24hr_change=true&include_last_updated_at=true';
       const response=await fetch(url,{cache:'no-store'}); if(!response.ok)throw new Error(`Price service returned ${response.status}`);
       const data=await response.json(); const quote=data?.bittensor?.gbp;
+      quoteError=false;Object.keys(COINS).forEach(id=>{const q=data?.[id];if(Number.isFinite(q?.gbp)&&q.gbp>0)publicQuotes[id]={price:q.gbp,date:Number.isFinite(q.last_updated_at)?new Date(q.last_updated_at*1000).toISOString():null};});updateInvestmentForm();
       let count=0;if(Number.isFinite(quote)&&quote>0){state.taoLivePrice=quote;state.taoPriceChange=data.bittensor.gbp_24h_change??null;state.taoPriceUpdatedAt=data.bittensor.last_updated_at?new Date(data.bittensor.last_updated_at*1000).toISOString():new Date().toISOString();liveUpdatedThisSession=true;count++;}
       state.investments.forEach(item=>{const q=item.coin?data[item.coin]:null;if(q&&Number.isFinite(q.gbp)&&q.gbp>0){item.livePrice=q.gbp;item.quoteDate=Number.isFinite(q.last_updated_at)?new Date(q.last_updated_at*1000).toISOString():new Date().toISOString();count++;}});
       if(!count)throw Error('No supported quote returned');saveState();renderAll();if(showToast)toast('Market prices refreshed.');
     }catch(err){
-      renderPriceStatus();if(showToast)toast('Could not refresh market prices. Showing saved or manual prices where available.');
+      quoteError=true;updateInvestmentForm();renderPriceStatus();if(showToast)toast('Could not refresh market prices. Showing saved or manual prices where available.');
       console.warn('TAO price refresh failed:',err);
     }finally{btn.disabled=false;btn.textContent='Refresh prices';}
   }
@@ -956,7 +976,8 @@
   document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
   document.getElementById('isaChartLink').addEventListener('click',()=>showAsset('isa'));
   document.getElementById('taoChartLink').addEventListener('click',()=>showAsset('tao'));
-  document.getElementById('investmentType').addEventListener('change',()=>{const manual=document.getElementById('investmentType').value==='manual';document.getElementById('investmentNameField').classList.toggle('hide',!manual);document.getElementById('investmentPrice').required=manual;});
+  document.getElementById('investmentType').addEventListener('change',()=>{document.getElementById('investmentPricing').value=document.getElementById('investmentType').value==='manual'?'manual':'auto';updateInvestmentForm();if(document.getElementById('investmentType').value!=='manual'&&!publicQuotes[document.getElementById('investmentType').value])refreshPrices(false);});
+  document.getElementById('investmentPricing').addEventListener('change',updateInvestmentForm);
   document.getElementById('addInvestmentForm').addEventListener('submit',e=>{e.preventDefault();addInvestment();});
   document.getElementById('assetHistorySelect').addEventListener('change',()=>{selectedAsset=document.getElementById('assetHistorySelect').value;renderAssetHistory();});
   document.querySelectorAll('[data-asset-range]').forEach(b=>b.addEventListener('click',()=>{assetRange=Number(b.dataset.assetRange);document.querySelectorAll('[data-asset-range]').forEach(el=>el.classList.toggle('active',el===b));renderAssetHistory();}));
@@ -982,8 +1003,8 @@
     const el=e.target;
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
-  cloudUI();loadState();initRecovery();saveState();renderAll();initCloud();refreshPrices(false);refreshIsa();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=16').then(reg=>reg.update()).catch(()=>{});
+  cloudUI();updateInvestmentForm();loadState();initRecovery();saveState();renderAll();initCloud();refreshPrices(false);refreshIsa();
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=17').then(reg=>reg.update()).catch(()=>{});
   setInterval(()=>{if(document.visibilityState==='visible'){autoIsaNow();renderAll();refreshPrices(false);refreshIsa();}},5*60*1000);
 })();
 </script>
