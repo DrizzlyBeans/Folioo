@@ -131,7 +131,7 @@
       <div class="price-status">TAO price feed<strong id="priceStatus">Waiting for first refresh</strong><span id="priceTimestamp"></span></div>
     </div>
     <div class="hero-stats">
-      <div class="hero-stat"><span>Accessible assets</span><strong id="accessibleAssets">£—</strong></div>
+      <div class="hero-stat"><span>Cash savings</span><strong id="accessibleAssets">£—</strong></div>
       <div class="hero-stat"><span>Monthly ISA investment</span><strong id="heroIsaMonthly">£—</strong></div>
       <div class="hero-stat"><span>Monthly budget remaining</span><strong id="heroRemaining">£—</strong></div>
     </div>
@@ -148,9 +148,8 @@
     <section class="view active" id="view-overview">
       <div class="section-head"><div><h2>At a glance</h2><p>Current balances and the next scheduled ISA contribution</p></div><span class="pill neutral" id="snapshotStatus">Initial setup required</span></div>
       <div class="grid">
-        <article class="card"><div class="card-head"><span>Vanguard Stocks & Shares ISA</span><span class="card-icon">ISA</span></div><div class="metric" id="overviewIsa">£—</div><div class="submetric">FTSE Global All Cap · Accumulation</div></article>
+        <article class="card"><div class="card-head"><span>Vanguard Stocks & Shares ISA</span><span class="card-icon">ISA</span></div><div class="metric" id="overviewIsa">£—</div><div class="submetric"><span id="overviewIsaQuote">FTSE Global All Cap · Accumulation</span></div></article>
         <article class="card"><div class="card-head"><span>Bittensor</span><span class="card-icon">TAO</span></div><div class="metric" id="overviewTao">£—</div><div class="submetric" id="overviewTaoSub">TAO · waiting for price</div></article>
-        <article class="card"><div class="card-head"><span>Workplace pension</span><span class="card-icon">PEN</span></div><div class="metric" id="overviewPension">£—</div><div class="submetric">Long-term asset · not currently accessible</div></article>
       </div>
       <div class="two-col" style="margin-top:13px">
         <article class="card">
@@ -166,7 +165,7 @@
           <div class="debit-bottom"><div><span class="small-copy">Annual contribution pace</span><br><strong id="annualIsa">£—</strong></div><div style="text-align:right"><span class="small-copy">Monthly amount</span><br><strong id="debitAmount">£—</strong></div></div>
         </article>
       </div>
-      <div class="data-note"><strong>Data handling:</strong> balances are stored in this browser on this device. TAO price refreshes from a public market-data feed. Vanguard and pension balances are not connected to your accounts.</div>
+      <div class="data-note"><strong>Data handling:</strong> balances are stored in this browser on this device. Public market prices update the estimated ISA and TAO values. Your accounts are not connected.</div>
     </section>
 
     <section class="view" id="view-portfolio">
@@ -176,13 +175,14 @@
           <div class="card-head"><span>Vanguard Stocks & Shares ISA</span><span class="card-icon">ISA</span></div>
           <div class="metric" id="portfolioIsaValue">£—</div>
           <div class="submetric">FTSE Global All Cap Index Fund · Accumulation</div>
+          <div class="submetric" id="isaQuoteStatus">Awaiting daily fund price</div>
           <div class="field-grid" style="margin-top:12px">
-            <div class="field"><label for="isaValue">Current ISA value (£)</label><input id="isaValue" type="number" min="0" step="0.01" data-field="isaValue"></div>
-            <div class="field"><label for="isaUnits">Fund units held</label><input id="isaUnits" type="number" min="0" step="0.0001" data-field="isaUnits"></div>
+            <div class="field"><label for="isaValue">Last confirmed ISA value (£)</label><input id="isaValue" type="number" min="0" step="0.01" data-field="isaValue"></div>
+            <div class="field"><label for="isaUnits">Confirmed fund units held</label><input id="isaUnits" type="number" min="0" step="0.0001" data-field="isaUnits"></div>
             <div class="field"><label for="isaMonthly">Monthly direct debit (£)</label><input id="isaMonthly" type="number" min="0" step="1" data-field="isaMonthly"></div>
             <div class="field"><label for="isaDay">Debit day each month</label><input id="isaDay" type="number" min="1" max="28" step="1" data-field="isaDay"></div>
           </div>
-          <div class="asset-footer">The direct debit is included in forecasts on the selected day. It does not automatically confirm a purchase in Vanguard.</div>
+          <div class="asset-footer">Daily value = confirmed units × latest published GBP NAV. Update your confirmed units after each purchase. Direct debits are included in forecasts, not counted as completed purchases.</div>
         </article>
         <article class="card asset-card">
           <div class="card-head"><span>Bittensor</span><span class="card-icon">TAO</span></div>
@@ -195,13 +195,6 @@
           <div class="asset-footer">Live price is attempted automatically. Manual price is used only if the live quote is unavailable.</div>
         </article>
         <article class="card asset-card">
-          <div class="card-head"><span>Workplace pension</span><span class="card-icon">PEN</span></div>
-          <div class="metric" id="portfolioPensionValue">£—</div>
-          <div class="submetric">Not included in accessible assets</div>
-          <div class="field" style="margin-top:12px"><label for="pensionValue">Latest pension value (£)</label><input id="pensionValue" type="number" min="0" step="0.01" data-field="pensionValue"></div>
-          <div class="asset-footer">Update from your pension statement or provider account.</div>
-        </article>
-        <article class="card asset-card">
           <div class="card-head"><span>Cash savings</span><span class="card-icon">CASH</span></div>
           <div class="metric" id="portfolioCashValue">£—</div>
           <div class="submetric">Cash held outside investments</div>
@@ -209,7 +202,7 @@
           <div class="asset-footer">Enter cash savings held in current or savings accounts.</div>
         </article>
       </div>
-      <div class="data-note"><strong>Privacy:</strong> never enter your Vanguard, bank, Kraken or pension passwords here. This is a personal tracker, not a regulated account connection.</div>
+      <div class="data-note"><strong>Privacy:</strong> never enter your Vanguard, bank or Kraken passwords here. This is a personal tracker, not a regulated account connection.</div>
     </section>
 
     <section class="view" id="view-budget">
@@ -269,7 +262,7 @@
   const BASE = {
     isaValue: 0, isaUnits: 0, isaMonthly: 0, isaDay: 1,
     taoUnits: 0, taoManualPrice: null, taoLivePrice: null, taoPriceChange: null, taoPriceUpdatedAt: null,
-    pensionValue: 0, cash: 0, income: 0, annualReturn: 7,
+    cash: 0, income: 0, annualReturn: 7, isaNav: null, isaNavDate: null,
     expenses: [
       {id:'home',name:'Home',amount:0},
       {id:'broadband',name:'Broadband',amount:0},
@@ -293,6 +286,7 @@
 
   function normalise(incoming) {
     const merged = {...clone(BASE), ...incoming};
+    delete merged.pensionValue;
     merged.expenses = Array.isArray(incoming.expenses) ? incoming.expenses.map(x => ({...x,amount:safe(Number(x.amount))})) : clone(BASE.expenses);
     if (!merged.expenses.some(x => x.id === 'isa')) merged.expenses.push({id:'isa',name:'Vanguard ISA direct debit',amount:num(merged.isaMonthly)});
     merged.isaMonthly = num(merged.isaMonthly);
@@ -312,6 +306,23 @@
     const el = document.getElementById('toast'); el.textContent = message; el.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2600);
   }
+  function isaMarketValue(){return num(state.isaUnits)>0&&num(state.isaNav)>0?num(state.isaUnits)*num(state.isaNav):Math.max(0,num(state.isaValue));}
+  function renderIsaQuote(){
+    const age=state.isaNavDate?Math.floor((Date.now()-Date.parse(state.isaNavDate+'T00:00:00Z'))/86400000):null;
+    const label=num(state.isaNav)>0&&num(state.isaUnits)>0?money(state.isaNav)+' per unit · '+state.isaNavDate+(age>4?' · older quote':''):'Last confirmed balance · daily price unavailable';
+    document.getElementById('isaQuoteStatus').textContent=label;
+    document.getElementById('overviewIsaQuote').textContent=label;
+  }
+  async function refreshIsa(){
+    try{
+      const r=await fetch('https://raw.githubusercontent.com/DrizzlyBeans/Folioo/main/fund-price.json',{cache:'no-store'});
+      if(!r.ok)throw Error('Fund quote unavailable');
+      const q=await r.json();
+      if(q.isin!=='GB00BD3RZ582'||q.currency!=='GBP'||!Number.isFinite(q.nav)||q.nav<=0||!/^\d{4}-\d{2}-\d{2}$/.test(q.date)||!Number.isFinite(Date.parse(q.date))||Date.parse(q.date)>Date.now())throw Error('Invalid NAV');
+      if(!state.isaNavDate||q.date>=state.isaNavDate){state.isaNav=q.nav;state.isaNavDate=q.date;saveState();}
+      renderAll();return true;
+    }catch(e){renderIsaQuote();return false;}
+  }
   function activeTaoPrice() { return num(state.taoLivePrice) > 0 ? num(state.taoLivePrice) : (num(state.taoManualPrice) > 0 ? num(state.taoManualPrice) : null); }
   function totalExpenses() { return state.expenses.reduce((s,x) => s + Math.max(0,num(x.amount)),0); }
   function remaining() { return num(state.income) - totalExpenses(); }
@@ -327,31 +338,30 @@
   }
   function renderOverview() {
     const taoPrice=activeTaoPrice(); const taoValue=taoPrice===null?null:num(state.taoUnits)*taoPrice;
-    const knownTotal=num(state.isaValue)+num(state.pensionValue)+num(state.cash)+(taoValue||0);
-    const accessible=num(state.isaValue)+num(state.cash)+(taoValue||0);
+    const knownTotal=isaMarketValue()+num(state.cash)+(taoValue||0);
+    const accessible=isaMarketValue()+num(state.cash)+(taoValue||0);
     document.getElementById('totalAssets').textContent=money(knownTotal);
     document.getElementById('totalCaption').textContent=taoValue===null?'Tracked assets · TAO value not yet priced · liabilities excluded':'Tracked assets · liabilities not included';
-    document.getElementById('accessibleAssets').textContent=money(accessible);
+    document.getElementById('accessibleAssets').textContent=money(state.cash);
     document.getElementById('heroIsaMonthly').textContent=money(state.isaMonthly);
     document.getElementById('heroRemaining').textContent=money(remaining());
-    document.getElementById('overviewIsa').textContent=money(state.isaValue);
+    document.getElementById('overviewIsa').textContent=money(isaMarketValue());
     document.getElementById('overviewTao').textContent=taoValue===null?'Price pending':money(taoValue);
     const changeText=state.taoPriceChange!==null&&state.taoPriceChange!==undefined&&Number.isFinite(Number(state.taoPriceChange))?` · 24h ${Number(state.taoPriceChange)>=0?'+':''}${Number(state.taoPriceChange).toFixed(2)}%`:'';
     document.getElementById('overviewTaoSub').textContent=`${num(state.taoUnits).toLocaleString('en-GB',{maximumFractionDigits:4})} TAO · ${taoPrice===null?'price unavailable':money(taoPrice)+' per TAO'}${changeText}`;
-    document.getElementById('overviewPension').textContent=money(state.pensionValue);
     const next=dateForNextDebit();
     document.getElementById('nextDebitDate').textContent=next.date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
     document.getElementById('nextDebitCountdown').textContent=`${money(state.isaMonthly)} scheduled in ${next.days} day${next.days===1?'':'s'}`;
     document.getElementById('annualIsa').textContent=money(state.isaMonthly*12);
     document.getElementById('debitAmount').textContent=money(state.isaMonthly);
     const status=document.getElementById('snapshotStatus');
-    status.textContent=state.isaValue>0||state.pensionValue>0?'Balances loaded':'Import your starting balances';
+    status.textContent=isaMarketValue()>0?'Balances loaded':'Import your starting balances';
     status.className='pill '+(state.isaValue>0?'':'neutral');
     renderAllocation(taoValue);
     renderPriceStatus();
   }
   function renderAllocation(taoValue) {
-    const items=[{name:'ISA',value:num(state.isaValue),color:'#a7e2c0'},{name:'TAO',value:taoValue||0,color:'#78a6c4'},{name:'Pension',value:num(state.pensionValue),color:'#c1a5e8'},{name:'Cash',value:num(state.cash),color:'#e5bd7b'}].filter(x=>x.value>0);
+    const items=[{name:'ISA',value:isaMarketValue(),color:'#a7e2c0'},{name:'TAO',value:taoValue||0,color:'#78a6c4'},{name:'Cash',value:num(state.cash),color:'#e5bd7b'}].filter(x=>x.value>0);
     const total=items.reduce((s,x)=>s+x.value,0); const bar=document.getElementById('allocationBar'); const legend=document.getElementById('allocationLegend');
     bar.innerHTML=''; legend.innerHTML='';
     if(!total){bar.style.display='none';legend.innerHTML='<div class="empty">Add balances to see the asset mix.</div>';return;}
@@ -372,12 +382,11 @@
   }
   function renderPortfolio() {
     const taoPrice=activeTaoPrice(); const taoValue=taoPrice===null?null:num(state.taoUnits)*taoPrice;
-    document.getElementById('portfolioIsaValue').textContent=money(state.isaValue);
+    document.getElementById('portfolioIsaValue').textContent=money(isaMarketValue());
     document.getElementById('portfolioTaoValue').textContent=taoValue===null?'Price pending':money(taoValue);
     document.getElementById('portfolioTaoSub').textContent=`${num(state.taoUnits).toLocaleString('en-GB',{maximumFractionDigits:4})} TAO · ${taoPrice===null?'no price':money(taoPrice)+' each'}`;
-    document.getElementById('portfolioPensionValue').textContent=money(state.pensionValue);
     document.getElementById('portfolioCashValue').textContent=money(state.cash);
-    ['isaValue','isaUnits','isaMonthly','isaDay','taoUnits','taoManualPrice','pensionValue','cash'].forEach(id=>{
+    ['isaValue','isaUnits','isaMonthly','isaDay','taoUnits','taoManualPrice','cash'].forEach(id=>{
       const el=document.getElementById(id==='cash'?'cashValue':id); if(el && document.activeElement!==el) el.value=state[id]===null?'':state[id];
     });
   }
@@ -396,7 +405,7 @@
     document.getElementById('budgetTotal').innerHTML=`<strong>${money(totalExpenses())}</strong>`;
   }
   function futureValue(years, annualRate) {
-    let balance=Math.max(0,num(state.isaValue));
+    let balance=Math.max(0,isaMarketValue());
     const dailyRate=Math.pow(1+annualRate/100,1/365.25)-1;
     const start=new Date(); const end=new Date(start); end.setFullYear(end.getFullYear()+years);
     let d=new Date(start.getFullYear(),start.getMonth(),start.getDate());
@@ -432,7 +441,7 @@
       chart.appendChild(col);
     });
   }
-  function renderAll(){renderOverview();renderPortfolio();renderBudget();renderForecast();}
+  function renderAll(){renderOverview();renderPortfolio();renderBudget();renderForecast();renderIsaQuote();}
   async function refreshPrices(showToast=true){
     const btn=document.getElementById('refreshBtn');btn.disabled=true;btn.textContent='Refreshing…';
     try{
@@ -487,7 +496,7 @@
   function resetData(){if(!confirm('Reset the finance data saved in this browser? Export a backup first if you need one.'))return;state=clone(BASE);saveState();renderAll();toast('This device has been reset.');}
 
   document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
-  document.getElementById('refreshBtn').addEventListener('click',()=>refreshPrices(true));
+  document.getElementById('refreshBtn').addEventListener('click',()=>{refreshPrices(true);refreshIsa();});
   document.getElementById('importFile').addEventListener('change',e=>{importBackup(e.target.files[0]);e.target.value='';});
   document.getElementById('importPaste').addEventListener('click',()=>importText(document.getElementById('importText').value));
   document.getElementById('exportBtn').addEventListener('click',exportBackup);
@@ -499,9 +508,9 @@
       const item=state.expenses.find(x=>x.id===el.dataset.expense);if(item){item.amount=Math.max(0,num(el.value));if(item.id==='isa')state.isaMonthly=item.amount;saveState();renderAll();}
     }
   });
-  loadState();renderAll();refreshPrices(false);
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=3').then(reg=>reg.update()).catch(()=>{});
-  setInterval(()=>{if(document.visibilityState==='visible')refreshPrices(false);},5*60*1000);
+  loadState();saveState();renderAll();refreshPrices(false);refreshIsa();
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=4').then(reg=>reg.update()).catch(()=>{});
+  setInterval(()=>{if(document.visibilityState==='visible'){refreshPrices(false);refreshIsa();}},5*60*1000);
 })();
 </script>
 </body>
