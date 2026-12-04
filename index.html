@@ -250,13 +250,13 @@
       </div>
       <div class="section-head"><div><h2>Your holdings</h2><p>Latest available valuations</p></div><span class="pill neutral" id="snapshotStatus">Initial setup required</span></div>
       <div class="holdings-grid">
-        <article class="card holding" id="overviewIsaCard"><div class="holding-icon vanguard-icon">V</div><div class="holding-name"><strong>Vanguard ISA</strong><span>Global All Cap · Acc</span></div><div class="holding-value"><strong id="overviewIsa">£—</strong><span id="overviewIsaQuote">Awaiting daily price</span><span id="overviewIsaCash"></span><button type="button" class="btn small ghost" id="isaChartLink">Chart</button></div></article>
-        <article class="card holding" id="overviewTaoCard"><div class="holding-icon tao-icon">τ</div><div class="holding-name"><strong>Bittensor</strong><span>TAO · Crypto</span></div><div class="holding-value"><strong id="overviewTao">£—</strong><span id="overviewTaoSub">Waiting for price</span><button type="button" class="btn small ghost" id="taoChartLink">Chart</button></div></article>
+        <article class="card holding hide" id="overviewIsaCard"><div class="holding-icon vanguard-icon">V</div><div class="holding-name"><strong>Vanguard ISA</strong><span>Global All Cap · Acc</span></div><div class="holding-value"><strong id="overviewIsa">£—</strong><span id="overviewIsaQuote">Awaiting daily price</span><span id="overviewIsaCash"></span><button type="button" class="btn small ghost" id="isaChartLink">Chart</button></div></article>
+        <article class="card holding hide" id="overviewTaoCard"><div class="holding-icon tao-icon">τ</div><div class="holding-name"><strong>Bittensor</strong><span>TAO · Crypto</span></div><div class="holding-value"><strong id="overviewTao">£—</strong><span id="overviewTaoSub">Waiting for price</span><button type="button" class="btn small ghost" id="taoChartLink">Chart</button></div></article>
         <article class="card holding" id="overviewCashCard"><div class="holding-icon" style="background:#263729;color:#a5d8a0">£</div><div class="holding-name"><strong>Cash savings</strong><span>Cash held outside investments</span></div><div class="holding-value"><strong id="overviewCash">£—</strong></div></article>
       </div>
       <div class="holdings-grid" id="extraOverview" style="margin-top:9px"></div>
       <div class="two-col lower-grid" style="margin-top:13px">
-        <article class="card debit-card" id="overviewDebitCard">
+        <article class="card debit-card hide" id="overviewDebitCard">
           <div class="card-head"><span>Next Vanguard direct debit</span><span class="pill">Scheduled</span></div>
           <div class="debit-date" id="nextDebitDate">Monthly</div>
           <div class="submetric" id="nextDebitCountdown">Import your contribution schedule</div>
@@ -271,7 +271,7 @@
     <section class="view" id="view-portfolio">
       <div class="section-head"><div><h2>Portfolio & balances</h2><p>Edit your latest known balances. Changes save in this browser.</p></div><span class="pill neutral">Editable</span></div>
       <div class="grid two">
-        <article class="card asset-card" id="isaHoldingCard">
+        <article class="card asset-card hide" id="isaHoldingCard">
           <div class="card-head"><span>Vanguard Stocks & Shares ISA</span><span class="card-icon">ISA</span></div>
           <div class="metric" id="portfolioIsaValue">£—</div><div class="isa-split"><div><span>Invested fund</span><strong id="isaInvestedDisplay">£—</strong></div><div><span>Cash awaiting investment</span><strong id="isaCashDisplay">£—</strong></div></div>
           <div class="submetric">FTSE Global All Cap Index Fund · Accumulation</div>
@@ -290,7 +290,7 @@
           <p class="small-copy">Enter actual figures from Vanguard after the trade completes. Both balances update together.</p></details>
           <div class="asset-footer">ISA total = invested fund value + uninvested cash. Scheduled deposits are estimated automatically; cash converts to estimated units at a published NAV dated after the deposit. This is tracking only, not a connection to Vanguard. Correct the figures if an actual payment or trade differs.</div><button type="button" class="expense-remove" id="removeIsaHolding">Remove holding</button>
         </article>
-        <article class="card asset-card" id="taoHoldingCard">
+        <article class="card asset-card hide" id="taoHoldingCard">
           <div class="card-head"><span>Bittensor</span><span class="card-icon">TAO</span></div>
           <div class="metric" id="portfolioTaoValue">£—</div>
           <div class="submetric" id="portfolioTaoSub">TAO</div><div class="small-copy" id="priceStatus"></div><div class="small-copy" id="priceTimestamp"></div>
@@ -312,7 +312,7 @@
       <article class="card investment-editor" style="margin-top:13px">
         <div class="chart-header"><div><h2>Add an investment</h2><p>Track additional assets using quantities and GBP unit prices.</p></div></div>
         <form id="addInvestmentForm" class="investment-form">
-          <div class="field"><label for="investmentType">Investment type</label><select id="investmentType"><option value="stock">Stocks &amp; shares</option><option value="cash-account">Cash savings</option><option value="vanguard-account">Vanguard Global All Cap ISA</option><option value="tao-account">Bittensor (TAO)</option><option value="etf">ETFs</option><option value="fund">Investment funds</option><option value="bond">Bonds &amp; gilts</option><option value="pension">Pension</option><option value="commodity">Commodities &amp; precious metals</option><option value="crypto">Cryptocurrency</option><option value="other">Other investment</option></select></div>
+          <div class="field"><label for="investmentType">Investment type</label><select id="investmentType"><option value="stock">Stocks &amp; shares</option><option value="etf">ETFs</option><option value="fund">Investment funds</option><option value="bond">Bonds &amp; gilts</option><option value="pension">Pension</option><option value="commodity">Commodities &amp; precious metals</option><option value="crypto">Cryptocurrency</option><option value="other">Other investment</option><optgroup label="Dedicated account trackers"><option value="cash-account">Cash savings</option><option value="vanguard-account">Vanguard Global All Cap ISA</option><option value="tao-account">Bittensor (TAO)</option></optgroup></select></div>
           <div class="field hide" id="investmentCoinField"><label for="investmentCoin">Cryptocurrency</label><select id="investmentCoin"><option value="bitcoin">Bitcoin (BTC)</option><option value="ethereum">Ethereum (ETH)</option><option value="solana">Solana (SOL)</option><option value="ripple">XRP</option><option value="chainlink">Chainlink (LINK)</option><option value="cardano">Cardano (ADA)</option><option value="custom">Other cryptocurrency</option></select></div>
           <div class="field" id="investmentNameField"><label for="investmentName">Asset name / ticker</label><input id="investmentName" type="text" maxlength="60" placeholder="e.g. Apple (AAPL), VWRP, or fund name"></div>
           <div class="field" id="investmentQuantityField"><label for="investmentUnits">Quantity held</label><input id="investmentUnits" type="number" min="0.00000001" step="any" inputmode="decimal" placeholder="0.1" required></div>
@@ -386,6 +386,7 @@
       <article class="card" style="margin-top:13px"><div class="card-head"><span>Net worth including property equity</span></div><div class="metric" id="mortNetWorth">£—</div><p class="small-copy">Investment portfolio plus property equity; investment performance chart remains separate.</p></article>
     </section>
     <section class="view" id="view-forecast">
+      <p class="data-note hide" id="forecastSetupNote">Add the Vanguard ISA tracker in Investments to configure its balance and monthly contribution for these scenarios.</p>
       <div class="section-head"><div><h2>ISA growth scenarios</h2><p>Starting balance plus recurring contributions on your selected day each month.</p></div><span class="pill warn">Illustrative only</span></div>
       <article class="card" style="margin-bottom:13px">
         <div class="field-grid">
@@ -876,7 +877,7 @@
   }
   function addBuiltIn(type){const key={'cash-account':'showCash','vanguard-account':'showIsa','tao-account':'showTao'}[type];if(state[key]){investNotice('This holding is already tracked. Edit it above.');return;}state[key]=true;if(type==='vanguard-account'){state.isaAutoFrom=nextAutoStart(new Date(),state.isaDay);state.isaAutoEnabled=true;if(!state.expenses.some(x=>x.id==='isa'))state.expenses.push({id:'isa',name:'Vanguard ISA direct debit',amount:0});}saveState();renderAll();investNotice('Holding added. Enter your balance above.');}
   async function removeBuiltIn(type){const key={cash:'showCash',isa:'showIsa',tao:'showTao'}[type];if(!state[key]||!confirm('Remove this holding? Its current balance will be cleared and recorded history retained.'))return;await checkpoint();state[key]=false;if(type==='cash')state.cash=0;else if(type==='tao'){state.taoUnits=0;state.taoManualPrice=null;}else{Object.assign(state,{isaValue:0,isaUnits:0,isaCash:0,isaMonthly:0,isaAutoEnabled:false,isaAutoPending:[],isaAutoFrom:null,isaManualRevision:new Date().toISOString()});state.expenses=state.expenses.filter(x=>x.id!=='isa');}saveState();renderAll();}
-  function renderAll(){document.getElementById('forecastTab').classList.toggle('hide',!state.showIsa);if(!state.showIsa&&document.getElementById('view-forecast').classList.contains('active'))switchTab('portfolio');autoIsaNow();renderOverview();renderPortfolio();renderBudget();renderForecast();renderIsaQuote();renderExtraInvestments();renderIncome();renderMortgage();}
+  function renderAll(){document.getElementById('forecastSetupNote').classList.toggle('hide',state.showIsa);autoIsaNow();renderOverview();renderPortfolio();renderBudget();renderForecast();renderIsaQuote();renderExtraInvestments();renderIncome();renderMortgage();}
   async function refreshPrices(showToast=true){
     if(quoteRequest)return quoteRequest;
     quoteRequest=refreshMarketQuotes(showToast);try{return await quoteRequest;}finally{quoteRequest=null;}
