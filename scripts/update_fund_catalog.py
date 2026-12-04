@@ -15,13 +15,14 @@ import html
 
 OUT=pathlib.Path("fund-prices.json")
 VANGUARD=[
+ ("GB00BZ82ZY13","Vanguard Global Emerging Markets Fund GBP Acc","Global Emerging Markets","https://www.vanguard.co.uk/professional/product/fund/equity/9413/global-emerging-markets-gbp-accumulation-shares"),
  ("GB00B59G4Q73","Vanguard Developed World ex-UK GBP Acc","Equity Index Fund","https://www.vanguard.co.uk/professional/product/fund/equity/9210/ftse-developed-world-ex-uk-equity-index-fund-acc"),
  ("GB00B5B71Q71","Vanguard US Equity Index GBP Acc","Equity Index Fund","https://www.vanguard.co.uk/professional/product/fund/equity/9218/us-equity-index-fund-gbp-acc"),
  ("GB00B4PQW151","Vanguard LifeStrategy 80% GBP Acc","LifeStrategy","https://www.vanguard.co.uk/professional/product/fund/lifestrategy/9244/lifestrategy-80-equity-fund-gbp-acc"),
  ("GB00B3TYHH97","Vanguard LifeStrategy 60% GBP Acc","LifeStrategy","https://www.vanguard.co.uk/professional/product/fund/lifestrategy/9241/lifestrategy-60-equity-fund-accumulation-shares"),
 ]
-# Only the four requested share classes are fetched automatically.
-TARGET_VANGUARD = {"GB00B5B71Q71", "GB00B4PQW151"}
+# Explicitly supported Vanguard share classes.
+TARGET_VANGUARD = {"GB00B5B71Q71", "GB00B4PQW151", "GB00B3TYHH97", "GB00BZ82ZY13"}
 FIDELITY = [
  ("GB00B0CNH163","L&G Global Technology Index Trust I GBP Acc","Global Technology Index Trust I Class Accumulation","https://www.fidelity.co.uk/factsheet-data/factsheet/GB00B0CNH163-legal--general-global-tech-index-i-acc/key-statistics"),
  ("GB00B0CNH387","L&G Global Health & Pharmaceuticals Index Trust I Acc","Global Health & Pharmaceuticals Index Trust I Class Accumulation","https://www.fidelity.co.uk/factsheet-data/factsheet/GB00B0CNH387-legal--general-glb-hlthpharm-ind-i-acc/performance"),
