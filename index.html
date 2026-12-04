@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101b22">
+  <meta name="theme-color" content="#0b0e0d">
   <meta name="description" content="A private personal finance and investment dashboard.">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.svg">
-  <title>Folio — Personal Finance</title>
+  <title>Folioo — Portfolio Dashboard</title>
   <style>
     :root{--bg:#0d171d;--panel:#14232b;--panel2:#192c35;--line:#2a414b;--text:#edf4f2;--muted:#9db0b4;--soft:#71868c;--accent:#a7e2c0;--accent2:#d4f2df;--warn:#f0c27b;--danger:#f08e8e;--radius:20px;--shadow:0 18px 50px rgba(0,0,0,.2)}
     *{box-sizing:border-box}
@@ -112,59 +112,118 @@
     #importStatus{min-height:1.3em;overflow-wrap:anywhere}
     @media(max-width:800px){.app{padding:17px 15px 35px}.hero{padding:23px 21px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}.forecast-grid{grid-template-columns:1fr 1fr}.forecast-grid .forecast-card:last-child{grid-column:span 2}}
     @media(max-width:520px){.topbar{margin-bottom:18px}.brand{font-size:19px}.brand-mark{width:33px;height:33px}.top-actions .btn{padding:8px 9px;font-size:10px}.hero{border-radius:21px;padding:20px 17px}.hero-main{align-items:flex-start;flex-direction:column;gap:12px}.price-status{text-align:left}.hero-stats{gap:10px}.hero-stat strong{font-size:16px}.hero-stat span{font-size:9px}.tabs{width:100%;justify-content:space-between}.tab{padding:9px 11px;font-size:11px}.grid,.grid.two{grid-template-columns:1fr 1fr;gap:9px}.card{padding:15px;border-radius:16px}.metric{font-size:22px}.card-head{font-size:10px}.card-icon{width:27px;height:27px}.legend{grid-template-columns:1fr}.field-grid{grid-template-columns:1fr}.forecast-grid{grid-template-columns:1fr}.forecast-grid .forecast-card:last-child{grid-column:auto}.section-head{align-items:flex-start;flex-direction:column}.debit-date{font-size:24px}.footer{align-items:flex-start;flex-direction:column}}
+    /* FinSight-inspired dark trading dashboard */
+    :root{--bg:#090b0b;--panel:#111514;--panel2:#191e1c;--line:#252c29;--text:#f0f3f1;--muted:#a1aaa5;--soft:#737f79;--accent:#20ce91;--accent2:#8ae8c5;--radius:12px;--shadow:none}
+    html,body{background:var(--bg)}
+    .app{max-width:1280px;padding:24px 24px 40px}
+    .topbar{margin-bottom:14px;padding-bottom:17px;border-bottom:1px solid var(--line)}
+    .brand-mark{background:#143f2e;color:#30e0a0;border-radius:9px;width:34px;height:34px}
+    .brand{font-size:23px}.brand small{font-size:8px;letter-spacing:.13em}
+    .btn{border-radius:8px;background:var(--panel2)}.btn.primary{background:#173c2d;border-color:#21583f;color:#70e1b2}
+    .tabs{margin:0 0 22px;padding:3px;border:0;background:transparent;border-radius:0;gap:8px}
+    .tab{border-radius:6px;padding:9px 15px;font-weight:650}.tab.active{background:#142b21;color:#52dda7}
+    .dashboard-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+    .dashboard-heading h1{font-size:23px;letter-spacing:-.045em;margin:0}.dashboard-heading p{font-size:12px;color:var(--muted);margin:3px 0 0}
+    .local-indicator{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);white-space:nowrap}.local-indicator i{width:6px;height:6px;background:#31d99d;border-radius:50%}
+    .hero{display:grid;grid-template-columns:minmax(180px,1.1fr) 3fr;gap:12px;background:none;border:0;border-radius:0;padding:0;overflow:visible;margin-bottom:13px}
+    .hero:after{display:none}.hero>.eyebrow{grid-column:1;grid-row:1;align-self:start;margin:15px 14px 0;color:var(--muted);font-size:11px;letter-spacing:0;text-transform:none;z-index:2}
+    .hero-main{grid-column:1;grid-row:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0;min-width:0;padding:41px 14px 14px;display:block}
+    .hero h1{font-size:clamp(24px,3vw,37px);letter-spacing:-.045em;overflow-wrap:anywhere}
+    .hero p{font-size:10px;color:var(--muted);margin:7px 0 0}
+    .price-status{text-align:left;font-size:10px;min-width:0;margin-top:12px;color:var(--muted)}.price-status strong{font-size:10px;color:var(--accent);margin:3px 0}.price-status span{font-size:9px}
+    .hero-stats{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;border:0;gap:12px}
+    .hero-stat{padding:15px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+    .hero-stat span{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:7px;color:var(--muted);font-size:11px}
+    .hero-stat strong{font-size:clamp(20px,2.5vw,30px);letter-spacing:-.045em;overflow-wrap:anywhere}
+    .metric-symbol{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;font-style:normal;flex-shrink:0;font-weight:800;font-size:16px}
+    .cash-symbol{background:#3b2e18;color:#e6b65f}.isa-symbol{background:#18352b;color:#47e5a5}.budget-symbol{background:#282341;color:#b6a2fa}
+    .card,.debit-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+    .analytics-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px}
+    .chart-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .chart-header h2{font-size:15px;letter-spacing:-.02em;margin:0;font-weight:700}
+    .chart-header p{font-size:10px;color:var(--muted);margin:3px 0 0}
+    .range-picker{display:flex;gap:2px}.range-picker button{background:none;border:0;color:var(--muted);font-size:10px;padding:5px 7px;border-radius:5px}.range-picker button.active{background:#1b372b;color:#6ce1b2}
+    .chart-summary{display:flex;flex-direction:column;gap:3px;margin-top:16px}.chart-summary strong{font-size:25px;font-variant-numeric:tabular-nums;letter-spacing:-.045em}.chart-summary span{font-size:11px}
+    .positive{color:#35d89c}.negative{color:#f18186}
+    .performance-chart{width:100%;min-height:180px;display:grid;align-items:center;margin:6px 0 0}
+    .performance-chart svg{width:100%;height:auto;display:block;overflow:visible}
+    .chart-foot{display:flex;justify-content:space-between;gap:10px;color:var(--soft);font-size:10px;border-top:1px solid var(--line);padding-top:9px}
+    .allocation-wrap{display:grid;grid-template-columns:1fr;justify-items:center;gap:18px;margin-top:18px}
+    .donut{width:min(170px,70%);aspect-ratio:1;border-radius:50%;background:#252c29;display:grid;place-items:center}
+    .donut-center{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--panel);border-radius:50%;width:73%;height:73%;text-align:center}
+    .donut-center span{color:var(--muted);font-size:10px}.donut-center strong{font-size:16px;letter-spacing:-.04em}
+    .legend{width:100%;display:grid;grid-template-columns:1fr;gap:9px}.legend-item{padding-bottom:7px;border-bottom:1px solid var(--line)}.legend-item:last-child{border:0;padding-bottom:0}.legend-item strong{font-size:11px}.legend-pct{color:var(--muted);margin-left:auto;margin-right:8px}
+    .holdings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.holding{display:flex;align-items:center;gap:11px}.holding-icon{width:35px;height:35px;display:grid;place-items:center;font-size:20px;font-weight:800;border-radius:10px;flex:0 0 auto}.vanguard-icon{background:#361d25;color:#ff9baf}.tao-icon{background:#202d3b;color:#9fc8f7}
+    .holding-name,.holding-value{display:flex;flex-direction:column;gap:3px;min-width:0}.holding-name strong{font-size:13px}.holding-name span,.holding-value span{font-size:10px;color:var(--muted);overflow-wrap:anywhere}.holding-value{margin-left:auto;text-align:right}.holding-value strong{font-size:19px;letter-spacing:-.04em}
+    .cash-flow{display:grid;gap:9px;margin-top:16px}.cash-flow>div:not(.cash-track){display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.cash-flow strong{color:var(--text)}.cash-track{height:6px;background:#252b29;border-radius:5px;overflow:hidden}.cash-track i{display:block;width:0;height:100%;background:#27ce91;border-radius:5px}.outgoings i{background:#a395f2}
+    .pill{background:#152c22;border-color:#264638;color:#83dcb5}.pill.neutral{background:#1c211f;border-color:var(--line);color:var(--muted)}.card-icon{background:#192b24;color:var(--accent2)}.data-note{background:#101513;border-color:#303a34}
+    .amount-input,.field input,.field select,.import-panel input[type=file],.import-panel textarea{background:#0b100d;border-color:#303a34}.table-wrap{background:var(--panel);border-color:var(--line)}th{background:#191e1c}td,th{border-color:var(--line)}.bar{background:linear-gradient(180deg,#31d99d,#135f46)}
+    .footer{margin-top:20px}.import-panel{margin-top:22px}
+    @media(max-width:850px){.app{padding:18px 14px 35px}.hero{grid-template-columns:1fr;gap:9px}.hero-main{grid-column:1;grid-row:1;display:flex;align-items:end;justify-content:space-between;gap:12px}.price-status{text-align:right}.hero-stats{grid-column:1;grid-row:2;gap:8px}.hero-stat{gap:12px}.analytics-grid{grid-template-columns:1fr 1fr}.allocation-wrap{gap:12px}}
+    @media(max-width:580px){.topbar{padding-bottom:13px;margin-bottom:9px}.tabs{width:100%;margin-bottom:17px;justify-content:space-between;gap:2px}.tab{padding:9px 10px;font-size:11px}.dashboard-heading h1{font-size:21px}.dashboard-heading p{font-size:11px}.hero h1{font-size:36px}.hero-main{padding:40px 14px 14px;align-items:center}.price-status{max-width:105px}.hero-stat{padding:11px 9px;gap:11px}.hero-stat span{font-size:9px;flex-direction:column;align-items:flex-start;gap:5px}.hero-stat strong{font-size:19px}.metric-symbol{width:23px;height:23px;font-size:13px}.analytics-grid{grid-template-columns:1fr;gap:9px}.card{padding:14px}.allocation-wrap{grid-template-columns:minmax(110px,0.9fr) minmax(0,1.2fr);gap:12px;align-items:center}.donut{width:min(140px,100%)}.donut-center strong{font-size:14px}.holdings-grid{grid-template-columns:1fr;gap:8px}.section-head{flex-direction:row;align-items:center;gap:8px;margin:18px 0 10px}.section-head h2{font-size:16px}.lower-grid{grid-template-columns:1fr}.grid.two{grid-template-columns:1fr}.field input{font-size:16px}.performance-chart{min-height:155px}.local-indicator{font-size:9px}.chart-foot{font-size:9px}.chart-summary strong{font-size:23px}}
   </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
-    <div class="brand"><div class="brand-mark">F</div><div>folio<small>PERSONAL FINANCE</small></div></div>
+    <div class="brand"><div class="brand-mark">F</div><div>folioo<small>PORTFOLIO DASHBOARD</small></div></div>
     <div class="top-actions">
       <a class="btn ghost" id="importTop" href="#importPanel">Import data</a>
       <button class="btn primary" id="refreshBtn">Refresh prices</button>
     </div>
   </header>
 
+  <nav class="tabs" aria-label="Dashboard sections">
+    <button class="tab active" data-tab="overview">Dashboard</button>
+    <button class="tab" data-tab="portfolio">Investments</button>
+    <button class="tab" data-tab="budget">Budget</button>
+    <button class="tab" data-tab="forecast">Forecast</button>
+  </nav>
+  <div class="dashboard-heading"><div><h1>Dashboard overview</h1><p>Your investments and finances in one place.</p></div><span class="local-indicator"><i></i> Local data</span></div>
   <section class="hero">
-    <div class="eyebrow">Financial overview</div>
+    <div class="eyebrow">Total portfolio value</div>
     <div class="hero-main">
       <div><h1 id="totalAssets">£—</h1><p id="totalCaption">Tracked assets · liabilities not included</p></div>
       <div class="price-status">TAO price feed<strong id="priceStatus">Waiting for first refresh</strong><span id="priceTimestamp"></span></div>
     </div>
     <div class="hero-stats">
-      <div class="hero-stat"><span>Cash savings</span><strong id="accessibleAssets">£—</strong></div>
-      <div class="hero-stat"><span>Monthly ISA investment</span><strong id="heroIsaMonthly">£—</strong></div>
-      <div class="hero-stat"><span>Monthly budget remaining</span><strong id="heroRemaining">£—</strong></div>
+      <div class="hero-stat"><span><i class="metric-symbol cash-symbol">£</i> Cash savings</span><strong id="accessibleAssets">£—</strong></div>
+      <div class="hero-stat"><span><i class="metric-symbol isa-symbol">↗</i> Monthly ISA investment</span><strong id="heroIsaMonthly">£—</strong></div>
+      <div class="hero-stat"><span><i class="metric-symbol budget-symbol">≈</i> Budget remaining</span><strong id="heroRemaining">£—</strong></div>
     </div>
   </section>
 
-  <nav class="tabs" aria-label="Dashboard sections">
-    <button class="tab active" data-tab="overview">Overview</button>
-    <button class="tab" data-tab="portfolio">Portfolio</button>
-    <button class="tab" data-tab="budget">Budget</button>
-    <button class="tab" data-tab="forecast">ISA forecast</button>
-  </nav>
+
 
   <main>
     <section class="view active" id="view-overview">
-      <div class="section-head"><div><h2>At a glance</h2><p>Current balances and the next scheduled ISA contribution</p></div><span class="pill neutral" id="snapshotStatus">Initial setup required</span></div>
-      <div class="grid">
-        <article class="card"><div class="card-head"><span>Vanguard Stocks & Shares ISA</span><span class="card-icon">ISA</span></div><div class="metric" id="overviewIsa">£—</div><div class="submetric"><span id="overviewIsaQuote">FTSE Global All Cap · Accumulation</span></div></article>
-        <article class="card"><div class="card-head"><span>Bittensor</span><span class="card-icon">TAO</span></div><div class="metric" id="overviewTao">£—</div><div class="submetric" id="overviewTaoSub">TAO · waiting for price</div></article>
-      </div>
-      <div class="two-col" style="margin-top:13px">
-        <article class="card">
-          <div class="section-head" style="margin:0"><div><h2>Asset mix</h2><p>Based on the balances entered</p></div><span class="pill neutral">GBP</span></div>
-          <div class="allocation" id="allocationBar"></div>
-          <div class="legend" id="allocationLegend"></div>
-          <div class="small-copy" style="margin-top:14px">This is an asset summary, not a net-worth figure. Outstanding debts and other liabilities have not been entered.</div>
+      <div class="analytics-grid">
+        <article class="card performance-card">
+          <div class="chart-header"><div><h2>Portfolio performance</h2><p>Recorded portfolio value</p></div><div class="range-picker" aria-label="Chart range"><button type="button" data-range="7">1W</button><button type="button" data-range="30" class="active">1M</button><button type="button" data-range="90">3M</button><button type="button" data-range="365">1Y</button><button type="button" data-range="0">All</button></div></div>
+          <div class="chart-summary"><strong id="chartValue">£—</strong><span id="chartChange" class="muted">Recording starts today</span></div>
+          <div id="performanceChart" class="performance-chart" role="img" aria-label="Recorded portfolio history"></div>
+          <div class="chart-foot"><span id="historyNote">Snapshots are recorded on this device.</span><span>GBP</span></div>
         </article>
+        <article class="card allocation-card">
+          <div class="chart-header"><div><h2>Asset allocation</h2><p>By asset class</p></div><span class="pill neutral">GBP</span></div>
+          <div class="allocation-wrap"><div class="donut" id="allocationBar"><div class="donut-center"><span>Total assets</span><strong id="allocationTotal">£—</strong></div></div><div class="legend" id="allocationLegend"></div></div>
+        </article>
+      </div>
+      <div class="section-head"><div><h2>Your holdings</h2><p>Latest available valuations</p></div><span class="pill neutral" id="snapshotStatus">Initial setup required</span></div>
+      <div class="holdings-grid">
+        <article class="card holding"><div class="holding-icon vanguard-icon">V</div><div class="holding-name"><strong>Vanguard ISA</strong><span>Global All Cap · Acc</span></div><div class="holding-value"><strong id="overviewIsa">£—</strong><span id="overviewIsaQuote">Awaiting daily price</span></div></article>
+        <article class="card holding"><div class="holding-icon tao-icon">τ</div><div class="holding-name"><strong>Bittensor</strong><span>TAO · Crypto</span></div><div class="holding-value"><strong id="overviewTao">£—</strong><span id="overviewTaoSub">Waiting for price</span></div></article>
+      </div>
+      <div class="two-col lower-grid" style="margin-top:13px">
         <article class="card debit-card">
           <div class="card-head"><span>Next Vanguard direct debit</span><span class="pill">Scheduled</span></div>
           <div class="debit-date" id="nextDebitDate">Monthly</div>
           <div class="submetric" id="nextDebitCountdown">Import your contribution schedule</div>
           <div class="debit-bottom"><div><span class="small-copy">Annual contribution pace</span><br><strong id="annualIsa">£—</strong></div><div style="text-align:right"><span class="small-copy">Monthly amount</span><br><strong id="debitAmount">£—</strong></div></div>
         </article>
+        <article class="card"><div class="chart-header"><div><h2>Monthly cash flow</h2><p>Income vs planned spending</p></div></div><div class="cash-flow"><div><span>Income</span><strong id="overviewIncome">£—</strong></div><div class="cash-track"><i id="incomeBar"></i></div><div><span>Planned outgoings</span><strong id="overviewExpenses">£—</strong></div><div class="cash-track outgoings"><i id="expenseBar"></i></div></div></article>
       </div>
+      <p class="small-copy">Portfolio values exclude liabilities. Changes in recorded portfolio value include contributions and withdrawals, not just investment returns.</p>
       <div class="data-note"><strong>Data handling:</strong> balances are stored in this browser on this device. Public market prices update the estimated ISA and TAO values. Your accounts are not connected.</div>
     </section>
 
@@ -245,7 +304,7 @@
     <p id="importStatus" role="status" aria-live="polite">Ready to import.</p>
   </section>
   <footer class="footer">
-    <div>Folio · Personal tracker · Saved locally in this browser</div>
+    <div>Folioo · Personal tracker · Saved locally in this browser</div>
     <div class="footer-actions">
       <button class="btn small" id="exportBtn">Export backup</button>
       <a class="btn small" id="importBtn" href="#importPanel">Import backup</a>
@@ -262,7 +321,7 @@
   const BASE = {
     isaValue: 0, isaUnits: 0, isaMonthly: 0, isaDay: 1,
     taoUnits: 0, taoManualPrice: null, taoLivePrice: null, taoPriceChange: null, taoPriceUpdatedAt: null,
-    cash: 0, income: 0, annualReturn: 7, isaNav: null, isaNavDate: null,
+    cash: 0, income: 0, annualReturn: 7, isaNav: null, isaNavDate: null, history: [],
     expenses: [
       {id:'home',name:'Home',amount:0},
       {id:'broadband',name:'Broadband',amount:0},
@@ -287,6 +346,7 @@
   function normalise(incoming) {
     const merged = {...clone(BASE), ...incoming};
     delete merged.pensionValue;
+    merged.history=Array.isArray(merged.history)?merged.history.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Number.isFinite(x.value)&&x.value>=0).sort((a,b)=>a.date.localeCompare(b.date)).slice(-1825):[];
     merged.expenses = Array.isArray(incoming.expenses) ? incoming.expenses.map(x => ({...x,amount:safe(Number(x.amount))})) : clone(BASE.expenses);
     if (!merged.expenses.some(x => x.id === 'isa')) merged.expenses.push({id:'isa',name:'Vanguard ISA direct debit',amount:num(merged.isaMonthly)});
     merged.isaMonthly = num(merged.isaMonthly);
@@ -358,19 +418,43 @@
     status.textContent=isaMarketValue()>0?'Balances loaded':'Import your starting balances';
     status.className='pill '+(state.isaValue>0?'':'neutral');
     renderAllocation(taoValue);
+    document.getElementById('overviewIncome').textContent=money(state.income);
+    document.getElementById('overviewExpenses').textContent=money(totalExpenses());
+    const scale=Math.max(1,num(state.income),totalExpenses());
+    document.getElementById('incomeBar').style.width=(num(state.income)/scale*100)+'%';
+    document.getElementById('expenseBar').style.width=(totalExpenses()/scale*100)+'%';
+    recordSnapshot(knownTotal,taoValue);renderHistory();
     renderPriceStatus();
   }
   function renderAllocation(taoValue) {
-    const items=[{name:'ISA',value:isaMarketValue(),color:'#a7e2c0'},{name:'TAO',value:taoValue||0,color:'#78a6c4'},{name:'Cash',value:num(state.cash),color:'#e5bd7b'}].filter(x=>x.value>0);
-    const total=items.reduce((s,x)=>s+x.value,0); const bar=document.getElementById('allocationBar'); const legend=document.getElementById('allocationLegend');
-    bar.innerHTML=''; legend.innerHTML='';
-    if(!total){bar.style.display='none';legend.innerHTML='<div class="empty">Add balances to see the asset mix.</div>';return;}
-    bar.style.display='flex';
-    items.forEach(item=>{
-      const span=document.createElement('span');span.style.width=(item.value/total*100)+'%';span.style.background=item.color;bar.appendChild(span);
-      const row=document.createElement('div');row.className='legend-item';
-      row.innerHTML=`<div class="legend-left"><span class="dot" style="background:${item.color}"></span>${item.name}</div><strong>${money(item.value)}</strong>`;legend.appendChild(row);
-    });
+    const items=[{name:'ISA',value:isaMarketValue(),color:'#24d39a'},{name:'TAO',value:taoValue||0,color:'#668bf4'},{name:'Cash',value:num(state.cash),color:'#e7b860'}].filter(x=>x.value>0);
+    const total=items.reduce((sum,x)=>sum+x.value,0);const bar=document.getElementById('allocationBar');const legend=document.getElementById('allocationLegend');legend.innerHTML='';
+    document.getElementById('allocationTotal').textContent=money(total);
+    if(!total){bar.style.background='#252c29';legend.innerHTML='<div class="empty">Add holdings to see allocation.</div>';return;}
+    let pos=0;const stops=[];items.forEach(item=>{const pct=item.value/total*100;stops.push(item.color+' '+pos+'% '+(pos+pct)+'%');pos+=pct;const row=document.createElement('div');row.className='legend-item';row.innerHTML='<div class="legend-left"><span class="dot" style="background:'+item.color+'"></span>'+item.name+'</div><span class="legend-pct">'+pct.toFixed(1)+'%</span><strong>'+money(item.value)+'</strong>';legend.appendChild(row);});
+    bar.style.background='conic-gradient('+stops.join(',')+')';
+  }
+  let historyRange=30;
+  function recordSnapshot(value,taoValue){
+    if(value<=0||!Number.isFinite(value)||(num(state.taoUnits)>0&&taoValue===null))return;
+    const now=new Date();const date=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+    const entry={date,value:Math.round(value*100)/100};const prev=state.history.find(x=>x.date===date);
+    if(!prev||prev.value!==entry.value){state.history=state.history.filter(x=>x.date!==date).concat(entry).sort((a,b)=>a.date.localeCompare(b.date)).slice(-1825);saveState();}
+  }
+  function renderHistory(){
+    const chart=document.getElementById('performanceChart'),change=document.getElementById('chartChange'),note=document.getElementById('historyNote');
+    const all=state.history;const cutoff=Date.now()-historyRange*86400000;const pts=all.filter(x=>!historyRange||Date.parse(x.date+'T23:59:59Z')>=cutoff);
+    const latest=all[all.length-1];document.getElementById('chartValue').textContent=latest?money(latest.value):'£—';
+    change.className='muted';change.textContent='Collecting daily snapshots';
+    note.textContent='Daily snapshots saved on this device · '+pts.length+' recorded';
+    if(pts.length>1){const delta=pts[pts.length-1].value-pts[0].value;const pct=pts[0].value?delta/pts[0].value*100:0;change.textContent=(delta>=0?'+':'')+money(delta)+' ('+(pct>=0?'+':'')+pct.toFixed(2)+'%) value change';change.className=delta>=0?'positive':'negative';}
+    const W=560,H=215,L=60,R=14,T=12,B=31;const vals=pts.map(x=>x.value);const low=vals.length?Math.min(...vals)*.98:0;const high=vals.length?Math.max(...vals)*1.02:1;const spread=Math.max(high-low,1);const first=pts.length?Date.parse(pts[0].date):0;const last=pts.length?Date.parse(pts[pts.length-1].date):0;const x=p=>pts.length===1?(L+W-R)/2:L+(Date.parse(p.date)-first)/Math.max(last-first,1)*(W-L-R);const y=p=>T+(high-p.value)/spread*(H-T-B);
+    let svg='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20ce91" stop-opacity=".28"/><stop offset="1" stop-color="#20ce91" stop-opacity=".01"/></linearGradient></defs>';
+    for(let i=0;i<5;i++){const yy=T+i*(H-T-B)/4;svg+='<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="#28312d" stroke-width="1" stroke-dasharray="3 5"/>';if(vals.length){const v=high-i*spread/4;const label=v>=1000?'£'+(v/1000).toFixed(1)+'k':'£'+v.toFixed(0);svg+='<text x="'+(L-8)+'" y="'+(yy+4)+'" text-anchor="end" font-size="10" fill="#8a9991">'+label+'</text>';}}
+    if(pts.length>1){const line=pts.map((p,i)=>(i?'L':'M')+x(p).toFixed(1)+','+y(p).toFixed(1)).join(' ');svg+='<path d="'+line+' L'+x(pts[pts.length-1])+','+(H-B)+' L'+x(pts[0])+','+(H-B)+' Z" fill="url(#chartFill)"/><path d="'+line+'" fill="none" stroke="#32db9c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';[pts[0],pts[pts.length-1]].forEach((p,i)=>{svg+='<text x="'+x(p)+'" y="'+(H-8)+'" font-size="10" fill="#8a9991" text-anchor="'+(i?'end':'start')+'">'+p.date.slice(5)+'</text>';});}
+    if(pts.length){const p=pts[pts.length-1];svg+='<circle cx="'+x(p)+'" cy="'+y(p)+'" r="4" fill="#32db9c" stroke="#122c21" stroke-width="2"/>';}
+    if(pts.length<2){svg+='<text x="'+((L+W-R)/2)+'" y="'+(H-14)+'" text-anchor="middle" font-size="12" fill="#8a9991">'+(pts.length?'More data needed to draw a trend':'Import balances to start tracking')+'</text>';}
+    chart.innerHTML=svg+'</svg>';
   }
   function renderPriceStatus() {
     const status=document.getElementById('priceStatus'); const stamp=document.getElementById('priceTimestamp');
@@ -457,7 +541,8 @@
     }finally{btn.disabled=false;btn.textContent='Refresh prices';}
   }
   function switchTab(tab){
-    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+    document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{historyRange=Number(b.dataset.range);document.querySelectorAll('[data-range]').forEach(el=>el.classList.toggle('active',el===b));renderHistory();}));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
     document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+tab));
   }
   function updateField(field,value){
@@ -509,7 +594,7 @@
     }
   });
   loadState();saveState();renderAll();refreshPrices(false);refreshIsa();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=4').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=5').then(reg=>reg.update()).catch(()=>{});
   setInterval(()=>{if(document.visibilityState==='visible'){refreshPrices(false);refreshIsa();}},5*60*1000);
 })();
 </script>
