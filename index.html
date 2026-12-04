@@ -210,6 +210,7 @@
     .investment-quote-preview{align-self:center;color:var(--accent2);padding:8px 0}.privacy-mode #investmentQuotePreview{visibility:hidden!important}
     .privacy-mode .private-figure{color:transparent!important;position:relative;user-select:none}.privacy-mode .private-figure::after{content:'••••••';position:absolute;inset:0;color:var(--muted);text-align:center}.privacy-mode .private-detail,.privacy-mode #mortBar{visibility:hidden!important}
     @media(max-width:580px){.tabs{overflow-x:auto;justify-content:flex-start;gap:2px}.tab{flex:0 0 auto;padding:9px 7px}}
+    .hide{display:none!important}.extra-investments:empty{display:none}.privacy-mode .holding-name span{visibility:hidden!important}
   </style>
 </head>
 <body>
@@ -227,7 +228,7 @@
     <button class="tab" data-tab="portfolio">Investments</button>
     <button class="tab" data-tab="budget">Budget</button>
     <button class="tab" data-tab="mortgage">Mortgage</button>
-    <button class="tab" data-tab="forecast">Forecast</button>
+    <button class="tab" data-tab="forecast" id="forecastTab">Forecast</button>
     <button class="tab" data-tab="settings">Settings</button>
   </nav>
   <section class="hero" id="balanceHero" aria-label="Total portfolio value">
@@ -249,12 +250,13 @@
       </div>
       <div class="section-head"><div><h2>Your holdings</h2><p>Latest available valuations</p></div><span class="pill neutral" id="snapshotStatus">Initial setup required</span></div>
       <div class="holdings-grid">
-        <article class="card holding"><div class="holding-icon vanguard-icon">V</div><div class="holding-name"><strong>Vanguard ISA</strong><span>Global All Cap · Acc</span></div><div class="holding-value"><strong id="overviewIsa">£—</strong><span id="overviewIsaQuote">Awaiting daily price</span><span id="overviewIsaCash"></span><button type="button" class="btn small ghost" id="isaChartLink">Chart</button></div></article>
-        <article class="card holding"><div class="holding-icon tao-icon">τ</div><div class="holding-name"><strong>Bittensor</strong><span>TAO · Crypto</span></div><div class="holding-value"><strong id="overviewTao">£—</strong><span id="overviewTaoSub">Waiting for price</span><button type="button" class="btn small ghost" id="taoChartLink">Chart</button></div></article>
+        <article class="card holding" id="overviewIsaCard"><div class="holding-icon vanguard-icon">V</div><div class="holding-name"><strong>Vanguard ISA</strong><span>Global All Cap · Acc</span></div><div class="holding-value"><strong id="overviewIsa">£—</strong><span id="overviewIsaQuote">Awaiting daily price</span><span id="overviewIsaCash"></span><button type="button" class="btn small ghost" id="isaChartLink">Chart</button></div></article>
+        <article class="card holding" id="overviewTaoCard"><div class="holding-icon tao-icon">τ</div><div class="holding-name"><strong>Bittensor</strong><span>TAO · Crypto</span></div><div class="holding-value"><strong id="overviewTao">£—</strong><span id="overviewTaoSub">Waiting for price</span><button type="button" class="btn small ghost" id="taoChartLink">Chart</button></div></article>
+        <article class="card holding" id="overviewCashCard"><div class="holding-icon" style="background:#263729;color:#a5d8a0">£</div><div class="holding-name"><strong>Cash savings</strong><span>Cash held outside investments</span></div><div class="holding-value"><strong id="overviewCash">£—</strong></div></article>
       </div>
       <div class="holdings-grid" id="extraOverview" style="margin-top:9px"></div>
       <div class="two-col lower-grid" style="margin-top:13px">
-        <article class="card debit-card">
+        <article class="card debit-card" id="overviewDebitCard">
           <div class="card-head"><span>Next Vanguard direct debit</span><span class="pill">Scheduled</span></div>
           <div class="debit-date" id="nextDebitDate">Monthly</div>
           <div class="submetric" id="nextDebitCountdown">Import your contribution schedule</div>
@@ -269,7 +271,7 @@
     <section class="view" id="view-portfolio">
       <div class="section-head"><div><h2>Portfolio & balances</h2><p>Edit your latest known balances. Changes save in this browser.</p></div><span class="pill neutral">Editable</span></div>
       <div class="grid two">
-        <article class="card asset-card">
+        <article class="card asset-card" id="isaHoldingCard">
           <div class="card-head"><span>Vanguard Stocks & Shares ISA</span><span class="card-icon">ISA</span></div>
           <div class="metric" id="portfolioIsaValue">£—</div><div class="isa-split"><div><span>Invested fund</span><strong id="isaInvestedDisplay">£—</strong></div><div><span>Cash awaiting investment</span><strong id="isaCashDisplay">£—</strong></div></div>
           <div class="submetric">FTSE Global All Cap Index Fund · Accumulation</div>
@@ -286,9 +288,9 @@
           <div class="field-grid" style="margin-top:10px"><div class="field"><label for="settlementUnits">Actual total fund units</label><input id="settlementUnits" type="number" min="0" step="any" inputmode="decimal" placeholder="Total units after purchase"></div><div class="field"><label for="settlementCash">Cash remaining after purchase (£)</label><input id="settlementCash" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div></div>
           <button type="button" class="btn primary" id="settleIsaPurchase" style="margin-top:10px">Confirm fund purchase</button>
           <p class="small-copy">Enter actual figures from Vanguard after the trade completes. Both balances update together.</p></details>
-          <div class="asset-footer">ISA total = invested fund value + uninvested cash. Scheduled deposits are estimated automatically; cash converts to estimated units at a published NAV dated after the deposit. This is tracking only, not a connection to Vanguard. Correct the figures if an actual payment or trade differs.</div>
+          <div class="asset-footer">ISA total = invested fund value + uninvested cash. Scheduled deposits are estimated automatically; cash converts to estimated units at a published NAV dated after the deposit. This is tracking only, not a connection to Vanguard. Correct the figures if an actual payment or trade differs.</div><button type="button" class="expense-remove" id="removeIsaHolding">Remove holding</button>
         </article>
-        <article class="card asset-card">
+        <article class="card asset-card" id="taoHoldingCard">
           <div class="card-head"><span>Bittensor</span><span class="card-icon">TAO</span></div>
           <div class="metric" id="portfolioTaoValue">£—</div>
           <div class="submetric" id="portfolioTaoSub">TAO</div><div class="small-copy" id="priceStatus"></div><div class="small-copy" id="priceTimestamp"></div>
@@ -296,31 +298,32 @@
             <div class="field"><label for="taoUnits">TAO held</label><input id="taoUnits" type="number" min="0" step="0.0001" data-field="taoUnits"></div>
             <div class="field"><label for="taoManualPrice">Manual price fallback (£)</label><input id="taoManualPrice" type="number" min="0" step="0.01" data-field="taoManualPrice" placeholder="Optional"></div>
           </div>
-          <div class="asset-footer">Live price is attempted automatically. Manual price is used only if the live quote is unavailable.</div>
+          <div class="asset-footer">Live price is attempted automatically. Manual price is used only if the live quote is unavailable.</div><button type="button" class="expense-remove" id="removeTaoHolding">Remove holding</button>
         </article>
-        <article class="card asset-card">
+        <article class="card asset-card" id="cashHoldingCard">
           <div class="card-head"><span>Cash savings</span><span class="card-icon">CASH</span></div>
           <div class="metric" id="portfolioCashValue">£—</div>
           <div class="submetric">Cash held outside investments</div>
           <div class="field" style="margin-top:12px"><label for="cashValue">Cash savings (£)</label><input id="cashValue" type="number" min="0" step="0.01" data-field="cash"></div>
-          <div class="asset-footer">Enter cash savings held in current or savings accounts.</div>
+          <div class="asset-footer">Enter cash savings held in current or savings accounts.</div><button type="button" class="expense-remove" id="removeCashHolding">Remove holding</button>
         </article>
       </div>
+      <div id="extraInvestments" class="extra-investments" style="margin-top:13px"></div>
       <article class="card investment-editor" style="margin-top:13px">
         <div class="chart-header"><div><h2>Add an investment</h2><p>Track additional assets using quantities and GBP unit prices.</p></div></div>
         <form id="addInvestmentForm" class="investment-form">
-          <div class="field"><label for="investmentType">Investment type</label><select id="investmentType"><option value="stock">Stocks &amp; shares</option><option value="etf">ETFs</option><option value="fund">Investment funds</option><option value="bond">Bonds &amp; gilts</option><option value="pension">Pension</option><option value="commodity">Commodities &amp; precious metals</option><option value="crypto">Cryptocurrency</option><option value="other">Other investment</option></select></div>
+          <div class="field"><label for="investmentType">Investment type</label><select id="investmentType"><option value="stock">Stocks &amp; shares</option><option value="cash-account">Cash savings</option><option value="vanguard-account">Vanguard Global All Cap ISA</option><option value="tao-account">Bittensor (TAO)</option><option value="etf">ETFs</option><option value="fund">Investment funds</option><option value="bond">Bonds &amp; gilts</option><option value="pension">Pension</option><option value="commodity">Commodities &amp; precious metals</option><option value="crypto">Cryptocurrency</option><option value="other">Other investment</option></select></div>
           <div class="field hide" id="investmentCoinField"><label for="investmentCoin">Cryptocurrency</label><select id="investmentCoin"><option value="bitcoin">Bitcoin (BTC)</option><option value="ethereum">Ethereum (ETH)</option><option value="solana">Solana (SOL)</option><option value="ripple">XRP</option><option value="chainlink">Chainlink (LINK)</option><option value="cardano">Cardano (ADA)</option><option value="custom">Other cryptocurrency</option></select></div>
           <div class="field" id="investmentNameField"><label for="investmentName">Asset name / ticker</label><input id="investmentName" type="text" maxlength="60" placeholder="e.g. Apple (AAPL), VWRP, or fund name"></div>
-          <div class="field"><label for="investmentUnits">Quantity held</label><input id="investmentUnits" type="number" min="0.00000001" step="any" inputmode="decimal" placeholder="0.1" required></div>
+          <div class="field" id="investmentQuantityField"><label for="investmentUnits">Quantity held</label><input id="investmentUnits" type="number" min="0.00000001" step="any" inputmode="decimal" placeholder="0.1" required></div>
           <div class="field" id="investmentPricingField"><label for="investmentPricing">Pricing</label><select id="investmentPricing"><option value="auto" selected>Automatic market price</option><option value="manual">Enter price manually</option></select></div>
           <p id="investmentPricingNote" class="small-copy investment-quote-preview"></p><div id="investmentQuotePreview" class="small-copy investment-quote-preview" role="status" aria-live="polite">Fetching market price…</div>
           <div class="field hide" id="investmentPriceField"><label for="investmentPrice">Manual unit price (£)</label><input id="investmentPrice" type="number" min="0.00000001" step="any" inputmode="decimal" placeholder="Enter price"></div>
-          <div class="field"><label for="investmentCost">Total acquisition cost (£, optional)</label><input id="investmentCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Including fees"></div>
+          <div class="field" id="investmentCostField"><label for="investmentCost">Total acquisition cost (£, optional)</label><input id="investmentCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Including fees"></div>
           <button class="btn primary" type="submit">+ Add investment</button>
         </form>
         <p id="investmentStatus" class="small-copy" role="status" aria-live="polite"></p>
-        <div id="extraInvestments" class="extra-investments"></div>
+
       </article>
       <article class="card performance-card" style="margin-top:13px" id="assetHistoryPanel">
         <div class="chart-header"><div><h2>Individual asset progress</h2><p>Recorded value of your holding in GBP</p></div><div class="range-picker" aria-label="Asset history range"><button type="button" data-asset-range="7">1W</button><button type="button" data-asset-range="30" class="active">1M</button><button type="button" data-asset-range="90">3M</button><button type="button" data-asset-range="365">1Y</button><button type="button" data-asset-range="0">All</button></div></div>
@@ -353,7 +356,7 @@
         <div id="budgetMortgageRow" class="expense-total hide"><span>Mortgage payment (linked)</span><strong class="private-figure" id="budgetMortgageValue">£—</strong></div><div class="expense-total"><strong>Total monthly outgoings</strong><strong id="budgetTotal">£—</strong></div>
         <p class="small-copy" id="expenseStatus" role="status" aria-live="polite"></p>
       </div>
-      <div class="data-note"><strong>ISA line:</strong> the Vanguard contribution is treated as a monthly direct debit on the selected day. Change it in Portfolio or here; the forecast uses the same amount. To pause it, set its amount to £0.</div>
+      <div class="data-note" id="isaBudgetNote"><strong>ISA line:</strong> the Vanguard contribution is treated as a monthly direct debit on the selected day. Change it in Portfolio or here; the forecast uses the same amount. To pause it, set its amount to £0.</div>
     </section>
 
     <section class="view" id="view-mortgage">
@@ -446,10 +449,10 @@
   const RECOVERY_KEY = STORAGE_KEY+'-recovery';
   const RECOVERY_DB = 'folioo-recovery-v1';
   const BASE = {
-    extraIncome: [], mortgage:{original:0,balance:0,payment:0,rate:0,day:1,budget:false,baseValue:0,baseMonth:"",region:"United Kingdom",priceMode:"manual",indexValue:null,indexMonth:null,lastPayment:null},
+    starterVersion:1, showIsa:false, showTao:false, showCash:true, extraIncome: [], mortgage:{original:0,balance:0,payment:0,rate:0,day:1,budget:false,baseValue:0,baseMonth:"",region:"United Kingdom",priceMode:"manual",indexValue:null,indexMonth:null,lastPayment:null},
     isaValue: 0, isaUnits: 0, isaMonthly: 0, isaDay: 1, isaCash: 0, isaLastDebitMonth: null, isaAutoFrom: null, isaAutoPending: [], isaAutoLastTrade: null, isaAutoEnabled: true, isaManualRevision: null,
     taoUnits: 0, taoManualPrice: null, taoLivePrice: null, taoPriceChange: null, taoPriceUpdatedAt: null,
-    cash: 0, income: 0, annualReturn: 7, isaNav: null, isaNavDate: null, history: [], investments: [], assetHistory: {}, archivedAssets: {},
+    cash: 0, income: 0, annualReturn: 7, isaNav: null, isaNavDate: null, history: [], investments: [{id:'asset-starter-btc',name:'Bitcoin (BTC)',coin:'bitcoin',category:'crypto',priceMode:'auto',units:0,manualPrice:null,livePrice:null,quoteDate:null,cost:null}], assetHistory: {}, archivedAssets: {},
     expenses: [
       {id:'home',name:'Home',amount:0},
       {id:'broadband',name:'Broadband',amount:0},
@@ -458,7 +461,6 @@
       {id:'car',name:'Car lease',amount:0},
       {id:'gym',name:'Gym',amount:0},
       {id:'mobile',name:'Mobile phone',amount:0},
-      {id:'isa',name:'Vanguard ISA direct debit',amount:0},
       {id:'loan',name:'Loan payment',amount:0},
       {id:'living',name:'Variable living budget',amount:0}
     ]
@@ -477,6 +479,10 @@
   function normalise(incoming) {
     const merged = {...clone(BASE), ...incoming};
     delete merged.pensionValue;
+    merged.showIsa=incoming.showIsa===true||!!(num(incoming.isaValue)||num(incoming.isaUnits)||num(incoming.isaCash)||num(incoming.isaMonthly)||incoming.isaAutoPending?.length);
+    merged.showTao=incoming.showTao===true||num(incoming.taoUnits)>0;
+    merged.showCash=incoming.showCash!==false||num(incoming.cash)>0;
+    const legacyBlank=!incoming.starterVersion&&!merged.showIsa&&!merged.showTao&&!num(incoming.cash)&&!num(incoming.income)&&!incoming.history?.length&&!incoming.investments?.length&&!incoming.extraIncome?.length&&!num(incoming.mortgage?.baseValue)&&!num(incoming.mortgage?.balance);
     const seenIncome=new Set();merged.extraIncome=(Array.isArray(incoming.extraIncome)?incoming.extraIncome:[]).filter(x=>x&&typeof x.id==="string"&&/^income-[a-z0-9-]+$/i.test(x.id)&&!seenIncome.has(x.id)&&seenIncome.add(x.id)&&typeof x.name==="string"&&x.name.trim()).map(x=>({id:x.id,name:x.name.trim().slice(0,70),amount:Math.max(0,safe(Number(x.amount)))}));
     merged.mortgage=normaliseMortgage(incoming.mortgage);
     merged.isaCash=Math.max(0,safe(Number(merged.isaCash)));
@@ -487,7 +493,7 @@
     merged.isaAutoLastTrade=validIsoDate(merged.isaAutoLastTrade)?merged.isaAutoLastTrade:null;
     const validPrice=v=>v!==null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>0?Number(v):null;
     const ids=new Set(['isa','tao','cash']);
-    merged.investments=(Array.isArray(incoming.investments)?incoming.investments:[]).filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('asset-')&&!ids.has(x.id)&&ids.add(x.id)&&typeof x.name==='string'&&x.name.trim()).map(x=>({id:x.id,name:x.name.trim().slice(0,60),coin:Object.hasOwn(COINS,x.coin)?x.coin:null,category:Object.hasOwn(ASSET_TYPES,x.category)?x.category:Object.hasOwn(COINS,x.coin)?'crypto':'other',priceMode:Object.hasOwn(COINS,x.coin)&&x.priceMode!=='manual'?'auto':'manual',units:Math.max(0,safe(Number(x.units))),manualPrice:validPrice(x.manualPrice),livePrice:validPrice(x.livePrice),quoteDate:typeof x.quoteDate==='string'?x.quoteDate:null,cost:x.cost!==null&&x.cost!==''&&Number.isFinite(Number(x.cost))&&Number(x.cost)>=0?Number(x.cost):null}));
+    merged.investments=(legacyBlank?clone(BASE.investments):Array.isArray(incoming.investments)?incoming.investments:[]).filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('asset-')&&!ids.has(x.id)&&ids.add(x.id)&&typeof x.name==='string'&&x.name.trim()).map(x=>({id:x.id,name:x.name.trim().slice(0,60),coin:Object.hasOwn(COINS,x.coin)?x.coin:null,category:Object.hasOwn(ASSET_TYPES,x.category)?x.category:Object.hasOwn(COINS,x.coin)?'crypto':'other',priceMode:Object.hasOwn(COINS,x.coin)&&x.priceMode!=='manual'?'auto':'manual',units:Math.max(0,safe(Number(x.units))),manualPrice:validPrice(x.manualPrice),livePrice:validPrice(x.livePrice),quoteDate:typeof x.quoteDate==='string'?x.quoteDate:null,cost:x.cost!==null&&x.cost!==''&&Number.isFinite(Number(x.cost))&&Number(x.cost)>=0?Number(x.cost):null}));
     const incomingHistory=incoming.assetHistory&&typeof incoming.assetHistory==='object'?incoming.assetHistory:{};
     merged.archivedAssets=Object.create(null);
     if(incoming.archivedAssets&&typeof incoming.archivedAssets==='object')Object.entries(incoming.archivedAssets).forEach(([id,name])=>{if(/^asset-[a-z0-9-]+$/i.test(id)&&typeof name==='string')merged.archivedAssets[id]=name.slice(0,60);});
@@ -495,7 +501,8 @@
     ['isa','tao',...merged.investments.map(x=>x.id),...Object.keys(merged.archivedAssets),...Object.keys(incomingHistory).filter(id=>/^asset-[a-z0-9-]+$/i.test(id))].forEach(id=>{merged.assetHistory[id]=mergePoints([],incomingHistory[id]);});
     merged.history=mergePoints([],merged.history);
     merged.expenses = Array.isArray(incoming.expenses) ? incoming.expenses.map(x => ({...x,amount:safe(Number(x.amount))})) : clone(BASE.expenses);
-    if (!merged.expenses.some(x => x.id === 'isa')) merged.expenses.push({id:'isa',name:'Vanguard ISA direct debit',amount:num(merged.isaMonthly)});
+    if (merged.showIsa&&!merged.expenses.some(x => x.id === 'isa')) merged.expenses.push({id:'isa',name:'Vanguard ISA direct debit',amount:num(merged.isaMonthly)});
+    if(!merged.showIsa)merged.expenses=merged.expenses.filter(x=>x.id!=='isa'||num(x.amount)>0);
     merged.isaMonthly = num(merged.isaMonthly);
     const isaRow = merged.expenses.find(x => x.id === 'isa');
     if (isaRow) isaRow.amount = merged.isaMonthly;
@@ -534,7 +541,7 @@
       recoveryReady=true;await mirrorLatest();
     }catch(e){reportProtection('Recovery storage unavailable. Export a backup to protect your history.');}
   }
-  function hasFinancialData(v){return !!(v.history?.length||v.isaValue||v.isaUnits||v.isaCash||v.taoUnits||v.income||v.extraIncome?.length||v.mortgage?.baseValue||v.mortgage?.balance||v.cash||v.investments?.length);}
+  function hasFinancialData(v){return !!(v.history?.length||v.isaValue||v.isaUnits||v.isaCash||v.taoUnits||v.income||v.extraIncome?.length||v.mortgage?.baseValue||v.mortgage?.balance||v.cash||v.investments?.some(x=>num(x.units)>0||x.id!=='asset-starter-btc'));}
   async function checkpoint(){
     const raw=JSON.stringify({savedAt:new Date().toISOString(),state});
     let ok=false;try{localStorage.setItem(RECOVERY_KEY,raw);ok=true;}catch(e){}
@@ -599,6 +606,7 @@
     return {date:due,days:Math.round((dueUTC-todayUTC)/86400000)};
   }
   function renderOverview() {
+    document.getElementById('overviewIsaCard').classList.toggle('hide',!state.showIsa);document.getElementById('overviewTaoCard').classList.toggle('hide',!state.showTao);document.getElementById('overviewCashCard').classList.toggle('hide',!state.showCash);document.getElementById('overviewDebitCard').classList.toggle('hide',!state.showIsa);document.getElementById('overviewCash').textContent=money(state.cash);
     const taoPrice=activeTaoPrice(); const taoValue=taoPrice===null?null:num(state.taoUnits)*taoPrice;
     const knownTotal=isaAccountValue()+num(state.cash)+(taoValue||0)+investmentTotal();
     const accessible=isaAccountValue()+num(state.cash)+(taoValue||0);
@@ -651,12 +659,12 @@
   let selectedAsset='isa',assetRange=30,assetOptionsKey='';
   function recordAssetSnapshots(taoValue){
     const now=new Date();const date=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-    const holdings=[{id:'isa',value:isaAccountValue()},{id:'tao',value:taoValue===null?(num(state.taoUnits)===0?0:null):taoValue},...state.investments.map(x=>({id:x.id,value:investmentValue(x)}))];
+    const holdings=[...(state.showIsa?[{id:'isa',value:isaAccountValue()}]:[]),...(state.showTao?[{id:'tao',value:taoValue===null?(num(state.taoUnits)===0?0:null):taoValue}]:[]),...state.investments.map(x=>({id:x.id,value:investmentValue(x)}))];
     let changed=false;holdings.forEach(h=>{const old=state.assetHistory[h.id]||[];if(h.value===null||!Number.isFinite(h.value)||h.value<0||(!h.value&&!old.length))return;const v=Math.round(h.value*100)/100;const previous=old.find(x=>x.date===date);if(!previous||previous.value!==v){state.assetHistory[h.id]=old.filter(x=>x.date!==date).concat({date,value:v}).sort((a,b)=>a.date.localeCompare(b.date));changed=true;}});if(changed)saveState();
   }
   function renderAssetHistory(){
-    const select=document.getElementById('assetHistorySelect');const items=[{id:'isa',name:'Vanguard ISA'},{id:'tao',name:'Bittensor (TAO)'},...state.investments,...Object.entries(state.archivedAssets).filter(([id])=>!state.investments.some(x=>x.id===id)).map(([id,name])=>({id,name:name+' (archived)'}))];const key=JSON.stringify(items.map(x=>[x.id,x.name]));if(key!==assetOptionsKey){assetOptionsKey=key;select.innerHTML='';items.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;select.appendChild(o);});}
-    if(!items.some(x=>x.id===selectedAsset))selectedAsset='isa';select.value=selectedAsset;
+    const select=document.getElementById('assetHistorySelect');const items=[...(state.showIsa||state.assetHistory.isa?.length?[{id:'isa',name:'Vanguard ISA'+(state.showIsa?'':' (archived)')}]:[]),...(state.showTao||state.assetHistory.tao?.length?[{id:'tao',name:'Bittensor (TAO)'+(state.showTao?'':' (archived)')}]:[]),...state.investments,...Object.entries(state.archivedAssets).filter(([id])=>!state.investments.some(x=>x.id===id)).map(([id,name])=>({id,name:name+' (archived)'}))];const key=JSON.stringify(items.map(x=>[x.id,x.name]));if(key!==assetOptionsKey){assetOptionsKey=key;select.innerHTML='';items.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;select.appendChild(o);});}
+    if(!items.some(x=>x.id===selectedAsset))selectedAsset=items[0]?.id||'';select.value=selectedAsset;
     drawHistory(state.assetHistory[selectedAsset]||[],assetRange,'assetPerformanceChart','assetChartChange','assetHistoryNote','assetChartValue','assetChartFill');
   }
   function drawHistory(all,range,chartId,changeId,noteId,valueId,gradientId){
@@ -683,6 +691,7 @@
     else {status.textContent='No quote loaded';stamp.textContent='Tap Refresh prices';}
   }
   function renderPortfolio() {
+    document.getElementById('isaHoldingCard').classList.toggle('hide',!state.showIsa);document.getElementById('taoHoldingCard').classList.toggle('hide',!state.showTao);document.getElementById('cashHoldingCard').classList.toggle('hide',!state.showCash);
     const taoPrice=activeTaoPrice(); const taoValue=taoPrice===null?null:num(state.taoUnits)*taoPrice;
     document.getElementById('portfolioIsaValue').textContent=money(isaAccountValue());
     document.getElementById('isaInvestedDisplay').textContent=money(isaMarketValue());
@@ -707,15 +716,18 @@
   let publicQuotes=Object.create(null),quoteRequest=null,quoteError=false;
   function selectedInvestmentCoin(){const type=document.getElementById('investmentType').value,coin=document.getElementById('investmentCoin').value;return type==='crypto'&&Object.hasOwn(COINS,coin)?coin:null;}
   function updateInvestmentForm(){
-    const type=document.getElementById('investmentType').value,coin=selectedInvestmentCoin(),custom=!coin,mode=document.getElementById('investmentPricing'),price=document.getElementById('investmentPrice'),preview=document.getElementById('investmentQuotePreview');
+    const type=document.getElementById('investmentType').value,special=["cash-account","vanguard-account","tao-account"].includes(type),coin=selectedInvestmentCoin(),custom=!coin,mode=document.getElementById('investmentPricing'),price=document.getElementById('investmentPrice'),preview=document.getElementById('investmentQuotePreview');
     document.getElementById('investmentCoinField').classList.toggle('hide',type!=='crypto');
     if(custom)mode.value='manual';mode.disabled=custom;
     const manual=custom||mode.value==='manual';
     document.getElementById('investmentPricingNote').textContent=custom?'Automatic quotes are not yet supported for this investment. Enter a GBP unit price.':'Choose automatic market pricing or enter your own price.';
     document.getElementById('investmentNameField').classList.toggle('hide',!custom);
     document.getElementById('investmentPriceField').classList.toggle('hide',!manual);
-    price.required=manual;price.disabled=!manual;
-    preview.classList.toggle('hide',manual);
+    price.required=manual&&!special;price.disabled=!manual||special;
+    ['investmentNameField','investmentPricingField','investmentPriceField','investmentQuantityField','investmentCostField','investmentPricingNote','investmentQuotePreview'].forEach(id=>{if(special)document.getElementById(id).classList.add('hide');});
+    if(!special){['investmentPricingField','investmentQuantityField','investmentCostField','investmentPricingNote'].forEach(id=>document.getElementById(id).classList.remove('hide'));}
+    document.getElementById('investmentUnits').required=!special;document.getElementById('investmentUnits').disabled=special;
+    preview.classList.toggle('hide',manual||special);
     if(!manual){const q=publicQuotes[coin];preview.textContent=q?'Latest market price: '+money(q.price)+' per unit'+(q.date?' · '+new Date(q.date).toLocaleString('en-GB'):''):quoteError?'Quote temporarily unavailable. You can still add this investment or choose manual pricing.':'Fetching market price…';}
   }
   function renderExtraInvestments(){
@@ -724,11 +736,12 @@
       const id=item.id;const card=document.createElement('div');card.className='extra-asset';const head=document.createElement('div');head.className='extra-asset-head';const name=document.createElement('strong');name.textContent=item.name;const metric=document.createElement('strong');metric.className='metric';head.append(name,metric);const quote=document.createElement('div');quote.className='small-copy';const fields=document.createElement('div');fields.className='field-grid';const controls={metric,quote,name};
       const pricing=document.createElement('div');pricing.className='field';const pricingLabel=document.createElement('label');pricingLabel.textContent='Pricing';const mode=document.createElement('select');mode.setAttribute('aria-label',item.name+' pricing');[['auto','Automatic market price'],['manual','Manual price']].forEach(([v,t])=>{const option=document.createElement('option');option.value=v;option.textContent=t;mode.appendChild(option);});mode.disabled=!item.coin;mode.addEventListener('change',()=>{const current=state.investments.find(x=>x.id===id);if(!current)return;if(mode.value==='manual'&&!current.manualPrice){if(!current.livePrice){mode.value=current.priceMode;investNotice('Enter a manual price first.');return;}current.manualPrice=current.livePrice;}current.priceMode=mode.value==='manual'?'manual':'auto';saveState();renderAll();if(current.priceMode==='auto')refreshPrices(false);});pricing.append(pricingLabel,mode);fields.appendChild(pricing);controls.mode=mode;
       [['units','Quantity held'],['manualPrice','Manual unit price (£)'],['cost','Total acquisition cost (£)']].forEach(([key,label])=>{const field=document.createElement('div');field.className='field';const lbl=document.createElement('label');lbl.textContent=label;const input=document.createElement('input');input.type='number';input.min='0';input.step='any';input.inputMode='decimal';input.setAttribute('aria-label',item.name+' '+label);input.addEventListener('change',()=>{const current=state.investments.find(x=>x.id===id);if(!current)return;const raw=input.value.trim(),v=Number(raw);if((key==='units'&&!raw)||!Number.isFinite(v)||v<0||(key==='manualPrice'&&raw&&v===0)){input.value=current[key]??'';investNotice('Enter a valid amount.');return;}if(key==='manualPrice'&&!raw&&(!current.coin||current.priceMode==='manual')){input.value=current[key]??'';investNotice('Manual pricing requires a positive price.');return;}current[key]=raw?v:null;if(key==='manualPrice'&&raw)current.priceMode='manual';saveState();renderAll();investNotice('Investment updated.');});field.append(lbl,input);fields.appendChild(field);controls[key]=input;if(key==='manualPrice')controls.manualField=field;});
-      const actions=document.createElement('div');actions.className='extra-asset-actions';const chart=document.createElement('button');chart.type='button';chart.className='btn small';chart.textContent='View progress';chart.addEventListener('click',()=>showAsset(id));const remove=document.createElement('button');remove.type='button';remove.className='expense-remove';remove.textContent='Remove holding';remove.addEventListener('click',()=>{const current=state.investments.find(x=>x.id===id);if(current&&confirm('Remove '+current.name+'? Its chart history will be archived.')){state.archivedAssets[id]=current.name;state.investments=state.investments.filter(x=>x.id!==id);saveState();renderAll();investNotice('Holding removed.');}});actions.append(chart,remove);card.append(head,quote,fields,actions);root.appendChild(card);extraControls.set(id,controls);
+      const actions=document.createElement('div');actions.className='extra-asset-actions';const chart=document.createElement('button');chart.type='button';chart.className='btn small';chart.textContent='View progress';chart.addEventListener('click',()=>showAsset(id));const remove=document.createElement('button');remove.type='button';remove.className='expense-remove';remove.textContent='Remove holding';remove.addEventListener('click',()=>{const current=state.investments.find(x=>x.id===id);if(current&&confirm('Remove '+current.name+'? Its chart history will be archived.')){if(state.assetHistory[id]?.length)state.archivedAssets[id]=current.name;state.investments=state.investments.filter(x=>x.id!==id);saveState();renderAll();investNotice('Holding removed.');}});actions.append(chart,remove);card.append(head,quote,fields,actions);root.appendChild(card);extraControls.set(id,controls);
     });}
     state.investments.forEach(item=>{const c=extraControls.get(item.id);if(!c)return;const value=investmentValue(item),price=investmentPrice(item);c.name.textContent=item.name;c.metric.textContent=value===null?'Price pending':money(value);const category=ASSET_TYPES[item.category]||'Other investment';const pnl=item.cost!==null&&value!==null?' · Unrealised value change '+(value-item.cost>=0?'+':'')+money(value-item.cost):'';c.quote.textContent=category+' · '+(price===null?'No price available':money(price)+' per unit · '+(item.coin&&item.priceMode!=='manual'&&item.livePrice?'Market quote '+(item.quoteDate?item.quoteDate.slice(0,16).replace('T',' ')+' UTC':''):'Manual price'))+pnl;c.mode.value=item.coin&&item.priceMode!=='manual'?'auto':'manual';c.manualField.classList.toggle('hide',c.mode.value==='auto'&&!!item.livePrice);['units','manualPrice','cost'].forEach(k=>{if(document.activeElement!==c[k])c[k].value=item[k]??'';});});
   }
   function addInvestment(){
+    const special=document.getElementById('investmentType').value;if(['cash-account','vanguard-account','tao-account'].includes(special)){addBuiltIn(special);return;}
     const type=document.getElementById('investmentType').value,coin=selectedInvestmentCoin(),category=Object.hasOwn(ASSET_TYPES,type)?type:'other';const name=coin?COINS[coin].name+' ('+COINS[coin].symbol+')':document.getElementById('investmentName').value.trim();const units=Number(document.getElementById('investmentUnits').value);const manual=!coin||document.getElementById('investmentPricing').value==='manual';const priceRaw=manual?document.getElementById('investmentPrice').value.trim():'',costRaw=document.getElementById('investmentCost').value.trim();const price=priceRaw?Number(priceRaw):null,cost=costRaw?Number(costRaw):null;
     if(!name||name.length>60||!Number.isFinite(units)||units<=0||(manual&&price===null)||(price!==null&&(!Number.isFinite(price)||price<=0))||(cost!==null&&(!Number.isFinite(cost)||cost<0))){investNotice('Enter a valid asset, positive quantity and (for manual assets) a positive GBP unit price.');return;}
     if(coin&&state.investments.some(x=>x.coin===coin)){investNotice('This asset is already tracked. Update its quantity and cost below.');return;}
@@ -743,6 +756,7 @@
     return {status:difference<0?'over':'within',label:difference<0?money(-difference/100)+' over budget':difference===0?'On target · '+money(0)+' difference':money(difference/100)+' under budget',fill:incomePence>0?Math.min(100,Math.max(0,outgoingPence/incomePence*100)):(outgoingPence>0?100:0)};
   }
   function renderBudget() {
+    document.getElementById('isaBudgetNote').classList.toggle('hide',!state.showIsa);
     const outgoings=totalExpenses(),comparison=budgetComparison(totalIncome(),outgoings);
     document.getElementById('budgetIncomeDisplay').textContent=money(totalIncome());
     document.getElementById('budgetOutgoings').textContent=money(outgoings);
@@ -860,7 +874,9 @@
     const m=state.mortgage;if(m.priceMode!=='index'||!m.baseMonth||m.baseValue<=0||hpiBusy)return;hpiBusy=true;
     try{const r=await fetch('https://raw.githubusercontent.com/DrizzlyBeans/Folioo/main/property-index.json',{cache:'no-store'});if(!r.ok)throw Error('Index feed not ready');const data=await r.json();hpiData=data;const series=data.regions?.[m.region],base=series?.[m.baseMonth];if(!(base>0))throw Error('Baseline month not published');const month=Object.keys(series).filter(k=>k>=m.baseMonth&&series[k]>0).sort().pop();if(!month)throw Error('No index quote');const val=Math.round(m.baseValue*series[month]/base*100)/100;if(m===state.mortgage&&(m.indexValue!==val||m.indexMonth!==month)){m.indexValue=val;m.indexMonth=month;saveState();renderAll();}}catch(e){document.getElementById('mortPriceStatus').textContent=m.indexValue?'Last saved HPI estimate · '+m.indexMonth:'Index not available yet; using known valuation';}finally{hpiBusy=false;}
   }
-  function renderAll(){autoIsaNow();renderOverview();renderPortfolio();renderBudget();renderForecast();renderIsaQuote();renderExtraInvestments();renderIncome();renderMortgage();}
+  function addBuiltIn(type){const key={'cash-account':'showCash','vanguard-account':'showIsa','tao-account':'showTao'}[type];if(state[key]){investNotice('This holding is already tracked. Edit it above.');return;}state[key]=true;if(type==='vanguard-account'){state.isaAutoFrom=nextAutoStart(new Date(),state.isaDay);state.isaAutoEnabled=true;if(!state.expenses.some(x=>x.id==='isa'))state.expenses.push({id:'isa',name:'Vanguard ISA direct debit',amount:0});}saveState();renderAll();investNotice('Holding added. Enter your balance above.');}
+  async function removeBuiltIn(type){const key={cash:'showCash',isa:'showIsa',tao:'showTao'}[type];if(!state[key]||!confirm('Remove this holding? Its current balance will be cleared and recorded history retained.'))return;await checkpoint();state[key]=false;if(type==='cash')state.cash=0;else if(type==='tao'){state.taoUnits=0;state.taoManualPrice=null;}else{Object.assign(state,{isaValue:0,isaUnits:0,isaCash:0,isaMonthly:0,isaAutoEnabled:false,isaAutoPending:[],isaAutoFrom:null,isaManualRevision:new Date().toISOString()});state.expenses=state.expenses.filter(x=>x.id!=='isa');}saveState();renderAll();}
+  function renderAll(){document.getElementById('forecastTab').classList.toggle('hide',!state.showIsa);if(!state.showIsa&&document.getElementById('view-forecast').classList.contains('active'))switchTab('portfolio');autoIsaNow();renderOverview();renderPortfolio();renderBudget();renderForecast();renderIsaQuote();renderExtraInvestments();renderIncome();renderMortgage();}
   async function refreshPrices(showToast=true){
     if(quoteRequest)return quoteRequest;
     quoteRequest=refreshMarketQuotes(showToast);try{return await quoteRequest;}finally{quoteRequest=null;}
@@ -913,6 +929,7 @@
     return changed;
   }
   function autoIsaNow(){
+    if(!state.showIsa)return;
     if(!validIsoDate(state.isaAutoFrom)){state.isaAutoFrom=nextAutoStart(new Date(),state.isaDay);saveState();}
     if(advanceIsa(state,londonDate(new Date()),{nav:state.isaNav,date:state.isaNavDate}))saveState();
   }
@@ -1062,6 +1079,9 @@
 
   document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{historyRange=Number(b.dataset.range);document.querySelectorAll('[data-range]').forEach(el=>el.classList.toggle('active',el===b));renderHistory();}));
   document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+  document.getElementById('removeCashHolding').addEventListener('click',()=>removeBuiltIn('cash'));
+  document.getElementById('removeIsaHolding').addEventListener('click',()=>removeBuiltIn('isa'));
+  document.getElementById('removeTaoHolding').addEventListener('click',()=>removeBuiltIn('tao'));
   document.getElementById('isaChartLink').addEventListener('click',()=>showAsset('isa'));
   document.getElementById('taoChartLink').addEventListener('click',()=>showAsset('tao'));
   function investmentSelectionChanged(){const coin=selectedInvestmentCoin();document.getElementById('investmentPricing').value=coin?'auto':'manual';updateInvestmentForm();if(coin&&!publicQuotes[coin])refreshPrices(false);}
@@ -1098,7 +1118,7 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   cloudUI();updateInvestmentForm();loadState();initRecovery();saveState();renderAll();initCloud().then(refreshProperty);refreshPrices(false);refreshIsa();refreshProperty();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=19').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=20').then(reg=>reg.update()).catch(()=>{});
   setInterval(()=>{if(document.visibilityState==='visible'){autoIsaNow();renderAll();refreshPrices(false);refreshIsa();}},5*60*1000);
 })();
 </script>
