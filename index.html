@@ -206,6 +206,7 @@
     .privacy-mode #view-settings>*:not(.section-head){display:none}
     .privacy-mode #view-settings::after{content:'Settings hidden in privacy mode.';display:block;padding:20px;color:var(--muted)}
     @media(max-width:580px){.privacy-toggle{padding:8px 8px!important}.privacy-toggle svg{width:15px;height:15px}.privacy-toggle span{font-size:10px}}
+    .auto-isa-toggle{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted)}.auto-isa-toggle input{accent-color:var(--accent);width:17px;height:17px;flex:0 0 auto}
   </style>
 </head>
 <body>
@@ -271,17 +272,17 @@
           <div class="submetric" id="isaQuoteStatus">Awaiting daily fund price</div>
           <div class="field-grid" style="margin-top:12px">
             <div class="field"><label for="isaValue">Last confirmed fund value (£, excluding cash)</label><input id="isaValue" type="number" min="0" step="0.01" data-field="isaValue"></div>
-            <div class="field"><label for="isaUnits">Confirmed fund units held</label><input id="isaUnits" type="number" min="0" step="0.0001" data-field="isaUnits"></div>
+            <div class="field"><label for="isaUnits">Fund units held (estimated or corrected)</label><input id="isaUnits" type="number" min="0" step="0.0001" data-field="isaUnits"></div>
             <div class="field"><label for="isaMonthly">Monthly direct debit (£)</label><input id="isaMonthly" type="number" min="0" step="1" data-field="isaMonthly"></div>
             <div class="field"><label for="isaDay">Debit day each month</label><input id="isaDay" type="number" min="1" max="28" step="1" data-field="isaDay"></div>
           </div>
           <div class="field" style="margin-top:12px"><label for="isaCash">Current uninvested ISA cash (£)</label><input id="isaCash" type="number" min="0" step="0.01" inputmode="decimal" data-field="isaCash"></div>
-          <div class="isa-actions"><button type="button" class="btn small" id="recordIsaDebit">Record received direct debit</button><p id="isaCashStatus" class="small-copy" role="status" aria-live="polite"></p></div>
+          <div class="isa-actions"><label class="auto-isa-toggle"><input type="checkbox" id="isaAutoEnabled" checked> Automatically track monthly deposits and estimated purchases</label><p id="isaCashStatus" class="small-copy" role="status" aria-live="polite"></p></div>
           <details class="isa-settle"><summary>Record completed fund purchase</summary>
-          <div class="field-grid" style="margin-top:10px"><div class="field"><label for="settlementUnits">New total confirmed fund units</label><input id="settlementUnits" type="number" min="0" step="any" inputmode="decimal" placeholder="Total units after purchase"></div><div class="field"><label for="settlementCash">Cash remaining after purchase (£)</label><input id="settlementCash" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div></div>
+          <div class="field-grid" style="margin-top:10px"><div class="field"><label for="settlementUnits">Actual total fund units</label><input id="settlementUnits" type="number" min="0" step="any" inputmode="decimal" placeholder="Total units after purchase"></div><div class="field"><label for="settlementCash">Cash remaining after purchase (£)</label><input id="settlementCash" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div></div>
           <button type="button" class="btn primary" id="settleIsaPurchase" style="margin-top:10px">Confirm fund purchase</button>
           <p class="small-copy">Enter actual figures from Vanguard after the trade completes. Both balances update together.</p></details>
-          <div class="asset-footer">ISA total = invested fund value + uninvested cash. The scheduled direct debit is not assumed to have arrived; record it once received. Use a confirmed fund purchase to move cash into units without counting the money twice.</div>
+          <div class="asset-footer">ISA total = invested fund value + uninvested cash. Scheduled deposits are estimated automatically; cash converts to estimated units at a published NAV dated after the deposit. This is tracking only, not a connection to Vanguard. Correct the figures if an actual payment or trade differs.</div>
         </article>
         <article class="card asset-card">
           <div class="card-head"><span>Bittensor</span><span class="card-icon">TAO</span></div>
@@ -409,7 +410,7 @@
   const RECOVERY_KEY = STORAGE_KEY+'-recovery';
   const RECOVERY_DB = 'folioo-recovery-v1';
   const BASE = {
-    isaValue: 0, isaUnits: 0, isaMonthly: 0, isaDay: 1, isaCash: 0, isaLastDebitMonth: null,
+    isaValue: 0, isaUnits: 0, isaMonthly: 0, isaDay: 1, isaCash: 0, isaLastDebitMonth: null, isaAutoFrom: null, isaAutoPending: [], isaAutoLastTrade: null, isaAutoEnabled: true, isaManualRevision: null,
     taoUnits: 0, taoManualPrice: null, taoLivePrice: null, taoPriceChange: null, taoPriceUpdatedAt: null,
     cash: 0, income: 0, annualReturn: 7, isaNav: null, isaNavDate: null, history: [], investments: [], assetHistory: {}, archivedAssets: {},
     expenses: [
@@ -440,6 +441,10 @@
     delete merged.pensionValue;
     merged.isaCash=Math.max(0,safe(Number(merged.isaCash)));
     merged.isaLastDebitMonth=typeof merged.isaLastDebitMonth==="string"&&/^\d{4}-\d{2}$/.test(merged.isaLastDebitMonth)?merged.isaLastDebitMonth:null;
+    merged.isaAutoEnabled=merged.isaAutoEnabled!==false;
+    merged.isaAutoFrom=validIsoDate(merged.isaAutoFrom)?merged.isaAutoFrom:nextAutoStart(new Date(),merged.isaDay);
+    merged.isaAutoPending=(Array.isArray(merged.isaAutoPending)?merged.isaAutoPending:[]).filter(x=>x&&validIsoDate(x.date)&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0).map(x=>({date:x.date,amount:Math.round(Number(x.amount)*100)/100}));
+    merged.isaAutoLastTrade=validIsoDate(merged.isaAutoLastTrade)?merged.isaAutoLastTrade:null;
     const validPrice=v=>v!==null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>0?Number(v):null;
     const ids=new Set(['isa','tao','cash']);
     merged.investments=(Array.isArray(incoming.investments)?incoming.investments:[]).filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('asset-')&&!ids.has(x.id)&&ids.add(x.id)&&typeof x.name==='string'&&x.name.trim()).map(x=>({id:x.id,name:x.name.trim().slice(0,60),coin:Object.hasOwn(COINS,x.coin)?x.coin:null,units:Math.max(0,safe(Number(x.units))),manualPrice:validPrice(x.manualPrice),livePrice:validPrice(x.livePrice),quoteDate:typeof x.quoteDate==='string'?x.quoteDate:null,cost:x.cost!==null&&x.cost!==''&&Number.isFinite(Number(x.cost))&&Number(x.cost)>=0?Number(x.cost):null}));
@@ -635,7 +640,9 @@
     document.getElementById('portfolioIsaValue').textContent=money(isaAccountValue());
     document.getElementById('isaInvestedDisplay').textContent=money(isaMarketValue());
     document.getElementById('isaCashDisplay').textContent=money(state.isaCash);
-    const month=lastScheduledDebitMonth(new Date(),state.isaDay);const recorded=state.isaLastDebitMonth===month;const debitBtn=document.getElementById('recordIsaDebit');debitBtn.disabled=recorded||num(state.isaMonthly)<=0;debitBtn.textContent=recorded?'Direct debit recorded':'Record received direct debit';
+    document.getElementById('isaAutoEnabled').checked=state.isaAutoEnabled!==false;
+    const pending=(state.isaAutoPending||[]).reduce((sum,x)=>sum+x.amount,0);
+    document.getElementById('isaCashStatus').textContent=state.isaAutoEnabled===false?'Automatic tracking paused.':pending>0?money(pending)+' scheduled cash waiting for a later published fund price.':state.isaAutoLastTrade?'Last estimated purchase: '+state.isaAutoLastTrade:'Automatic tracking starts '+(state.isaAutoFrom||nextAutoStart(new Date(),state.isaDay))+'.';
     document.getElementById('portfolioTaoValue').textContent=taoValue===null?'Price pending':money(taoValue);
     document.getElementById('portfolioTaoSub').textContent=`${num(state.taoUnits).toLocaleString('en-GB',{maximumFractionDigits:4})} TAO · ${taoPrice===null?'no price':money(taoPrice)+' each'}`;
     document.getElementById('portfolioCashValue').textContent=money(state.cash);
@@ -691,7 +698,7 @@
         const amount=document.createElement('input');amount.type='number';amount.min='0';amount.max='999999999';amount.step='0.01';amount.inputMode='decimal';amount.className='expense-amount';amount.setAttribute('aria-label',item.name+' monthly amount in pounds');
         const id=item.id;
         name.addEventListener('change',()=>{const entry=state.expenses.find(x=>x.id===id);if(!entry||id==='isa')return;const value=name.value.trim();if(!value){name.value=entry.name;expenseNotice('Enter a name for this outgoing.');return;}entry.name=value;saveState();renderAll();expenseNotice('Outgoing updated.');});
-        amount.addEventListener('change',()=>{const entry=state.expenses.find(x=>x.id===id);if(!entry)return;const value=Number(amount.value);if(amount.value.trim()===''||!Number.isFinite(value)||value<0||value>999999999){amount.value=entry.amount;expenseNotice('Enter a valid non-negative monthly amount.');return;}entry.amount=Math.round(value*100)/100;if(id==='isa')state.isaMonthly=entry.amount;saveState();renderAll();expenseNotice('Monthly amount updated.');});
+        amount.addEventListener('change',()=>{const entry=state.expenses.find(x=>x.id===id);if(!entry)return;const value=Number(amount.value);if(amount.value.trim()===''||!Number.isFinite(value)||value<0||value>999999999){amount.value=entry.amount;expenseNotice('Enter a valid non-negative monthly amount.');return;}entry.amount=Math.round(value*100)/100;if(id==='isa'){state.isaMonthly=entry.amount;state.isaManualRevision=new Date().toISOString();}saveState();renderAll();expenseNotice('Monthly amount updated.');});
         let action;
         if(id==='isa'){action=document.createElement('span');action.className='expense-linked';action.textContent='ISA linked';}
         else{action=document.createElement('button');action.type='button';action.className='expense-remove';action.textContent='Remove';action.addEventListener('click',()=>removeExpense(id));}
@@ -750,7 +757,7 @@
       chart.appendChild(col);
     });
   }
-  function renderAll(){renderOverview();renderPortfolio();renderBudget();renderForecast();renderIsaQuote();renderExtraInvestments();}
+  function renderAll(){autoIsaNow();renderOverview();renderPortfolio();renderBudget();renderForecast();renderIsaQuote();renderExtraInvestments();}
   async function refreshPrices(showToast=true){
     const btn=document.getElementById('refreshBtn');btn.disabled=true;btn.textContent='Refreshing…';
     try{
@@ -769,15 +776,44 @@
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
     document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+tab));
   }
-  function lastScheduledDebitMonth(now,day){
-    const d=new Date(now.getFullYear(),now.getMonth()-(now.getDate()<Math.min(28,Math.max(1,Math.round(num(day)||1)))?1:0),1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  function validIsoDate(v){return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'));}
+  function londonDate(now){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);const get=t=>p.find(x=>x.type===t).value;return get('year')+'-'+get('month')+'-'+get('day');}
+  function nextAutoStart(now,day){
+    const today=londonDate(now),y=Number(today.slice(0,4)),m=Number(today.slice(5,7)),dd=Math.min(28,Math.max(1,Math.round(Number(day)||1)));const due=today.slice(0,7)+'-'+String(dd).padStart(2,'0');
+    if(due>today)return due;const next=new Date(Date.UTC(y,m,dd));return next.toISOString().slice(0,10);
+  }
+  function advanceIsa(p,today,quote){
+    if(p.isaAutoEnabled===false||!validIsoDate(p.isaAutoFrom))return false;
+    const day=Math.min(28,Math.max(1,Math.round(Number(p.isaDay)||1))),monthly=Math.max(0,Math.round((Number(p.isaMonthly)||0)*100)/100);
+    let changed=false;const pending=Array.isArray(p.isaAutoPending)?p.isaAutoPending:[];
+    let month=p.isaAutoFrom.slice(0,7),last=p.isaLastDebitMonth||'';
+    for(let i=0;i<1200&&month<=today.slice(0,7);i++){
+      const due=month+'-'+String(day).padStart(2,'0');
+      if(due>=p.isaAutoFrom&&due<=today&&month>last){
+        if(monthly>0){p.isaCash=Math.round(((Number(p.isaCash)||0)+monthly)*100)/100;pending.push({date:due,amount:monthly});}
+        p.isaLastDebitMonth=month;changed=true;
+      }
+      const next=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),1));month=next.toISOString().slice(0,7);
+    }
+    const nav=Number(quote?.nav),qdate=quote?.date,weekday=validIsoDate(qdate)?new Date(qdate+'T00:00:00Z').getUTCDay():0;
+    if(nav>0&&Number.isFinite(nav)&&validIsoDate(qdate)&&qdate<=today&&weekday!==0&&weekday!==6&&(Number(p.isaUnits)>0||Number(p.isaValue||0)===0)){
+      const eligible=pending.filter(x=>x.date<qdate),sum=Math.round(eligible.reduce((v,x)=>v+x.amount,0)*100)/100,cash=Math.max(0,Number(p.isaCash)||0);
+      if(sum>0&&cash+0.00001>=sum){
+        p.isaUnits=(Number(p.isaUnits)||0)+sum/nav;p.isaCash=Math.round((cash-sum)*100)/100;p.isaValue=Math.round(p.isaUnits*nav*100)/100;p.isaAutoLastTrade=qdate;p.isaAutoPending=pending.filter(x=>x.date>=qdate);changed=true;
+      }else p.isaAutoPending=pending;
+    }else p.isaAutoPending=pending;
+    return changed;
+  }
+  function autoIsaNow(){
+    if(!validIsoDate(state.isaAutoFrom)){state.isaAutoFrom=nextAutoStart(new Date(),state.isaDay);saveState();}
+    if(advanceIsa(state,londonDate(new Date()),{nav:state.isaNav,date:state.isaNavDate}))saveState();
   }
   function isaNotice(message){document.getElementById('isaCashStatus').textContent=message;}
-  function recordReceivedDebit(){
-    const month=lastScheduledDebitMonth(new Date(),state.isaDay),amount=Math.round(num(state.isaMonthly)*100)/100;
-    if(amount<=0||!Number.isFinite(amount)||state.isaLastDebitMonth===month)return;
-    if(!confirm('Confirm '+money(amount)+' for '+month+' has actually arrived in your Vanguard cash balance and has not already been entered or invested?'))return;
-    state.isaCash=Math.round((num(state.isaCash)+amount)*100)/100;state.isaLastDebitMonth=month;saveState();renderAll();isaNotice('Direct debit recorded in ISA cash.');
+  function manualIsaChange(){state.isaManualRevision=new Date().toISOString();state.isaAutoPending=[];}
+  function toggleAutoIsa(){
+    state.isaAutoEnabled=document.getElementById('isaAutoEnabled').checked;state.isaManualRevision=new Date().toISOString();
+    if(state.isaAutoEnabled)state.isaAutoFrom=nextAutoStart(new Date(),state.isaDay);
+    saveState();renderAll();
   }
   function calculateIsaSettlement(oldUnits,oldCash,oldFund,newUnits,remaining){
     if(![oldUnits,oldCash,oldFund,newUnits,remaining].every(Number.isFinite)||oldCash<=0||newUnits<=oldUnits||remaining<0||remaining>=oldCash)throw Error('Enter the new total units and a cash balance lower than the current uninvested cash.');
@@ -785,7 +821,7 @@
   }
   function settleIsaPurchase(){
     const units=document.getElementById('settlementUnits'),cash=document.getElementById('settlementCash');if(!units.value.trim()||!cash.value.trim()){isaNotice('Enter both the confirmed total units and remaining cash.');return;}
-    try{const change=calculateIsaSettlement(num(state.isaUnits),num(state.isaCash),isaMarketValue(),Number(units.value),Number(cash.value));if(!confirm('Record the completed fund purchase and update both units and cash?'))return;Object.assign(state,change);saveState();renderAll();units.value='';cash.value='';isaNotice('Fund purchase recorded. Cash and units updated together.');}catch(e){isaNotice(e.message);}
+    try{const change=calculateIsaSettlement(num(state.isaUnits),num(state.isaCash),isaMarketValue(),Number(units.value),Number(cash.value));if(!confirm('Record the completed fund purchase and update both units and cash?'))return;Object.assign(state,change);manualIsaChange();saveState();renderAll();units.value='';cash.value='';isaNotice('Fund purchase recorded. Cash and units updated together.');}catch(e){isaNotice(e.message);}
   }
   const PRIVACY_KEY=STORAGE_KEY+'-privacy';
   let privacyEnabled=false;
@@ -799,6 +835,8 @@
     try{localStorage.setItem(PRIVACY_KEY,privacyEnabled?'1':'0');}catch(e){}
   }
   function updateField(field,value){
+    if(['isaUnits','isaCash','isaValue'].includes(field))manualIsaChange();
+    if(['isaMonthly','isaDay'].includes(field))state.isaManualRevision=new Date().toISOString();
     if(field==='isaMonthly'){
       state.isaMonthly=Math.max(0,num(value));const row=state.expenses.find(x=>x.id==='isa');if(row)row.amount=state.isaMonthly;
     }else if(field==='isaDay')state.isaDay=Math.min(28,Math.max(1,Math.round(num(value)||1)));
@@ -914,7 +952,7 @@
   document.getElementById('assetHistorySelect').addEventListener('change',()=>{selectedAsset=document.getElementById('assetHistorySelect').value;renderAssetHistory();});
   document.querySelectorAll('[data-asset-range]').forEach(b=>b.addEventListener('click',()=>{assetRange=Number(b.dataset.assetRange);document.querySelectorAll('[data-asset-range]').forEach(el=>el.classList.toggle('active',el===b));renderAssetHistory();}));
   document.getElementById('privacyToggle').addEventListener('click',()=>{privacyEnabled=!privacyEnabled;applyPrivacy();});
-  document.getElementById('recordIsaDebit').addEventListener('click',recordReceivedDebit);
+  document.getElementById('isaAutoEnabled').addEventListener('change',toggleAutoIsa);
   document.getElementById('settleIsaPurchase').addEventListener('click',settleIsaPurchase);
   try{privacyEnabled=localStorage.getItem(PRIVACY_KEY)==='1';}catch(e){}applyPrivacy();
   document.getElementById('addExpenseForm').addEventListener('submit',e=>{e.preventDefault();addExpense();});
@@ -936,8 +974,8 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   cloudUI();loadState();initRecovery();saveState();renderAll();initCloud();refreshPrices(false);refreshIsa();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=15').then(reg=>reg.update()).catch(()=>{});
-  setInterval(()=>{if(document.visibilityState==='visible'){refreshPrices(false);refreshIsa();}},5*60*1000);
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=16').then(reg=>reg.update()).catch(()=>{});
+  setInterval(()=>{if(document.visibilityState==='visible'){autoIsaNow();renderAll();refreshPrices(false);refreshIsa();}},5*60*1000);
 })();
 </script>
 </body>
