@@ -485,7 +485,7 @@
       </div>
     </section>
     <section class="view" id="view-forecast">
-      <div class="section-head"><div><h2>Financial forecasts</h2><p>Explore investment growth and mortgage repayment scenarios.</p></div><span class="pill neutral">v61</span></div>
+      <div class="section-head"><div><h2>Financial forecasts</h2><p>Explore investment growth and mortgage repayment scenarios.</p></div><span class="pill neutral">v62</span></div>
       <div class="forecast-switch" role="group" aria-label="Forecast type"><button type="button" id="forecastIsaChoice" class="btn primary" aria-pressed="true">ISA growth</button><button type="button" id="forecastMortgageChoice" class="btn" aria-pressed="false">Mortgage forecast</button></div>
       <div id="isaForecastSection"><p class="data-note hide" id="forecastSetupNote">Add an investment fund or ISA holding in Investments to start. Enter its ISA platform if held within an ISA, and set its monthly contribution if applicable.</p>
       <div class="section-head"><div><h2>ISA growth scenarios</h2><p>Forecast all your ISAs together, by platform or by individual fund.</p></div><span class="pill warn">Illustrative only</span></div>
@@ -851,7 +851,7 @@
     if(!items.some(x=>x.id===selectedAsset))selectedAsset=items[0]?.id||'';select.value=selectedAsset;
     drawHistory(historyWithTrades(state.assetHistory[selectedAsset]||[],state.trades,selectedAsset),assetRange,'assetPerformanceChart','assetChartChange','assetHistoryNote','assetChartValue','assetChartFill');
   }
-  function historySummary(points){const days=new Set(points.filter(p=>p.snapshot===true).map(p=>p.date)).size,trades=points.filter(p=>p.trade).length;return days+' daily snapshot'+(days===1?'':'s')+' recorded'+(trades?' · '+trades+' one-off trade'+(trades===1?'':'s'):'');}
+  function historySummary(points){const days=new Set(points.filter(p=>p.snapshot===true).map(p=>p.date)).size;return days+' daily snapshot'+(days===1?'':'s')+' recorded';}
   function drawHistory(all,range,chartId,changeId,noteId,valueId,gradientId){
     const chart=document.getElementById(chartId),change=document.getElementById(changeId),note=document.getElementById(noteId);
     const cutoff=Date.now()-range*86400000;const pointTime=p=>Number.isFinite(p.time)?p.time:Date.parse(p.date+'T23:59:59Z');const pts=all.filter(x=>!range||pointTime(x)>=cutoff);
@@ -1519,7 +1519,7 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   cloudUI();updateInvestmentForm();loadState();initRecovery();saveState();renderAll();initCloud().then(()=>{applyFundCatalog();refreshFundCatalog();refreshProperty();previewStock();refreshStockPrices();});refreshPrices(false);refreshIsa();refreshProperty();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=61').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=62').then(reg=>reg.update()).catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderAll();refreshFundCatalog();refreshDynamicFunds(true);refreshProperty();}});setInterval(()=>{if(document.visibilityState==='visible'){refreshDynamicFunds();refreshFundCatalog();}},120000);window.addEventListener('online',()=>{refreshFundCatalog();refreshDynamicFunds(true);});
   setInterval(()=>{if(document.visibilityState==='visible'){autoIsaNow();renderAll();refreshPrices(false);refreshIsa();refreshProperty();}},5*60*1000);
 })();
