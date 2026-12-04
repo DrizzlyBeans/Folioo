@@ -211,6 +211,7 @@
     .privacy-mode .private-figure{color:transparent!important;position:relative;user-select:none}.privacy-mode .private-figure::after{content:'••••••';position:absolute;inset:0;color:var(--muted);text-align:center}.privacy-mode .private-detail,.privacy-mode #mortBar{visibility:hidden!important}
     @media(max-width:580px){.tabs{overflow-x:auto;justify-content:flex-start;gap:2px}.tab{flex:0 0 auto;padding:9px 7px}}
     .hide{display:none!important}.extra-investments:empty{display:none}.privacy-mode .holding-name span{visibility:hidden!important}
+    .mort-forecast-legend{display:flex;flex-wrap:wrap;gap:15px;color:var(--muted);font-size:12px;margin:8px 0}.mort-forecast-legend span{display:flex;align-items:center;gap:6px}.mort-forecast-legend i{width:16px;height:3px;border-radius:4px}.privacy-mode #mortForecastWarning{visibility:hidden!important}
   </style>
 </head>
 <body>
@@ -386,7 +387,8 @@
       <article class="card" style="margin-top:13px"><div class="card-head"><span>Net worth including property equity</span></div><div class="metric" id="mortNetWorth">£—</div><p class="small-copy">Investment portfolio plus property equity; investment performance chart remains separate.</p></article>
     </section>
     <section class="view" id="view-forecast">
-      <p class="data-note hide" id="forecastSetupNote">Add the Vanguard ISA tracker in Investments to configure its balance and monthly contribution for these scenarios.</p>
+      <div class="section-head"><div><h2>Financial forecasts</h2><p>Explore investment growth and mortgage repayment scenarios.</p></div></div>
+      <div id="isaForecastSection"><p class="data-note hide" id="forecastSetupNote">Add the Vanguard ISA tracker in Investments to configure its balance and monthly contribution for these scenarios.</p>
       <div class="section-head"><div><h2>ISA growth scenarios</h2><p>Starting balance plus recurring contributions on your selected day each month.</p></div><span class="pill warn">Illustrative only</span></div>
       <article class="card" style="margin-bottom:13px">
         <div class="field-grid">
@@ -401,6 +403,35 @@
         <div class="table-wrap" style="margin-top:18px"><table><thead><tr><th>Annual return</th><th>5 years</th><th>10 years</th><th>20 years</th></tr></thead><tbody id="forecastTable"></tbody></table></div>
         <p class="small-copy" style="margin:14px 0 0">The calculation compounds a daily equivalent return and adds the monthly contribution on the chosen day. It excludes fees, tax changes, inflation and any contribution interruptions. Actual returns are uneven and can be negative; these are scenarios, not predictions or guarantees.</p>
       </article>
+      </div>
+      <div class="section-head" style="margin-top:24px"><div><h2>Mortgage forecast</h2><p>Projected repayments, interest and property equity using your mortgage details.</p></div><span class="pill warn">Illustrative only</span></div>
+      <div id="mortForecastEmpty" class="card"><p class="small-copy">Enter your outstanding balance, monthly payment and interest rate in Mortgage to see your repayment forecast.</p><button type="button" class="btn small" id="mortForecastSetup">Open mortgage details</button></div>
+      <div id="mortForecastSection" class="hide">
+        <article class="card" style="margin-bottom:13px">
+          <div class="field-grid">
+            <div class="field"><label for="mortOverpay">Extra monthly payment (£)</label><input id="mortOverpay" type="number" min="0" max="999999999" step="0.01" inputmode="decimal"><small>Forecast only. Does not change your budget or actual mortgage.</small></div>
+            <div class="field"><label for="mortForecastRate">Forecast interest rate (%)</label><input id="mortForecastRate" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="Use current rate"><small>Leave blank to use the Mortgage tab's rate.</small></div>
+            <div class="field"><label for="mortGrowth">Annual property growth (%)</label><input id="mortGrowth" type="number" min="-30" max="40" step="0.5" inputmode="decimal"><small>Illustrative property price growth, not a prediction.</small></div>
+          </div>
+        </article>
+        <div class="grid two">
+          <article class="card"><div class="card-head"><span>Estimated mortgage-free date</span></div><div class="metric" id="mortForecastPayoff">—</div><div class="submetric private-detail" id="mortForecastTerm">—</div></article>
+          <article class="card"><div class="card-head"><span>Interest remaining</span></div><div class="metric" id="mortForecastInterest">£—</div><div class="submetric private-detail" id="mortForecastPayment">—</div></article>
+          <article class="card"><div class="card-head"><span>Time saved by overpaying</span></div><div class="metric" id="mortForecastSavedTime">—</div><div class="submetric private-detail" id="mortForecastOriginalDate">—</div></article>
+          <article class="card"><div class="card-head"><span>Interest saved by overpaying</span></div><div class="metric" id="mortForecastSavedInterest">£—</div><div class="submetric">Compared with no overpayments at the forecast rate</div></article>
+        </div>
+        <article class="card" style="margin-top:13px">
+          <div class="chart-header"><div><h2>Remaining mortgage</h2><p>Standard payments compared with the overpayment scenario</p></div></div>
+          <div class="mort-forecast-legend"><span><i style="background:#89958e"></i> Standard payments</span><span><i style="background:#20ce91"></i> With overpayments</span></div>
+          <div id="mortForecastChart" class="performance-chart" role="img" aria-label="Projected mortgage repayment comparison"></div>
+          <div id="mortForecastWarning" class="small-copy" role="status"></div>
+        </article>
+        <article class="card" style="margin-top:13px">
+          <div class="chart-header"><div><h2>Future property equity</h2><p>Mortgage balance and projected property value at each milestone</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Years</th><th>Mortgage left</th><th>Property value</th><th>Equity</th></tr></thead><tbody id="mortForecastTable"></tbody></table></div>
+          <p class="small-copy" style="margin:14px 0 0">Monthly repayment model: interest is charged at the assumed annual rate divided by 12, and payments are made at the end of each period. Rate, payment and overpayment remain constant. No fees, early repayment charges or lender overpayment limits are included. Forecasts are capped at 60 years; actual lender balances may differ. Property values use annual compounding.</p>
+        </article>
+      </div>
     </section>
     <section class="view" id="view-settings">
       <div class="section-head"><div><h2>Settings</h2><p>Manage your account and data.</p></div></div>
@@ -450,7 +481,7 @@
   const RECOVERY_KEY = STORAGE_KEY+'-recovery';
   const RECOVERY_DB = 'folioo-recovery-v1';
   const BASE = {
-    starterVersion:1, showIsa:false, showTao:false, showCash:true, extraIncome: [], mortgage:{original:0,balance:0,payment:0,rate:0,day:1,budget:false,baseValue:0,baseMonth:"",region:"United Kingdom",priceMode:"manual",indexValue:null,indexMonth:null,lastPayment:null},
+    mortgageForecast:{overpay:0,rate:null,growth:0}, starterVersion:1, showIsa:false, showTao:false, showCash:true, extraIncome: [], mortgage:{original:0,balance:0,payment:0,rate:0,day:1,budget:false,baseValue:0,baseMonth:"",region:"United Kingdom",priceMode:"manual",indexValue:null,indexMonth:null,lastPayment:null},
     isaValue: 0, isaUnits: 0, isaMonthly: 0, isaDay: 1, isaCash: 0, isaLastDebitMonth: null, isaAutoFrom: null, isaAutoPending: [], isaAutoLastTrade: null, isaAutoEnabled: true, isaManualRevision: null,
     taoUnits: 0, taoManualPrice: null, taoLivePrice: null, taoPriceChange: null, taoPriceUpdatedAt: null,
     cash: 0, income: 0, annualReturn: 7, isaNav: null, isaNavDate: null, history: [], investments: [{id:'asset-starter-btc',name:'Bitcoin (BTC)',coin:'bitcoin',category:'crypto',priceMode:'auto',units:0,manualPrice:null,livePrice:null,quoteDate:null,cost:null}], assetHistory: {}, archivedAssets: {},
@@ -486,6 +517,7 @@
     const legacyBlank=!incoming.starterVersion&&!merged.showIsa&&!merged.showTao&&!num(incoming.cash)&&!num(incoming.income)&&!incoming.history?.length&&!incoming.investments?.length&&!incoming.extraIncome?.length&&!num(incoming.mortgage?.baseValue)&&!num(incoming.mortgage?.balance);
     const seenIncome=new Set();merged.extraIncome=(Array.isArray(incoming.extraIncome)?incoming.extraIncome:[]).filter(x=>x&&typeof x.id==="string"&&/^income-[a-z0-9-]+$/i.test(x.id)&&!seenIncome.has(x.id)&&seenIncome.add(x.id)&&typeof x.name==="string"&&x.name.trim()).map(x=>({id:x.id,name:x.name.trim().slice(0,70),amount:Math.max(0,safe(Number(x.amount)))}));
     merged.mortgage=normaliseMortgage(incoming.mortgage);
+    merged.mortgageForecast=normaliseMortgageForecast(incoming.mortgageForecast);
     merged.isaCash=Math.max(0,safe(Number(merged.isaCash)));
     merged.isaLastDebitMonth=typeof merged.isaLastDebitMonth==="string"&&/^\d{4}-\d{2}$/.test(merged.isaLastDebitMonth)?merged.isaLastDebitMonth:null;
     merged.isaAutoEnabled=merged.isaAutoEnabled!==false;
@@ -877,7 +909,63 @@
   }
   function addBuiltIn(type){const key={'cash-account':'showCash','vanguard-account':'showIsa','tao-account':'showTao'}[type];if(state[key]){investNotice('This holding is already tracked. Edit it above.');return;}state[key]=true;if(type==='vanguard-account'){state.isaAutoFrom=nextAutoStart(new Date(),state.isaDay);state.isaAutoEnabled=true;if(!state.expenses.some(x=>x.id==='isa'))state.expenses.push({id:'isa',name:'Vanguard ISA direct debit',amount:0});}saveState();renderAll();investNotice('Holding added. Enter your balance above.');}
   async function removeBuiltIn(type){const key={cash:'showCash',isa:'showIsa',tao:'showTao'}[type];if(!state[key]||!confirm('Remove this holding? Its current balance will be cleared and recorded history retained.'))return;await checkpoint();state[key]=false;if(type==='cash')state.cash=0;else if(type==='tao'){state.taoUnits=0;state.taoManualPrice=null;}else{Object.assign(state,{isaValue:0,isaUnits:0,isaCash:0,isaMonthly:0,isaAutoEnabled:false,isaAutoPending:[],isaAutoFrom:null,isaManualRevision:new Date().toISOString()});state.expenses=state.expenses.filter(x=>x.id!=='isa');}saveState();renderAll();}
-  function renderAll(){document.getElementById('forecastSetupNote').classList.toggle('hide',state.showIsa);autoIsaNow();renderOverview();renderPortfolio();renderBudget();renderForecast();renderIsaQuote();renderExtraInvestments();renderIncome();renderMortgage();}
+  function normaliseMortgageForecast(v){
+    const p=v&&typeof v==='object'?v:{};
+    return {overpay:Math.min(999999999,Math.max(0,safe(Number(p.overpay)))),rate:p.rate===null||p.rate===undefined||p.rate===''?null:Math.min(100,Math.max(0,safe(Number(p.rate)))),growth:Math.min(40,Math.max(-30,safe(Number(p.growth))))};
+  }
+  function forecastMortgage(balance,rate,payment,maxMonths=720){
+    let cents=Math.max(0,Math.round(balance*100)),monthly=Math.max(0,Math.round(payment*100)),interestTotal=0;
+    const balances=[cents/100];let months=0;
+    if(cents===0)return {months:0,interest:0,balances,paid:true,nonAmortising:false};
+    if(monthly<=0)return {months:null,interest:null,balances,paid:false,nonAmortising:true};
+    const nonAmortising=monthly<=Math.round(cents*rate/1200);
+    for(let i=0;i<maxMonths&&cents>0;i++){
+      const interest=Math.round(cents*rate/1200);
+      interestTotal+=interest;cents=Math.max(0,cents+interest-monthly);months++;
+      if(!Number.isSafeInteger(cents)||!Number.isSafeInteger(interestTotal)){return {months:null,interest:null,balances,paid:false,nonAmortising:true};}
+      balances.push(cents/100);
+    }
+    return {months:cents===0?months:null,interest:cents===0?interestTotal/100:null,balances,paid:cents===0,nonAmortising};
+  }
+  function mortgageForecastDate(first,n,day){
+    if(n===null||n===0)return null;const y=Number(first.slice(0,4)),m=Number(first.slice(5,7))-1+n-1;
+    return new Date(Date.UTC(y,m,Math.min(day,new Date(Date.UTC(y,m+1,0)).getUTCDate()))).toISOString().slice(0,10);
+  }
+  function firstForecastPayment(m,today){let due=mortgageDue(m,today);if(m.lastPayment===due.slice(0,7)){const next=new Date(Date.UTC(Number(due.slice(0,4)),Number(due.slice(5,7)),1)).toISOString().slice(0,10);due=mortgageDue(m,next);}return due;}
+  function mortgageDuration(months){if(months===null)return 'Not repaid within 60 years';const y=Math.floor(months/12),m=months%12;return [y?y+' yr'+(y===1?'':'s'):'',m?m+' mo':''].filter(Boolean).join(' ')||'0 months';}
+  function forecastDateLabel(d){return d?new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'}):'—';}
+  function forecastBalanceAt(scenario,n){return scenario.balances[n]??(scenario.paid?0:null);}
+  function renderMortgageForecast(){
+    const m=state.mortgage,p=state.mortgageForecast||normaliseMortgageForecast(null),configured=m.original>0||m.balance>0||m.baseValue>0;
+    document.getElementById('mortForecastEmpty').classList.toggle('hide',configured);
+    document.getElementById('mortForecastSection').classList.toggle('hide',!configured);
+    if(!configured)return;
+    for(const [id,val] of Object.entries({mortOverpay:p.overpay,mortForecastRate:p.rate??'',mortGrowth:p.growth})){const el=document.getElementById(id);if(document.activeElement!==el)el.value=val;}
+    const rate=p.rate??m.rate,base=forecastMortgage(m.balance,rate,m.payment),extra=forecastMortgage(m.balance,rate,m.payment+p.overpay);
+    const first=firstForecastPayment(m,londonDate(new Date())),date=mortgageForecastDate(first,extra.months,m.day),baseDate=mortgageForecastDate(first,base.months,m.day);
+    const set=(id,v)=>document.getElementById(id).textContent=v;
+    set('mortForecastPayoff',m.balance===0?'Paid off':extra.paid?forecastDateLabel(date):'Not reached');
+    set('mortForecastTerm',mortgageDuration(extra.months));
+    set('mortForecastInterest',extra.interest===null?'—':money(extra.interest));
+    set('mortForecastPayment',money(m.payment+p.overpay)+' per month · '+rate.toFixed(2)+'% interest');
+    set('mortForecastOriginalDate','Without overpayments: '+(m.balance===0?'Paid off':base.paid?forecastDateLabel(baseDate):'Not reached within 60 years'));
+    set('mortForecastSavedTime',base.paid&&extra.paid?mortgageDuration(Math.max(0,base.months-extra.months)):'—');
+    set('mortForecastSavedInterest',base.interest!==null&&extra.interest!==null?money(Math.max(0,base.interest-extra.interest)):'—');
+    set('mortForecastWarning',extra.nonAmortising?'Payment does not cover monthly interest; the balance will not reduce.':!extra.paid?'Mortgage is not projected to be repaid within 60 years.':!base.paid?'Standard payments do not repay the mortgage within 60 years; savings cannot be calculated.':'');
+    const table=document.getElementById('mortForecastTable');table.innerHTML='';
+    const price=propertyEstimate(m);
+    for(const y of [5,10,15,20,25,30]){const left=forecastBalanceAt(extra,y*12),value=price>0?price*Math.pow(1+p.growth/100,y):null;const row=document.createElement('tr');row.innerHTML='<td>'+y+'</td><td class="private-figure">'+(left===null?'—':money(left))+'</td><td class="private-figure">'+(value===null?'—':money(value))+'</td><td class="private-figure">'+(value===null||left===null?'—':money(value-left))+'</td>';table.appendChild(row);}
+    const end=Math.max(12,Math.min(720,Math.max(base.months??720,extra.months??720)));
+    const points=sc=>{const arr=[];for(let i=0;i<=end;i+=Math.max(1,Math.ceil(end/240))){const val=forecastBalanceAt(sc,i);if(val!==null)arr.push([i,val]);}const v=forecastBalanceAt(sc,end);if(v!==null&&arr.at(-1)?.[0]!==end)arr.push([end,v]);return arr;};
+    const b=points(base),e=points(extra),max=Math.max(1,m.balance,...b.map(x=>x[1]),...e.map(x=>x[1]));
+    const W=560,H=215,L=69,R=14,T=12,B=32,x=n=>L+n/end*(W-L-R),y=v=>T+(1-v/max)*(H-T-B);
+    let svg='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
+    for(let i=0;i<5;i++){const v=max*(1-i/4),yy=y(v);svg+='<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="#28312d" stroke-dasharray="3 5"/><text x="'+(L-7)+'" y="'+(yy+4)+'" fill="#8a9991" font-size="10" text-anchor="end">'+(v>=1000?'£'+(v/1000).toFixed(0)+'k':'£'+v.toFixed(0))+'</text>';}
+    for(let i=0;i<=4;i++){const n=end*i/4;svg+='<text x="'+x(n)+'" y="'+(H-9)+'" font-size="10" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'" fill="#8a9991">'+(n/12).toFixed(n%12?1:0)+'y</text>';}
+    for(const [arr,color,dash] of [[b,'#89958e','5 4'],[e,'#20ce91','']]){const path=arr.map(([n,v],i)=>(i?'L':'M')+x(n).toFixed(1)+','+y(v).toFixed(1)).join(' ');svg+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-dasharray="'+dash+'" stroke-linecap="round" stroke-linejoin="round"/>';}
+    document.getElementById('mortForecastChart').innerHTML=svg+'</svg>';
+  }
+  function renderAll(){document.getElementById('forecastSetupNote').classList.toggle('hide',state.showIsa);autoIsaNow();renderOverview();renderPortfolio();renderBudget();renderForecast();renderIsaQuote();renderExtraInvestments();renderIncome();renderMortgage();renderMortgageForecast();}
   async function refreshPrices(showToast=true){
     if(quoteRequest)return quoteRequest;
     quoteRequest=refreshMarketQuotes(showToast);try{return await quoteRequest;}finally{quoteRequest=null;}
@@ -1098,6 +1186,8 @@
   try{privacyEnabled=localStorage.getItem(PRIVACY_KEY)==='1';}catch(e){}applyPrivacy();
   document.getElementById('incomeForm').addEventListener('submit',e=>{e.preventDefault();addIncome();});
   Object.entries(MORT_FIELDS).forEach(([id,k])=>document.getElementById(id).addEventListener('change',()=>{const el=document.getElementById(id),m=state.mortgage;const value=k==='budget'?el.checked:['baseMonth','priceMode','region'].includes(k)?el.value:Number(el.value);const updated=normaliseMortgage({...m,[k]:value});if(['baseMonth','baseValue','region','priceMode'].includes(k)){updated.indexValue=null;updated.indexMonth=null;}state.mortgage=updated;saveState();renderAll();refreshProperty();}));
+  document.getElementById('mortForecastSetup').addEventListener('click',()=>switchTab('mortgage'));
+  Object.entries({mortOverpay:'overpay',mortForecastRate:'rate',mortGrowth:'growth'}).forEach(([id,key])=>document.getElementById(id).addEventListener('change',()=>{const raw=document.getElementById(id).value;state.mortgageForecast=normaliseMortgageForecast({...state.mortgageForecast,[key]:key==='rate'&&!raw.trim()?null:Number(raw)});saveState();renderAll();}));
   document.getElementById('mortRecord').addEventListener('click',recordMortgage);
   document.getElementById('mortRefresh').addEventListener('click',refreshProperty);
   document.getElementById('addExpenseForm').addEventListener('submit',e=>{e.preventDefault();addExpense();});
@@ -1119,7 +1209,7 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   cloudUI();updateInvestmentForm();loadState();initRecovery();saveState();renderAll();initCloud().then(refreshProperty);refreshPrices(false);refreshIsa();refreshProperty();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=20').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=21').then(reg=>reg.update()).catch(()=>{});
   setInterval(()=>{if(document.visibilityState==='visible'){autoIsaNow();renderAll();refreshPrices(false);refreshIsa();}},5*60*1000);
 })();
 </script>
