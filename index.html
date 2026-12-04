@@ -485,7 +485,7 @@
       </div>
     </section>
     <section class="view" id="view-forecast">
-      <div class="section-head"><div><h2>Financial forecasts</h2><p>Explore investment growth and mortgage repayment scenarios.</p></div><span class="pill neutral">v60</span></div>
+      <div class="section-head"><div><h2>Financial forecasts</h2><p>Explore investment growth and mortgage repayment scenarios.</p></div><span class="pill neutral">v61</span></div>
       <div class="forecast-switch" role="group" aria-label="Forecast type"><button type="button" id="forecastIsaChoice" class="btn primary" aria-pressed="true">ISA growth</button><button type="button" id="forecastMortgageChoice" class="btn" aria-pressed="false">Mortgage forecast</button></div>
       <div id="isaForecastSection"><p class="data-note hide" id="forecastSetupNote">Add an investment fund or ISA holding in Investments to start. Enter its ISA platform if held within an ISA, and set its monthly contribution if applicable.</p>
       <div class="section-head"><div><h2>ISA growth scenarios</h2><p>Forecast all your ISAs together, by platform or by individual fund.</p></div><span class="pill warn">Illustrative only</span></div>
@@ -832,7 +832,7 @@
     if(h.id==='isa'){state.isaUnits=plan.remaining;state.isaValue=tradeRound(plan.remaining*plan.valuation);state.isaManualRevision=new Date().toISOString();}else if(h.id==='tao'){state.taoUnits=plan.remaining;if(!activeTaoPrice())state.taoManualPrice=price;}else{const item=h.item;item.units=plan.remaining;if(!investmentPrice(item))item.manualPrice=price;if(item.cost!==null&&item.cost!==undefined)item.cost=side==='buy'?tradeRound(item.cost+amount):oldUnits>0?tradeRound(item.cost*(plan.remaining/oldUnits)):0;else if(oldUnits===0&&side==='buy')item.cost=amount;}
     if(plan.cashDelta){state.cash=tradeRound(num(state.cash)+plan.cashDelta);state.showCash=true;}if(plan.isaDelta)state.isaCash=tradeRound(num(state.isaCash)+plan.isaDelta);
     const now=new Date(),after=tradePortfolioValue(),assetAfter=tradeHolding(h.id)?.accountValue??null;let id;do{id='trade-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);}while(state.trades.some(t=>t.id===id));state.trades.push({id,holding:h.id,name:h.name,side,funding,amount,price,units:plan.units,estimated,at:now.toISOString(),date:londonDate(now),before,after,assetBefore,assetAfter});saveState();document.getElementById('tradeAmount').value='';document.getElementById('tradePrice').value='';renderAll();status.textContent='Recorded '+(side==='buy'?'purchase':'sale')+' of '+money(amount)+'. Holding and chart updated.';}catch(e){status.textContent=e.message;}}
-  function historyWithTrades(daily,trades,holding=null){const points=(daily||[]).map(p=>({...p,time:Date.parse(p.date+'T23:59:59.999Z'),order:2}));let serial=0;for(const t of trades||[]){if(holding&&t.holding!==holding)continue;const before=holding?t.assetBefore:t.before,after=holding?t.assetAfter:t.after;if(!Number.isFinite(before)||!Number.isFinite(after))continue;const time=Date.parse(t.at);if(!Number.isFinite(time))continue;points.push({date:t.date,time,order:serial++,value:before},{date:t.date,time,order:serial++,value:after,trade:t});}return points.sort((a,b)=>a.time-b.time||a.order-b.order);}
+  function historyWithTrades(daily,trades,holding=null){const points=(daily||[]).map(p=>({...p,time:Date.parse(p.date+'T23:59:59.999Z'),order:2,snapshot:true}));let serial=0;for(const t of trades||[]){if(holding&&t.holding!==holding)continue;const before=holding?t.assetBefore:t.before,after=holding?t.assetAfter:t.after;if(!Number.isFinite(before)||!Number.isFinite(after))continue;const time=Date.parse(t.at);if(!Number.isFinite(time))continue;points.push({date:t.date,time,order:serial++,value:before},{date:t.date,time,order:serial++,value:after,trade:t});}return points.sort((a,b)=>a.time-b.time||a.order-b.order);}
   function recordSnapshot(value,taoValue){
     if(value<0||!Number.isFinite(value)||missingPrices()||(!value&&!state.history.length))return;
     const now=new Date();const date=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
@@ -851,12 +851,13 @@
     if(!items.some(x=>x.id===selectedAsset))selectedAsset=items[0]?.id||'';select.value=selectedAsset;
     drawHistory(historyWithTrades(state.assetHistory[selectedAsset]||[],state.trades,selectedAsset),assetRange,'assetPerformanceChart','assetChartChange','assetHistoryNote','assetChartValue','assetChartFill');
   }
+  function historySummary(points){const days=new Set(points.filter(p=>p.snapshot===true).map(p=>p.date)).size,trades=points.filter(p=>p.trade).length;return days+' daily snapshot'+(days===1?'':'s')+' recorded'+(trades?' · '+trades+' one-off trade'+(trades===1?'':'s'):'');}
   function drawHistory(all,range,chartId,changeId,noteId,valueId,gradientId){
     const chart=document.getElementById(chartId),change=document.getElementById(changeId),note=document.getElementById(noteId);
     const cutoff=Date.now()-range*86400000;const pointTime=p=>Number.isFinite(p.time)?p.time:Date.parse(p.date+'T23:59:59Z');const pts=all.filter(x=>!range||pointTime(x)>=cutoff);
     const latest=all[all.length-1];document.getElementById(valueId).textContent=latest?money(latest.value):'£—';
-    change.className='muted';change.textContent='Collecting daily snapshots';
-    const tradeCount=pts.filter(p=>p.trade).length;note.textContent='Recorded history · '+tradeCount+' one-off trade'+(tradeCount===1?'':'s');
+    change.className='muted';change.textContent=pts.length?'Collecting daily snapshots':'No recorded valuations yet';
+    note.textContent=historySummary(pts);
     if(pts.length>1){const delta=pts[pts.length-1].value-pts[0].value;const pct=pts[0].value?delta/pts[0].value*100:null;change.textContent=(delta>=0?'+':'')+money(delta)+(pct===null?'':' ('+(pct>=0?'+':'')+pct.toFixed(2)+'%)')+' value change';change.className=delta>=0?'positive':'negative';}
     const W=560,H=215,L=60,R=14,T=12,B=31;const vals=pts.map(x=>x.value);const low=vals.length?Math.min(...vals)*.98:0;const high=vals.length?Math.max(...vals)*1.02:1;const spread=Math.max(high-low,1);const first=pts.length?pointTime(pts[0]):0;const last=pts.length?pointTime(pts[pts.length-1]):0;const x=p=>pts.length===1?(L+W-R)/2:L+(pointTime(p)-first)/Math.max(last-first,1)*(W-L-R);const y=p=>T+(high-p.value)/spread*(H-T-B);
     let svg='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="'+gradientId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20ce91" stop-opacity=".28"/><stop offset="1" stop-color="#20ce91" stop-opacity=".01"/></linearGradient></defs>';
@@ -864,7 +865,7 @@
     if(pts.length>1){const line=pts.map((p,i)=>(i?'L':'M')+x(p).toFixed(1)+','+y(p).toFixed(1)).join(' ');svg+='<path d="'+line+' L'+x(pts[pts.length-1])+','+(H-B)+' L'+x(pts[0])+','+(H-B)+' Z" fill="url(#'+gradientId+')"/><path d="'+line+'" fill="none" stroke="#32db9c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';[pts[0],pts[pts.length-1]].forEach((p,i)=>{svg+='<text x="'+x(p)+'" y="'+(H-8)+'" font-size="10" fill="#8a9991" text-anchor="'+(i?'end':'start')+'">'+p.date.slice(5)+'</text>';});}
     if(pts.length){const p=pts[pts.length-1];svg+='<circle cx="'+x(p)+'" cy="'+y(p)+'" r="4" fill="#32db9c" stroke="#122c21" stroke-width="2"/>';}
     for(const p of pts.filter(x=>x.trade)){const t=p.trade,color=t.side==='buy'?'#32db9c':'#f29b9b';svg+='<circle cx="'+x(p)+'" cy="'+y(p)+'" r="5" fill="'+color+'" stroke="#122c21" stroke-width="1.5"><title>'+(t.side==='buy'?'Buy ':'Sell ')+money(t.amount)+' · '+t.date+'</title></circle>';}
-    if(pts.length<2){svg+='<text x="'+((L+W-R)/2)+'" y="'+(H-14)+'" text-anchor="middle" font-size="12" fill="#8a9991">'+(pts.length?'More data needed to draw a trend':'Import balances to start tracking')+'</text>';}
+    if(pts.length<2){svg+='<text x="'+((L+W-R)/2)+'" y="'+(H-14)+'" text-anchor="middle" font-size="12" fill="#8a9991">'+(pts.length?'Trend appears after the next valuation':'Add balances to start tracking')+'</text>';}
     chart.innerHTML=svg+'</svg>';
   }
   function renderPriceStatus() {
@@ -1518,7 +1519,7 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   cloudUI();updateInvestmentForm();loadState();initRecovery();saveState();renderAll();initCloud().then(()=>{applyFundCatalog();refreshFundCatalog();refreshProperty();previewStock();refreshStockPrices();});refreshPrices(false);refreshIsa();refreshProperty();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=60').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=61').then(reg=>reg.update()).catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderAll();refreshFundCatalog();refreshDynamicFunds(true);refreshProperty();}});setInterval(()=>{if(document.visibilityState==='visible'){refreshDynamicFunds();refreshFundCatalog();}},120000);window.addEventListener('online',()=>{refreshFundCatalog();refreshDynamicFunds(true);});
   setInterval(()=>{if(document.visibilityState==='visible'){autoIsaNow();renderAll();refreshPrices(false);refreshIsa();refreshProperty();}},5*60*1000);
 })();
