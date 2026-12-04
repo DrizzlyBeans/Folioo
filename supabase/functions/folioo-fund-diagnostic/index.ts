@@ -29,8 +29,10 @@ async function handle(req:Request){
  const unique=new Map<string,Record<string,unknown>>();
  for(const x of exact){if(["GBP","GBX","GBp"].includes(x.Currency)&&typeof x.Code==="string"&&typeof x.Exchange==="string"&&/^[A-Za-z0-9_.-]+$/.test(x.Code+"."+x.Exchange))unique.set(x.Code+"."+x.Exchange,x);}
  if(!unique.size)return reply(422,{message:exact.length?"Exact ISIN found, but no GBP/GBX quote (currencies: "+[...new Set(exact.map(x=>String(x.Currency).slice(0,8)))].join(", ")+")":"No exact fund match returned by EODHD"});
- if(unique.size!==1)return reply(422,{message:"Multiple exact GBP listings; manual verification needed"});
- const [symbol,hit]=unique.entries().next().value!;
+ // Prefer the canonical exact-ISIN European mutual fund listing, not a proxy or alternate share class.
+ const canonical=isin+".EUFUND";
+ if(!unique.has(canonical)&&unique.size!==1)return reply(422,{message:"Multiple exact GBP listings; canonical EUFUND listing missing: "+[...unique.keys()].join(", ")});
+ const [symbol,hit]=unique.has(canonical)?[canonical,unique.get(canonical)!]:unique.entries().next().value!;
  const today=new Date().toISOString().slice(0,10),from=new Date(Date.now()-10*86400000).toISOString().slice(0,10),min=new Date(Date.now()-7*86400000).toISOString().slice(0,10);
  let rows;try{rows=await provider("eod/"+encodeURIComponent(symbol),token,{from,period:"d",order:"d"});}catch(e){return reply(502,{message:e instanceof Error?e.message:"Price request failed"});}
  if(!Array.isArray(rows))return reply(422,{message:"Exact fund found, but no price series returned"});
