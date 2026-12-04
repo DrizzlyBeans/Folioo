@@ -227,8 +227,8 @@
       </div>
       <div class="section-head"><div><h2>Your holdings</h2><p>Latest available valuations</p></div><span class="pill neutral" id="snapshotStatus">Initial setup required</span></div>
       <div class="holdings-grid">
-        <article class="card holding"><div class="holding-icon vanguard-icon">V</div><div class="holding-name"><strong>Vanguard ISA</strong><span>Global All Cap · Acc</span></div><div class="holding-value"><strong id="overviewIsa">£—</strong><span id="overviewIsaQuote">Awaiting daily price</span></div></article>
-        <article class="card holding"><div class="holding-icon tao-icon">τ</div><div class="holding-name"><strong>Bittensor</strong><span>TAO · Crypto</span></div><div class="holding-value"><strong id="overviewTao">£—</strong><span id="overviewTaoSub">Waiting for price</span></div></article>
+        <article class="card holding"><div class="holding-icon vanguard-icon">V</div><div class="holding-name"><strong>Vanguard ISA</strong><span>Global All Cap · Acc</span></div><div class="holding-value"><strong id="overviewIsa">£—</strong><span id="overviewIsaQuote">Awaiting daily price</span><button type="button" class="btn small ghost" id="isaChartLink">Chart</button></div></article>
+        <article class="card holding"><div class="holding-icon tao-icon">τ</div><div class="holding-name"><strong>Bittensor</strong><span>TAO · Crypto</span></div><div class="holding-value"><strong id="overviewTao">£—</strong><span id="overviewTaoSub">Waiting for price</span><button type="button" class="btn small ghost" id="taoChartLink">Chart</button></div></article>
       </div>
       <div class="holdings-grid" id="extraOverview" style="margin-top:9px"></div>
       <div class="two-col lower-grid" style="margin-top:13px">
@@ -699,6 +699,8 @@
 
   document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{historyRange=Number(b.dataset.range);document.querySelectorAll('[data-range]').forEach(el=>el.classList.toggle('active',el===b));renderHistory();}));
   document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+  document.getElementById('isaChartLink').addEventListener('click',()=>showAsset('isa'));
+  document.getElementById('taoChartLink').addEventListener('click',()=>showAsset('tao'));
   document.getElementById('investmentType').addEventListener('change',()=>{const manual=document.getElementById('investmentType').value==='manual';document.getElementById('investmentNameField').classList.toggle('hide',!manual);document.getElementById('investmentPrice').required=manual;});
   document.getElementById('addInvestmentForm').addEventListener('submit',e=>{e.preventDefault();addInvestment();});
   document.getElementById('assetHistorySelect').addEventListener('change',()=>{selectedAsset=document.getElementById('assetHistorySelect').value;renderAssetHistory();});
