@@ -61,15 +61,26 @@ def parse_vanguard(page,isin,name,identity,url,today):
     date,nav=max(candidates)
     return validated(isin,{"name":name,"nav":nav,"currency":"GBP","date":date.isoformat(),"source":url},today)
 def parse_fidelity(page,isin,name,identity,url,today):
-    text=re.sub(r"\s+"," ",html.unescape(re.sub(r"<[^>]+>"," ",page)))
-    if not re.search(r"\bISIN\s+"+re.escape(isin)+r"\b",text) or identity.lower() not in text.lower():
+    # Strip markup and invisible script/style content; accept ordinary label punctuation.
+    page=re.sub(r"<(script|style)\b[^>]*>.*?</\1>"," ",page,flags=re.I|re.S)
+    text=re.sub(r"\s+"," ",html.unescape(re.sub(r"<[^>]+>"," ",page))).strip()
+    text=re.sub(r"[\u200b\u200e\u200f\ufeff]","",text)
+    if not re.search(r"\bISIN\s*:?\s*"+re.escape(isin)+r"\b",text,re.I) or identity.lower() not in text.lower():
         raise ValueError("Unexpected fund/share class identity")
-    m=re.search(r"Last buy/sell price\s+([\d,]+(?:\.\d+)?)\s*p\b",text,re.I)
-    d=re.search(r"Prices updated as at\s+(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})\s+Prices in GBX\b",text,re.I)
-    if not m or not d:raise ValueError("Missing dated GBX unit price")
-    raw=re.sub(r"\bSept\b","Sep",d[1])
+    m=re.search(r"Last\s+buy\s*/\s*sell\s+price\s*:?\s*([\d,]+(?:\.\d+)?)\s*(?:p\b|GBX\b)",text,re.I)
+    d=re.search(r"Prices?\s+(?:updated\s+)?(?:as\s+at|as\s+of|on)\s*:?\s*(\d{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]{3,9}\s+\d{4}|\d{1,2}[/-]\d{1,2}[/-]\d{4}|\d{4}-\d{2}-\d{2})",text,re.I)
+    c=re.search(r"Prices?\s+in\s*:?\s*GBX\b",text,re.I)
+    if not m or not d or not c:
+        # Bounded public labels only; no full page or credentials in logs.
+        labels=[]
+        for label in ("Last buy/sell price","Prices updated","Prices in"):
+            hit=re.search(re.escape(label),text,re.I)
+            if hit:labels.append(text[hit.start():hit.start()+85])
+        raise ValueError("Missing dated GBX unit price (price=%s date=%s currency=%s): %s"%(bool(m),bool(d),bool(c)," | ".join(labels)))
+    raw=re.sub(r"\bSept\b","Sep",d[1],flags=re.I)
+    raw=re.sub(r"(\d)(?:st|nd|rd|th)\b",r"\1",raw,flags=re.I)
     date=None
-    for fmt in ("%d %b %Y","%d %B %Y"):
+    for fmt in ("%d %b %Y","%d %B %Y","%d/%m/%Y","%d-%m-%Y","%Y-%m-%d"):
         try:date=dt.datetime.strptime(raw,fmt).date();break
         except ValueError:pass
     if date is None:raise ValueError("Invalid price date")
@@ -111,7 +122,7 @@ def public_quote(parser,entry,today):
                 if parser is parse_vanguard:
                     page.wait_for_function(r"() => /Date\s+NAV(?:\s+Price)?\s*\(GBP\)/i.test(document.body.innerText)",timeout=20000)
                 else:
-                    page.wait_for_function(r"() => /Prices updated as at\s+\d/i.test(document.body.innerText)",timeout=20000)
+                    page.wait_for_function(r"() => /Prices?\s+(?:updated\s+)?(?:as\s+at|as\s+of|on)\s*:?\s*\d/i.test(document.body.innerText)",timeout=20000)
                 return parser(page.content(),isin,name,identity,url,today)
             finally:browser.close()
 
