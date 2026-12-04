@@ -19,9 +19,17 @@ async function handle(req:Request){
  if(!user.ok)return reply(401,{message:"Folioo session expired; sign in again"});
  const u=await user.json();if(!u.id||u.is_anonymous)return reply(403,{message:"Registered Folioo account required"});
  let b;try{const raw=await req.text();if(raw.length>512)return reply(400,{message:"Invalid request"});b=JSON.parse(raw);}catch{return reply(400,{message:"Invalid request"});}
- if(b?.status===true)return reply(200,{active:true});
+ const approved=Deno.env.get("EODHD_FOLIOO_APPROVED")==="true";
+ if(b?.status===true)return reply(200,{active:true,approved});
+ if(b?.mode==="quote"&&!approved)return reply(403,{message:"Shared application pricing awaits provider licensing approval"});
  if(!funds.has(b?.isin)||typeof b?.token!=="string"||! /^[A-Za-z0-9._-]{4,160}$/.test(b.token))return reply(400,{message:"Invalid fund or API token"});
  const isin=b.isin,token=b.token;
+ let symbol:string,hit:Record<string,unknown>;
+ if(b.mode==="quote"){
+   // Exact ISIN, exchange and currency verified by the successful coverage test.
+   const currencies:Record<string,string>={"GB00B0CNH163":"GBX","GB00B0CNH387":"GBX","GB00B5B71Q71":"GBP","GB00B4PQW151":"GBP"};
+   symbol=isin+".EUFUND";hit={Currency:currencies[isin]};
+ }else{
  let hits;
  try{hits=await provider("search/"+isin,token,{type:"fund",limit:"50"});}catch(e){return reply(502,{message:e instanceof Error?e.message:"Search failed"});}
  if(!Array.isArray(hits))return reply(422,{message:"Provider returned no searchable fund list"});
@@ -32,7 +40,9 @@ async function handle(req:Request){
  // Prefer the canonical exact-ISIN European mutual fund listing, not a proxy or alternate share class.
  const canonical=isin+".EUFUND";
  if(!unique.has(canonical)&&unique.size!==1)return reply(422,{message:"Multiple exact GBP listings; canonical EUFUND listing missing: "+[...unique.keys()].join(", ")});
- const [symbol,hit]=unique.has(canonical)?[canonical,unique.get(canonical)!]:unique.entries().next().value!;
+ [symbol,hit]=unique.has(canonical)?[canonical,unique.get(canonical)!]:unique.entries().next().value!;
+
+ }
  const today=new Date().toISOString().slice(0,10),from=new Date(Date.now()-10*86400000).toISOString().slice(0,10),min=new Date(Date.now()-7*86400000).toISOString().slice(0,10);
  let rows;try{rows=await provider("eod/"+encodeURIComponent(symbol),token,{from,period:"d",order:"d"});}catch(e){return reply(502,{message:e instanceof Error?e.message:"Price request failed"});}
  if(!Array.isArray(rows))return reply(422,{message:"Exact fund found, but no price series returned"});
