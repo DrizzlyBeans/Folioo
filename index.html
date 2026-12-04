@@ -125,7 +125,7 @@
     .dashboard-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
     .dashboard-heading h1{font-size:23px;letter-spacing:-.045em;margin:0}.dashboard-heading p{font-size:12px;color:var(--muted);margin:3px 0 0}
     .local-indicator{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);white-space:nowrap}.local-indicator i{width:6px;height:6px;background:#31d99d;border-radius:50%}
-    .hero{display:grid;grid-template-columns:minmax(180px,1.1fr) 2fr;gap:12px;background:none;border:0;border-radius:0;padding:0;overflow:visible;margin-bottom:13px}
+    .hero{display:grid;grid-template-columns:1fr;gap:12px;background:none;border:0;border-radius:0;padding:0;overflow:visible;margin-bottom:13px}
     .hero:after{display:none}.hero>.eyebrow{grid-column:1;grid-row:1;align-self:start;margin:15px 14px 0;color:var(--muted);font-size:11px;letter-spacing:0;text-transform:none;z-index:2}
     .hero-main{grid-column:1;grid-row:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0;min-width:0;padding:41px 14px 14px;display:block}
     .hero h1{font-size:clamp(24px,3vw,37px);letter-spacing:-.045em;overflow-wrap:anywhere}
@@ -178,6 +178,8 @@
     @media(max-width:580px){.add-expense-form{grid-template-columns:minmax(0,1fr) minmax(0,.72fr);gap:9px}.add-expense-form .btn{grid-column:1/-1}.expense-row{grid-template-columns:minmax(0,1fr) 86px 62px;gap:6px}.expense-row .expense-name{font-size:16px}.hero-stat span{flex-direction:row-reverse;align-items:center;justify-content:space-between;font-size:10px}.hero-stat strong{font-size:23px}}
     .investment-editor{display:grid;gap:13px}.investment-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}.investment-form .btn{min-height:42px}.field select{min-height:42px;font-size:16px}.extra-investments{display:grid;gap:10px}.extra-asset{padding:13px;background:#0c100e;border:1px solid var(--line);border-radius:9px;display:grid;gap:10px}.extra-asset-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.extra-asset-head strong{font-size:15px;overflow-wrap:anywhere}.extra-asset-head .metric{font-size:23px;margin:0}.extra-asset-actions{display:flex;gap:8px;flex-wrap:wrap}.extra-asset-actions .btn{min-height:38px}.extra-asset .field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.extra-asset .field input{font-size:16px}.extra-asset .expense-remove{padding:6px 12px}.holding-chart-link{margin-left:auto}.extra-overview-empty:empty{display:none}.allocation-wrap .legend{max-height:260px;overflow:auto}.legend-left{overflow-wrap:anywhere}.legend-item strong{white-space:nowrap}
     @media(max-width:580px){.investment-form{grid-template-columns:1fr 1fr}.investment-form .field:first-child,.investment-form .btn{grid-column:1/-1}.extra-asset .field-grid{grid-template-columns:1fr 1fr}.extra-asset .field:last-child{grid-column:1/-1}.extra-asset-head .metric{font-size:20px}}
+    .hero{grid-template-columns:1fr}.hero-main{display:flex;justify-content:space-between;align-items:center;min-height:116px;padding:42px 18px 17px}.hero h1{font-size:clamp(32px,5vw,46px)}.hero>.eyebrow{margin-left:18px}.price-status{text-align:right;margin-top:0;max-width:180px}
+    @media(max-width:580px){.hero-main{min-height:105px;padding:40px 14px 14px;gap:10px}.hero>.eyebrow{margin-left:14px}.price-status{max-width:105px}.hero h1{font-size:clamp(28px,8vw,36px)}}
   </style>
 </head>
 <body>
@@ -202,10 +204,6 @@
     <div class="hero-main">
       <div><h1 id="totalAssets">£—</h1><p id="totalCaption">Tracked assets · liabilities not included</p></div>
       <div class="price-status">TAO price feed<strong id="priceStatus">Waiting for first refresh</strong><span id="priceTimestamp"></span></div>
-    </div>
-    <div class="hero-stats">
-      <div class="hero-stat"><span><i class="metric-symbol cash-symbol">£</i> Cash savings</span><strong id="accessibleAssets">£—</strong></div>
-      <div class="hero-stat"><span><i class="metric-symbol isa-symbol">↗</i> Monthly ISA investment</span><strong id="heroIsaMonthly">£—</strong></div>
     </div>
   </section>
 
@@ -461,8 +459,6 @@
     const accessible=isaMarketValue()+num(state.cash)+(taoValue||0);
     document.getElementById('totalAssets').textContent=money(knownTotal);
     document.getElementById('totalCaption').textContent=missingPrices()?'Partial total · '+missingPrices()+' unpriced holding(s) · liabilities excluded':'Tracked assets · liabilities not included';
-    document.getElementById('accessibleAssets').textContent=money(state.cash);
-    document.getElementById('heroIsaMonthly').textContent=money(state.isaMonthly);
     document.getElementById('overviewIsa').textContent=money(isaMarketValue());
     document.getElementById('overviewTao').textContent=taoValue===null?'Price pending':money(taoValue);
     const changeText=state.taoPriceChange!==null&&state.taoPriceChange!==undefined&&Number.isFinite(Number(state.taoPriceChange))?` · 24h ${Number(state.taoPriceChange)>=0?'+':''}${Number(state.taoPriceChange).toFixed(2)}%`:'';
@@ -716,7 +712,7 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   loadState();saveState();renderAll();refreshPrices(false);refreshIsa();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=7').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=8').then(reg=>reg.update()).catch(()=>{});
   setInterval(()=>{if(document.visibilityState==='visible'){refreshPrices(false);refreshIsa();}},5*60*1000);
 })();
 </script>
