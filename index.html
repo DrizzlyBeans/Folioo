@@ -337,7 +337,7 @@
       <div class="section-head"><div><h2>Settings</h2><p>Manage your local financial data and backups.</p></div></div>
       <section class="card import-panel" id="importPanel" aria-labelledby="importHeading">
     <h2 id="importHeading">Import financial data</h2>
-    <p class="small-copy">Select the private profile saved in Files. Your data is read on this device and is not uploaded. Import replaces your existing balances and budget.</p>
+    <p class="small-copy">Select the private profile saved in Files. Your data is read on this device and is not uploaded. Import replaces balances and budget, but merges chart history, keeping your existing record on overlapping dates. A recovery copy is saved before import.</p>
     <label for="importFile">Choose your financial profile</label>
     <input type="file" id="importFile">
     <p class="small-copy">If the iPhone file picker is unavailable, paste your profile JSON below instead.</p>
@@ -348,7 +348,10 @@
   </section>
       <article class="card settings-backup">
         <div class="chart-header"><div><h2>Backup and reset</h2><p>Export a private copy of your data or clear this device.</p></div></div>
-        <div class="footer-actions"><button class="btn small" type="button" id="exportBtn">Export backup</button><button class="expense-remove" type="button" id="resetBtn">Reset this device</button></div>
+        <div class="field"><label for="backupPassphrase">Backup passphrase (encrypted export / import)</label><input type="password" id="backupPassphrase" autocomplete="new-password" placeholder="At least 12 characters"><small>Only used on this device. Keep it in your password manager; it cannot be recovered.</small></div>
+        <div class="footer-actions"><button class="btn primary" type="button" id="encryptedExportBtn">Export encrypted backup</button><button class="btn small" type="button" id="exportBtn">Export unencrypted JSON</button></div>
+        <div class="footer-actions"><button class="btn small" type="button" id="restoreLatestBtn">Restore automatic recovery</button><button class="btn small" type="button" id="restoreCheckpointBtn">Undo last import / reset</button><button class="btn small" type="button" id="persistBtn">Request protected storage</button><button class="expense-remove" type="button" id="resetBtn">Reset this device</button></div>
+        <p class="small-copy" id="protectionStatus" role="status" aria-live="polite">Checking local recovery storage…</p><p class="small-copy">Save an encrypted backup in Files → iCloud Drive. Local recovery copies do not survive clearing all website data. Cloud sync is not yet connected.</p>
       </article>
       <div class="data-note">Your financial data is stored locally in this browser. Keep exported backups private.</div>
     </section>
@@ -360,10 +363,12 @@
 <script>
 (() => {
   const STORAGE_KEY = 'folio-personal-finance-v1';
+  const RECOVERY_KEY = STORAGE_KEY+'-recovery';
+  const RECOVERY_DB = 'folioo-recovery-v1';
   const BASE = {
     isaValue: 0, isaUnits: 0, isaMonthly: 0, isaDay: 1,
     taoUnits: 0, taoManualPrice: null, taoLivePrice: null, taoPriceChange: null, taoPriceUpdatedAt: null,
-    cash: 0, income: 0, annualReturn: 7, isaNav: null, isaNavDate: null, history: [], investments: [], assetHistory: {},
+    cash: 0, income: 0, annualReturn: 7, isaNav: null, isaNavDate: null, history: [], investments: [], assetHistory: {}, archivedAssets: {},
     expenses: [
       {id:'home',name:'Home',amount:0},
       {id:'broadband',name:'Broadband',amount:0},
@@ -394,9 +399,11 @@
     const ids=new Set(['isa','tao','cash']);
     merged.investments=(Array.isArray(incoming.investments)?incoming.investments:[]).filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('asset-')&&!ids.has(x.id)&&ids.add(x.id)&&typeof x.name==='string'&&x.name.trim()).map(x=>({id:x.id,name:x.name.trim().slice(0,60),coin:Object.hasOwn(COINS,x.coin)?x.coin:null,units:Math.max(0,safe(Number(x.units))),manualPrice:validPrice(x.manualPrice),livePrice:validPrice(x.livePrice),quoteDate:typeof x.quoteDate==='string'?x.quoteDate:null,cost:x.cost!==null&&x.cost!==''&&Number.isFinite(Number(x.cost))&&Number(x.cost)>=0?Number(x.cost):null}));
     const incomingHistory=incoming.assetHistory&&typeof incoming.assetHistory==='object'?incoming.assetHistory:{};
+    merged.archivedAssets=Object.create(null);
+    if(incoming.archivedAssets&&typeof incoming.archivedAssets==='object')Object.entries(incoming.archivedAssets).forEach(([id,name])=>{if(/^asset-[a-z0-9-]+$/i.test(id)&&typeof name==='string')merged.archivedAssets[id]=name.slice(0,60);});
     merged.assetHistory=Object.create(null);
-    ['isa','tao',...merged.investments.map(x=>x.id)].forEach(id=>{const pts=incomingHistory[id];merged.assetHistory[id]=Array.isArray(pts)?pts.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Number.isFinite(x.value)&&x.value>=0).sort((a,b)=>a.date.localeCompare(b.date)).slice(-1825):[];});
-    merged.history=Array.isArray(merged.history)?merged.history.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Number.isFinite(x.value)&&x.value>=0).sort((a,b)=>a.date.localeCompare(b.date)).slice(-1825):[];
+    ['isa','tao',...merged.investments.map(x=>x.id),...Object.keys(merged.archivedAssets),...Object.keys(incomingHistory).filter(id=>/^asset-[a-z0-9-]+$/i.test(id))].forEach(id=>{merged.assetHistory[id]=mergePoints([],incomingHistory[id]);});
+    merged.history=mergePoints([],merged.history);
     merged.expenses = Array.isArray(incoming.expenses) ? incoming.expenses.map(x => ({...x,amount:safe(Number(x.amount))})) : clone(BASE.expenses);
     if (!merged.expenses.some(x => x.id === 'isa')) merged.expenses.push({id:'isa',name:'Vanguard ISA direct debit',amount:num(merged.isaMonthly)});
     merged.isaMonthly = num(merged.isaMonthly);
@@ -404,13 +411,62 @@
     if (isaRow) isaRow.amount = merged.isaMonthly;
     return merged;
   }
+  function mergePoints(older,newer){
+    const dates=new Map();[older,newer].forEach(list=>{if(Array.isArray(list))list.forEach(x=>{if(x&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Number.isFinite(Date.parse(x.date))&&Number.isFinite(x.value)&&x.value>=0)dates.set(x.date,{date:x.date,value:x.value});});});return [...dates.values()].sort((a,b)=>a.date.localeCompare(b.date));
+  }
+  function mergeHistories(next,current){
+    next.history=mergePoints(next.history,current.history);
+    next.archivedAssets=Object.assign(Object.create(null),next.archivedAssets,current.archivedAssets);
+    current.investments.forEach(x=>{if(!next.investments.some(y=>y.id===x.id))next.archivedAssets[x.id]=x.name;});
+    Object.keys(current.assetHistory).forEach(id=>{next.assetHistory[id]=mergePoints(next.assetHistory[id],current.assetHistory[id]);});
+    return next;
+  }
+  let recoveryDB=null,recoveryPending=null,mirrorBusy=false,recoveryReady=false,storageIssue=false;
+  function openRecovery(){
+    if(typeof indexedDB==='undefined')return Promise.reject(Error('IndexedDB unavailable'));
+    if(!recoveryDB)recoveryDB=new Promise((resolve,reject)=>{const r=indexedDB.open(RECOVERY_DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('copies'))r.result.createObjectStore('copies');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+    return recoveryDB;
+  }
+  async function recoveryRead(key){
+    const db=await openRecovery();return new Promise((resolve,reject)=>{const tx=db.transaction('copies','readonly'),r=tx.objectStore('copies').get(key);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});
+  }
+  async function recoveryWrite(key,value){
+    const db=await openRecovery();return new Promise((resolve,reject)=>{const tx=db.transaction('copies','readwrite');tx.objectStore('copies').put(value,key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});
+  }
+  function reportProtection(message){const el=document.getElementById('protectionStatus');if(el)el.textContent=message;}
+  async function mirrorLatest(){
+    if(!recoveryReady||mirrorBusy||!recoveryPending)return;mirrorBusy=true;
+    try{while(recoveryPending){const data=recoveryPending;recoveryPending=null;await recoveryWrite('latest',data);}reportProtection(storageIssue?'Browser storage failed; recovery copy saved. Export a backup.':'Local recovery copy up to date. This is not cloud storage.');}
+    catch(e){reportProtection('Recovery storage unavailable. Export a backup to protect your history.');}finally{mirrorBusy=false;}
+  }
+  async function initRecovery(){
+    try{const copy=await recoveryRead('latest');const local=localStorage.getItem(STORAGE_KEY);if(copy&&(!local||storageIssue||!hasFinancialData(state))){reportProtection('A local recovery copy is available. Restore it in Settings before making changes.');return;}
+      recoveryReady=true;await mirrorLatest();
+    }catch(e){reportProtection('Recovery storage unavailable. Export a backup to protect your history.');}
+  }
+  function hasFinancialData(v){return !!(v.history?.length||v.isaValue||v.isaUnits||v.taoUnits||v.income||v.cash||v.investments?.length);}
+  async function checkpoint(){
+    const raw=JSON.stringify({savedAt:new Date().toISOString(),state});
+    let ok=false;try{localStorage.setItem(RECOVERY_KEY,raw);ok=true;}catch(e){}
+    try{await recoveryWrite('checkpoint',raw);ok=true;}catch(e){}
+    if(!ok)throw Error('Could not save a recovery checkpoint. Export a backup first.');
+  }
+  async function restoreRecovery(which){
+    try{let raw=null;if(which==='checkpoint'){try{raw=localStorage.getItem(RECOVERY_KEY);}catch(e){}}
+      if(!raw){try{raw=await recoveryRead(which);}catch(e){}}
+      if(!raw)throw Error('No '+(which==='checkpoint'?'pre-change':'automatic')+' recovery copy found.');
+      const copy=JSON.parse(raw),restored=normalise(copy.state);if(!confirm('Restore the '+(which==='checkpoint'?'pre-change':'automatic')+' recovery copy from '+copy.savedAt+'? Current chart history will be preserved.'))return;
+      const next=mergeHistories(restored,state);await checkpoint();state=next;recoveryReady=true;saveState();renderAll();refreshIsa();refreshPrices(false);toast('Recovery restored.');
+    }catch(e){reportProtection(e.message);}
+  }
   function loadState() {
     try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) state = normalise(JSON.parse(raw)); }
-    catch(e) { storageAvailable = false; }
+    catch(e) { storageAvailable = false;storageIssue=true; }
   }
   function saveState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); storageAvailable = true; }
-    catch(e) { storageAvailable = false; }
+    catch(e) { storageAvailable = false;storageIssue=true;reportProtection('Local storage failed. Export a backup now.'); }
+    if(hasFinancialData(state)){recoveryPending=JSON.stringify({savedAt:new Date().toISOString(),state});mirrorLatest();}
   }
   function toast(message) {
     const el = document.getElementById('toast'); el.textContent = message; el.classList.add('show');
@@ -489,17 +545,17 @@
     if(value<0||!Number.isFinite(value)||missingPrices()||(!value&&!state.history.length))return;
     const now=new Date();const date=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
     const entry={date,value:Math.round(value*100)/100};const prev=state.history.find(x=>x.date===date);
-    if(!prev||prev.value!==entry.value){state.history=state.history.filter(x=>x.date!==date).concat(entry).sort((a,b)=>a.date.localeCompare(b.date)).slice(-1825);saveState();}
+    if(!prev||prev.value!==entry.value){state.history=state.history.filter(x=>x.date!==date).concat(entry).sort((a,b)=>a.date.localeCompare(b.date));saveState();}
   }
   function renderHistory(){drawHistory(state.history,historyRange,'performanceChart','chartChange','historyNote','chartValue','chartFill');}
   let selectedAsset='isa',assetRange=30,assetOptionsKey='';
   function recordAssetSnapshots(taoValue){
     const now=new Date();const date=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
     const holdings=[{id:'isa',value:isaMarketValue()},{id:'tao',value:taoValue===null?(num(state.taoUnits)===0?0:null):taoValue},...state.investments.map(x=>({id:x.id,value:investmentValue(x)}))];
-    let changed=false;holdings.forEach(h=>{const old=state.assetHistory[h.id]||[];if(h.value===null||!Number.isFinite(h.value)||h.value<0||(!h.value&&!old.length))return;const v=Math.round(h.value*100)/100;const previous=old.find(x=>x.date===date);if(!previous||previous.value!==v){state.assetHistory[h.id]=old.filter(x=>x.date!==date).concat({date,value:v}).sort((a,b)=>a.date.localeCompare(b.date)).slice(-1825);changed=true;}});if(changed)saveState();
+    let changed=false;holdings.forEach(h=>{const old=state.assetHistory[h.id]||[];if(h.value===null||!Number.isFinite(h.value)||h.value<0||(!h.value&&!old.length))return;const v=Math.round(h.value*100)/100;const previous=old.find(x=>x.date===date);if(!previous||previous.value!==v){state.assetHistory[h.id]=old.filter(x=>x.date!==date).concat({date,value:v}).sort((a,b)=>a.date.localeCompare(b.date));changed=true;}});if(changed)saveState();
   }
   function renderAssetHistory(){
-    const select=document.getElementById('assetHistorySelect');const items=[{id:'isa',name:'Vanguard ISA'},{id:'tao',name:'Bittensor (TAO)'},...state.investments];const key=JSON.stringify(items.map(x=>[x.id,x.name]));if(key!==assetOptionsKey){assetOptionsKey=key;select.innerHTML='';items.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;select.appendChild(o);});}
+    const select=document.getElementById('assetHistorySelect');const items=[{id:'isa',name:'Vanguard ISA'},{id:'tao',name:'Bittensor (TAO)'},...state.investments,...Object.entries(state.archivedAssets).filter(([id])=>!state.investments.some(x=>x.id===id)).map(([id,name])=>({id,name:name+' (archived)'}))];const key=JSON.stringify(items.map(x=>[x.id,x.name]));if(key!==assetOptionsKey){assetOptionsKey=key;select.innerHTML='';items.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;select.appendChild(o);});}
     if(!items.some(x=>x.id===selectedAsset))selectedAsset='isa';select.value=selectedAsset;
     drawHistory(state.assetHistory[selectedAsset]||[],assetRange,'assetPerformanceChart','assetChartChange','assetHistoryNote','assetChartValue','assetChartFill');
   }
@@ -548,7 +604,7 @@
     if(extraKey!==key){extraKey=key;extraControls=new Map();root.innerHTML='';state.investments.forEach(item=>{
       const id=item.id;const card=document.createElement('div');card.className='extra-asset';const head=document.createElement('div');head.className='extra-asset-head';const name=document.createElement('strong');name.textContent=item.name;const metric=document.createElement('strong');metric.className='metric';head.append(name,metric);const quote=document.createElement('div');quote.className='small-copy';const fields=document.createElement('div');fields.className='field-grid';const controls={metric,quote,name};
       [['units','Quantity held'],['manualPrice','Manual unit price (£)'],['cost','Total acquisition cost (£)']].forEach(([key,label])=>{const field=document.createElement('div');field.className='field';const lbl=document.createElement('label');lbl.textContent=label;const input=document.createElement('input');input.type='number';input.min='0';input.step='any';input.inputMode='decimal';input.setAttribute('aria-label',item.name+' '+label);input.addEventListener('change',()=>{const current=state.investments.find(x=>x.id===id);if(!current)return;const raw=input.value.trim(),v=Number(raw);if((key==='units'&&!raw)||!Number.isFinite(v)||v<0||(key==='manualPrice'&&raw&&v===0)){input.value=current[key]??'';investNotice('Enter a valid amount.');return;}current[key]=raw?v:null;saveState();renderAll();investNotice('Investment updated.');});field.append(lbl,input);fields.appendChild(field);controls[key]=input;});
-      const actions=document.createElement('div');actions.className='extra-asset-actions';const chart=document.createElement('button');chart.type='button';chart.className='btn small';chart.textContent='View progress';chart.addEventListener('click',()=>showAsset(id));const remove=document.createElement('button');remove.type='button';remove.className='expense-remove';remove.textContent='Remove holding';remove.addEventListener('click',()=>{const current=state.investments.find(x=>x.id===id);if(current&&confirm('Remove '+current.name+' and its individual history?')){state.investments=state.investments.filter(x=>x.id!==id);delete state.assetHistory[id];saveState();renderAll();investNotice('Holding removed.');}});actions.append(chart,remove);card.append(head,quote,fields,actions);root.appendChild(card);extraControls.set(id,controls);
+      const actions=document.createElement('div');actions.className='extra-asset-actions';const chart=document.createElement('button');chart.type='button';chart.className='btn small';chart.textContent='View progress';chart.addEventListener('click',()=>showAsset(id));const remove=document.createElement('button');remove.type='button';remove.className='expense-remove';remove.textContent='Remove holding';remove.addEventListener('click',()=>{const current=state.investments.find(x=>x.id===id);if(current&&confirm('Remove '+current.name+'? Its chart history will be archived.')){state.archivedAssets[id]=current.name;state.investments=state.investments.filter(x=>x.id!==id);saveState();renderAll();investNotice('Holding removed.');}});actions.append(chart,remove);card.append(head,quote,fields,actions);root.appendChild(card);extraControls.set(id,controls);
     });}
     state.investments.forEach(item=>{const c=extraControls.get(item.id);if(!c)return;const value=investmentValue(item),price=investmentPrice(item);c.name.textContent=item.name;c.metric.textContent=value===null?'Price pending':money(value);const pnl=item.cost!==null&&value!==null?' · Unrealised value change '+(value-item.cost>=0?'+':'')+money(value-item.cost):'';c.quote.textContent=(price===null?'No price available':money(price)+' per unit · '+(item.coin&&item.livePrice?'Saved market quote '+(item.quoteDate?item.quoteDate.slice(0,16).replace('T',' ')+' UTC':''):'Manual price'))+pnl;['units','manualPrice','cost'].forEach(k=>{if(document.activeElement!==c[k])c[k].value=item[k]??'';});});
   }
@@ -662,18 +718,44 @@
     else state[field]=Math.max(0,num(value));
     saveState();renderAll();
   }
-  function exportBackup(){
-    const blob=new Blob([JSON.stringify({...state,backupCreatedAt:new Date().toISOString()},null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='folio-finance-backup.json';a.click();URL.revokeObjectURL(url);toast('Backup exported. Keep it private.');
+  function downloadBackup(data,encrypted){
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='folioo-'+new Date().toISOString().slice(0,10)+(encrypted?'-encrypted':'')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('Backup ready. Save it somewhere safe.');
+  }
+  function exportBackup(){downloadBackup({...state,backupCreatedAt:new Date().toISOString()},false);}
+  function b64(bytes){let out='';for(let i=0;i<bytes.length;i+=8192)out+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(out);}
+  function unb64(value){return Uint8Array.from(atob(value),c=>c.charCodeAt(0));}
+  async function backupKey(pass,salt,usage){
+    const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,[usage]);
+  }
+  async function encryptBackup(data,pass){
+    if(pass.length<12)throw Error('Use a passphrase of at least 12 characters.');
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const key=await backupKey(pass,salt,'encrypt');
+    const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(data)));
+    return {format:'folioo-encrypted-v1',salt:b64(salt),iv:b64(iv),ciphertext:b64(new Uint8Array(encrypted))};
+  }
+  async function decryptBackup(data,pass){
+    const salt=unb64(data.salt),iv=unb64(data.iv);if(salt.length!==16||iv.length!==12)throw Error('Invalid encrypted backup.');
+    const key=await backupKey(pass,salt,'decrypt');const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,unb64(data.ciphertext));return JSON.parse(new TextDecoder().decode(raw));
+  }
+  async function exportEncrypted(){
+    const field=document.getElementById('backupPassphrase');
+    try{const encrypted=await encryptBackup({...state,backupCreatedAt:new Date().toISOString()},field.value);downloadBackup(encrypted,true);field.value='';}
+    catch(e){reportProtection('Encrypted backup failed: '+e.message);}
+  }
+  async function requestPersistence(){
+    try{if(!navigator.storage?.persist)throw Error('Persistent storage is not available in this browser.');const granted=await navigator.storage.persist();reportProtection(granted?'Persistent storage granted. Backups are still needed.':'Browser did not grant persistent storage. Keep an external backup.');}catch(e){reportProtection(e.message);}
   }
   function importStatus(message){document.getElementById('importStatus').textContent=message;toast(message);}
-  function importText(raw){
+  async function importText(raw){
     try{
-      const parsed=JSON.parse(String(raw).replace(/^\uFEFF/,''));
+      let parsed=JSON.parse(String(raw).replace(/^\uFEFF/,''));
+      if(parsed?.format==='folioo-encrypted-v1'){const field=document.getElementById('backupPassphrase');parsed=await decryptBackup(parsed,field.value);field.value='';}
       if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||!('isaValue' in parsed)||!('expenses' in parsed)||!Array.isArray(parsed.expenses))throw new Error('Not a Folioo profile');
       const next=normalise(parsed);
       if(!Number.isFinite(Number(next.isaValue))||!Number.isFinite(Number(next.isaMonthly)))throw new Error('Invalid financial values');
-      state=next;saveState();renderAll();refreshIsa();
+      if(hasFinancialData(state)){if(!confirm('Import balances and budget from this backup? Existing chart history will be kept.'))return;await checkpoint();}
+      state=mergeHistories(next,state);recoveryReady=true;saveState();renderAll();refreshIsa();refreshPrices(false);
       document.getElementById('importText').value='';
       importStatus(storageAvailable?'Financial profile imported and saved on this device.':'Imported, but browser storage is unavailable. Export a backup before closing.');
       if(storageAvailable){switchTab('overview');window.scrollTo({top:0,behavior:'smooth'});}
@@ -687,7 +769,7 @@
     reader.onerror=()=>importStatus('Could not read this file. Save it to Files first or use the paste option.');
     reader.readAsText(file);
   }
-  function resetData(){if(!confirm('Reset the finance data saved in this browser? Export a backup first if you need one.'))return;state=clone(BASE);saveState();renderAll();toast('This device has been reset.');}
+  async function resetData(){if(!confirm('Reset balances, holdings and history on this device? Export a backup first. A local pre-reset recovery copy will be retained.'))return;try{await checkpoint();state=clone(BASE);saveState();renderAll();toast('Device reset. Pre-reset recovery is available in Settings.');}catch(e){reportProtection(e.message);}}
 
   document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{historyRange=Number(b.dataset.range);document.querySelectorAll('[data-range]').forEach(el=>el.classList.toggle('active',el===b));renderHistory();}));
   document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
@@ -702,13 +784,17 @@
   document.getElementById('importFile').addEventListener('change',e=>{importBackup(e.target.files[0]);e.target.value='';});
   document.getElementById('importPaste').addEventListener('click',()=>importText(document.getElementById('importText').value));
   document.getElementById('exportBtn').addEventListener('click',exportBackup);
+  document.getElementById('encryptedExportBtn').addEventListener('click',exportEncrypted);
+  document.getElementById('restoreLatestBtn').addEventListener('click',()=>restoreRecovery('latest'));
+  document.getElementById('restoreCheckpointBtn').addEventListener('click',()=>restoreRecovery('checkpoint'));
+  document.getElementById('persistBtn').addEventListener('click',requestPersistence);
   document.getElementById('resetBtn').addEventListener('click',resetData);
   document.addEventListener('change',e=>{
     const el=e.target;
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
-  loadState();saveState();renderAll();refreshPrices(false);refreshIsa();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=10').then(reg=>reg.update()).catch(()=>{});
+  loadState();initRecovery();saveState();renderAll();refreshPrices(false);refreshIsa();
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=11').then(reg=>reg.update()).catch(()=>{});
   setInterval(()=>{if(document.visibilityState==='visible'){refreshPrices(false);refreshIsa();}},5*60*1000);
 })();
 </script>
