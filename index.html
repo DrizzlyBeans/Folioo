@@ -87,7 +87,9 @@
     .asset-card .metric{margin:6px 0 0}
     .asset-footer{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}
     .forecast-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
-    .forecast-card .metric{font-size:24px}
+    .forecast-card .metric{font-size:24px;overflow-wrap:anywhere}
+    #forecastChart{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;gap:12px}#forecastChart .bar-col{flex:1 0 104px;min-width:104px}#forecastChart .bar-value{font-size:10px}#forecastChart .bar{flex-shrink:0}#forecastChart .bar-label{white-space:nowrap}#isaForecastSensitivityHead th{white-space:nowrap}#forecastTable td{white-space:nowrap}
+    @media(min-width:521px) and (max-width:800px){#forecastCards .forecast-card:last-child:nth-child(even){grid-column:auto}}
     .forecast-card .submetric{margin-top:5px}
     .bar-chart{display:flex;align-items:flex-end;gap:8px;height:170px;padding:15px 5px 0;border-bottom:1px solid var(--line)}
     .bar-col{height:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;min-width:0}
@@ -478,22 +480,23 @@
       </div>
     </section>
     <section class="view" id="view-forecast">
-      <div class="section-head"><div><h2>Financial forecasts</h2><p>Explore investment growth and mortgage repayment scenarios.</p></div><span class="pill neutral">v55</span></div>
+      <div class="section-head"><div><h2>Financial forecasts</h2><p>Explore investment growth and mortgage repayment scenarios.</p></div><span class="pill neutral">v56</span></div>
       <div class="forecast-switch" role="group" aria-label="Forecast type"><button type="button" id="forecastIsaChoice" class="btn primary" aria-pressed="true">ISA growth</button><button type="button" id="forecastMortgageChoice" class="btn" aria-pressed="false">Mortgage forecast</button></div>
       <div id="isaForecastSection"><p class="data-note hide" id="forecastSetupNote">Add an investment fund or ISA holding in Investments to start. Enter its ISA platform if held within an ISA, and set its monthly contribution if applicable.</p>
       <div class="section-head"><div><h2>ISA growth scenarios</h2><p>Forecast all your ISAs together, by platform or by individual fund.</p></div><span class="pill warn">Illustrative only</span></div>
       <article class="card" style="margin-bottom:13px">
         <div class="field" style="margin-bottom:12px"><label for="isaForecastScope">Forecast holdings</label><select id="isaForecastScope"></select><small id="isaForecastScopeNote"></small></div><div class="isa-forecast-summary"><div><span>Current value</span><strong class="private-figure" id="isaForecastStart">£—</strong></div><div><span>Active monthly contributions</span><strong class="private-figure" id="isaForecastLinked">£—</strong></div></div><p class="small-copy" role="status" id="isaForecastWarning"></p>
         <div class="field-grid">
-          <div class="field"><label for="annualReturn">Annual growth assumption (%)</label><input id="annualReturn" type="number" min="-30" max="40" step="0.5" data-field="annualReturn"><small>Used for the headline 5, 10 and 20-year estimates.</small></div>
+          <div class="field"><label for="annualReturn">Annual growth assumption (%)</label><input id="annualReturn" type="number" min="-30" max="40" step="0.5" data-field="annualReturn"><small>Used for all selected forecast horizons.</small></div>
           <div class="field"><label for="forecastMonthly">Monthly contribution (£, scenario)</label><input type="number" min="0" max="999999999" step="0.01" id="forecastMonthly" placeholder="Use linked plans"><small>Leave blank to use each holding’s active monthly plan. Enter a total to model a different contribution, without changing your real plans.</small></div>
         </div>
       </article>
-      <div class="forecast-grid" id="forecastCards"></div><details class="card fold-card" id="isaForecastBreakdown" style="margin-top:13px"><summary class="fold-summary"><span class="fold-label"><strong>Individual holding breakdown</strong><span>Current balances, monthly contributions and 5/10/20-year scenarios</span></span><span class="fold-chevron" aria-hidden="true"></span></summary><div class="fold-body"><p class="small-copy" id="isaForecastBreakdownNote"></p><div class="table-wrap"><table><thead><tr><th>Holding</th><th>Current</th><th>Monthly</th><th>5 years</th><th>10 years</th><th>20 years</th></tr></thead><tbody id="isaForecastHoldingRows"></tbody></table></div></div></details>
+      <article class="card" style="margin-bottom:13px"><div class="field"><label for="isaForecastYears">Forecast horizon (years)</label><input id="isaForecastYears" type="number" min="1" max="60" step="1" inputmode="numeric" value="40"><small>Choose 1–60 years. Milestones, charts and tables update together.</small></div></article>
+      <div class="forecast-grid" id="forecastCards"></div><details class="card fold-card" id="isaForecastBreakdown" style="margin-top:13px"><summary class="fold-summary"><span class="fold-label"><strong>Individual holding breakdown</strong><span>Current balances, monthly contributions and selected forecast milestones</span></span><span class="fold-chevron" aria-hidden="true"></span></summary><div class="fold-body"><p class="small-copy" id="isaForecastBreakdownNote"></p><div class="table-wrap"><table><thead><tr id="isaForecastHoldingHead"><th>Holding</th><th>Current</th><th>Monthly</th></tr></thead><tbody id="isaForecastHoldingRows"></tbody></table></div></div></details>
       <article class="card" style="margin-top:13px">
         <div class="section-head" style="margin:0"><div><h2>Return sensitivity</h2><p>Estimated selected holdings at different annual growth assumptions</p></div></div>
-        <div class="bar-chart" id="forecastChart"></div>
-        <div class="table-wrap" style="margin-top:18px"><table><thead><tr><th>Annual return</th><th>5 years</th><th>10 years</th><th>20 years</th></tr></thead><tbody id="forecastTable"></tbody></table></div>
+        <p class="small-copy" id="isaForecastChartNote"></p><div class="bar-chart" id="forecastChart" tabindex="0" role="region" aria-label="Projected investment values by year; scroll horizontally if needed"></div>
+        <div class="table-wrap" style="margin-top:18px"><table><thead><tr id="isaForecastSensitivityHead"><th>Annual return</th></tr></thead><tbody id="forecastTable"></tbody></table></div>
         <p class="small-copy" style="margin:14px 0 0">The calculation uses the current recorded value and compounds an equivalent daily return, with each active monthly contribution on its own scheduled day. A scenario override instead uses one monthly deposit on the 1st. Pending unconfirmed purchases are excluded from the starting value unless already included in the dedicated ISA cash balance. Paused plans are excluded. All selected holdings use the same assumed return. Fees, tax changes, inflation and ISA allowance limits are not modelled. Actual returns can be negative; these are scenarios, not predictions or guarantees.</p>
       </article>
       </div>
@@ -1018,7 +1021,10 @@
     if(!confirm('Remove '+item.name+' from your monthly outgoings?'))return;
     state.expenses=state.expenses.filter(x=>x.id!==id);saveState();renderAll();expenseNotice('Removed '+item.name+'.');
   }
-  let isaForecastSelection=null,isaForecastOverride=null;
+  let isaForecastSelection=null,isaForecastOverride=null,isaForecastYears=40;
+  function normaliseIsaForecastYears(raw){const n=Number(raw);return String(raw).trim()!==""&&Number.isFinite(n)?Math.min(60,Math.max(1,Math.round(n))):40;}
+  function isaForecastHorizons(years){const end=normaliseIsaForecastYears(years);return [...new Set([5,10,20,30,40,50,60].filter(y=>y<end).concat(end))];}
+  function isaForecastYearLabel(y){return y+" year"+(y===1?"":"s");}
   function isaForecastHoldings(p,now=new Date()){
     const rows=[],today=londonDate(now);
     if(p.showIsa){const day=Math.min(28,Math.max(1,Math.round(num(p.isaDay)||1))),monthly=p.isaAutoEnabled!==false?Math.max(0,safe(num(p.isaMonthly))):0;let next=nextAutoStart(now,day);if(validScheduleDate(p.isaAutoFrom)&&p.isaAutoFrom>next){const earliest=p.isaAutoFrom.slice(0,7)+"-"+String(day).padStart(2,"0");next=earliest>=p.isaAutoFrom?earliest:nextScheduleDate(earliest,day);}
@@ -1038,12 +1044,12 @@
     document.getElementById("isaForecastStart").textContent=money(start);document.getElementById("isaForecastLinked").textContent=money(monthly);
     const warning=[];if(missing)warning.push(missing+" unpriced holding(s): starting balance is partial");if(stale)warning.push(stale+" holding(s) use saved or fallback valuations");if(pending)warning.push(pending+" pending contribution(s) excluded until recorded");document.getElementById("isaForecastWarning").textContent=warning.join(". ")+(warning.length?".":"");
     if(document.activeElement!==rateInput)rateInput.value=state.annualReturn;const overrideInput=document.getElementById("forecastMonthly");overrideInput.disabled=!selected.length;if(document.activeElement!==overrideInput)overrideInput.value=isaForecastOverride===null?"":isaForecastOverride;overrideInput.placeholder=selected.length?monthly.toFixed(2):"Use linked plans";
-    const horizons=[5,10,20],cards=document.getElementById("forecastCards"),table=document.getElementById("forecastTable"),chart=document.getElementById("forecastChart");cards.replaceChildren();table.replaceChildren();chart.replaceChildren();
+    const horizons=isaForecastHorizons(isaForecastYears),cards=document.getElementById("forecastCards"),table=document.getElementById("forecastTable"),chart=document.getElementById("forecastChart");cards.replaceChildren();table.replaceChildren();chart.replaceChildren();const headings=horizons.map(y=>"<th scope=\"col\">"+isaForecastYearLabel(y)+"</th>").join("");document.getElementById("isaForecastHoldingHead").innerHTML="<th scope=\"col\">Holding</th><th scope=\"col\">Current</th><th scope=\"col\">Monthly</th>"+headings;document.getElementById("isaForecastSensitivityHead").innerHTML="<th scope=\"col\">Annual return</th>"+headings;document.getElementById("isaForecastChartNote").textContent=selected.length?"Projected value at "+rate.toFixed(1)+"% annual growth. Scroll horizontally to see all milestones if needed.":"";
     const breakdown=document.getElementById("isaForecastBreakdown");breakdown.classList.toggle("hide",!selected.length);const tbody=document.getElementById("isaForecastHoldingRows");tbody.replaceChildren();document.getElementById("isaForecastBreakdownNote").textContent=isaForecastOverride===null?"Uses the same annual growth assumption and each holding's linked monthly contributions.":"Individual rows retain linked contributions; the scenario override applies only to the combined forecast above.";
     if(!selected.length)return;
-    const projections=horizons.map(y=>projectIsaHoldings(selected,y,rate,today,isaForecastOverride));horizons.forEach((years,i)=>{const p=projections[i],article=document.createElement("article");article.className="card forecast-card";article.innerHTML='<div class="card-head"><span>In '+years+' years</span><span class="pill neutral">'+rate.toFixed(1)+'% p.a.</span></div><div class="metric">'+money(p.value)+'</div><div class="submetric">Future contributions: '+money(p.contributions)+'</div><div class="forecast-growth private-detail">Estimated investment growth: '+money(p.growth)+'</div>';cards.append(article);});
+    const projections=horizons.map(y=>projectIsaHoldings(selected,y,rate,today,isaForecastOverride));horizons.forEach((years,i)=>{const p=projections[i],article=document.createElement("article");article.className="card forecast-card";article.innerHTML='<div class="card-head"><span>In '+isaForecastYearLabel(years)+'</span><span class="pill neutral">'+rate.toFixed(1)+'% p.a.</span></div><div class="metric">'+money(p.value)+'</div><div class="submetric">Future contributions: '+money(p.contributions)+'</div><div class="forecast-growth private-detail">Estimated investment growth: '+money(p.growth)+'</div>';cards.append(article);});
     for(const r of [0,5,7,10]){const tr=document.createElement("tr");tr.innerHTML="<td>"+r.toFixed(1)+"%</td>"+horizons.map(y=>"<td>"+money(projectIsaHoldings(selected,y,r,today,isaForecastOverride).value)+"</td>").join("");table.append(tr);}
-    const max=Math.max(1,...projections.map(p=>p.value));horizons.forEach((y,i)=>{const col=document.createElement("div");col.className="bar-col";col.innerHTML='<div class="bar-value">'+money(projections[i].value)+'</div><div class="bar" style="height:'+Math.max(4,projections[i].value/max*115)+'px"></div><div class="bar-label">'+y+' years</div>';chart.append(col);});
+    const max=Math.max(1,...projections.map(p=>p.value));horizons.forEach((y,i)=>{const col=document.createElement("div");col.className="bar-col";col.innerHTML='<div class="bar-value">'+money(projections[i].value)+'</div><div class="bar" style="height:'+Math.max(4,projections[i].value/max*115)+'px"></div><div class="bar-label">'+isaForecastYearLabel(y)+'</div>';chart.append(col);});
     for(const row of selected){const tr=document.createElement("tr"),name=document.createElement("td");name.textContent=row.name+(row.missing?" · price pending":"");tr.append(name);for(const value of [row.missing?"—":money(row.value),money(row.monthly),...horizons.map(y=>row.missing?"—":money(projectIsaHoldings([row],y,rate,today).value))]){const td=document.createElement("td"),span=document.createElement("span");span.className="private-figure";span.textContent=value;td.append(span);tr.append(td);}tbody.append(tr);}
   }
   const HPI_REGIONS=['United Kingdom','England','North West','North East','Yorkshire and The Humber','East Midlands','West Midlands','East of England','London','South East','South West','Scotland','Wales','Northern Ireland'];
@@ -1433,6 +1439,7 @@
   document.getElementById('incomeForm').addEventListener('submit',e=>{e.preventDefault();addIncome();});
   document.getElementById('debtForm').addEventListener('submit',e=>{e.preventDefault();addLiability();});document.getElementById('dashboardDebtManage').addEventListener('click',()=>{switchTab('budget');const panel=document.getElementById('budgetLiabilitiesPanel');panel.open=true;panel.scrollIntoView({block:'start',behavior:'smooth'});});
   Object.entries(MORT_FIELDS).forEach(([id,k])=>document.getElementById(id).addEventListener('change',()=>{const el=document.getElementById(id),m=state.mortgage;const value=k==='budget'?el.checked:['baseMonth','priceMode','region'].includes(k)?el.value:Number(el.value);const updated=normaliseMortgage({...m,[k]:value});if(['baseMonth','baseValue','region','priceMode'].includes(k)){updated.indexValue=null;updated.indexMonth=null;}state.mortgage=updated;saveState();renderAll();refreshProperty();}));
+  document.getElementById('isaForecastYears').addEventListener('change',e=>{isaForecastYears=normaliseIsaForecastYears(e.target.value);e.target.value=isaForecastYears;renderForecast();});
   document.getElementById('isaForecastScope').addEventListener('change',e=>{isaForecastSelection=e.target.value;isaForecastOverride=null;renderForecast();});
   document.getElementById('forecastMonthly').addEventListener('change',e=>{const raw=e.target.value.trim(),v=Number(raw);isaForecastOverride=raw===''?null:Number.isFinite(v)&&v>=0?Math.min(999999999,Math.round(v*100)/100):null;e.target.value=isaForecastOverride===null?'':isaForecastOverride;renderForecast();});
   document.getElementById('forecastIsaChoice').addEventListener('click',()=>chooseForecast('isa'));
@@ -1486,7 +1493,7 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   cloudUI();updateInvestmentForm();loadState();initRecovery();saveState();renderAll();initCloud().then(()=>{applyFundCatalog();refreshFundCatalog();refreshProperty();previewStock();refreshStockPrices();});refreshPrices(false);refreshIsa();refreshProperty();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=55').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=56').then(reg=>reg.update()).catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderAll();refreshFundCatalog();refreshDynamicFunds(true);refreshProperty();}});setInterval(()=>{if(document.visibilityState==='visible'){refreshDynamicFunds();refreshFundCatalog();}},120000);window.addEventListener('online',()=>{refreshFundCatalog();refreshDynamicFunds(true);});
   setInterval(()=>{if(document.visibilityState==='visible'){autoIsaNow();renderAll();refreshPrices(false);refreshIsa();refreshProperty();}},5*60*1000);
 })();
