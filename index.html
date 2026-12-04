@@ -212,6 +212,7 @@
     @media(max-width:580px){.tabs{overflow-x:auto;justify-content:flex-start;gap:2px}.tab{flex:0 0 auto;padding:9px 7px}}
     .hide{display:none!important}.extra-investments:empty{display:none}.privacy-mode .holding-name span{visibility:hidden!important}
     .mort-forecast-legend{display:flex;flex-wrap:wrap;gap:15px;color:var(--muted);font-size:12px;margin:8px 0}.mort-forecast-legend span{display:flex;align-items:center;gap:6px}.mort-forecast-legend i{width:16px;height:3px;border-radius:4px}.privacy-mode #mortForecastWarning{visibility:hidden!important}
+    .forecast-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}.forecast-switch .btn{min-height:44px;white-space:normal;text-align:center}
   </style>
 </head>
 <body>
@@ -387,8 +388,9 @@
       <article class="card" style="margin-top:13px"><div class="card-head"><span>Net worth including property equity</span></div><div class="metric" id="mortNetWorth">£—</div><p class="small-copy">Investment portfolio plus property equity; investment performance chart remains separate.</p></article>
     </section>
     <section class="view" id="view-forecast">
-      <div class="section-head"><div><h2>Financial forecasts</h2><p>Explore investment growth and mortgage repayment scenarios.</p></div></div>
-      <div id="isaForecastSection"><p class="data-note hide" id="forecastSetupNote">Add the Vanguard ISA tracker in Investments to configure its balance and monthly contribution for these scenarios.</p>
+      <div class="section-head"><div><h2>Financial forecasts</h2><p>Explore investment growth and mortgage repayment scenarios.</p></div><span class="pill neutral">v22</span></div>
+      <div class="forecast-switch" role="group" aria-label="Forecast type"><button type="button" id="forecastIsaChoice" class="btn" aria-pressed="false">ISA growth</button><button type="button" id="forecastMortgageChoice" class="btn primary" aria-pressed="true">Mortgage forecast</button></div>
+      <div id="isaForecastSection" class="hide"><p class="data-note hide" id="forecastSetupNote">Add the Vanguard ISA tracker in Investments to configure its balance and monthly contribution for these scenarios.</p>
       <div class="section-head"><div><h2>ISA growth scenarios</h2><p>Starting balance plus recurring contributions on your selected day each month.</p></div><span class="pill warn">Illustrative only</span></div>
       <article class="card" style="margin-bottom:13px">
         <div class="field-grid">
@@ -404,7 +406,7 @@
         <p class="small-copy" style="margin:14px 0 0">The calculation compounds a daily equivalent return and adds the monthly contribution on the chosen day. It excludes fees, tax changes, inflation and any contribution interruptions. Actual returns are uneven and can be negative; these are scenarios, not predictions or guarantees.</p>
       </article>
       </div>
-      <div class="section-head" style="margin-top:24px"><div><h2>Mortgage forecast</h2><p>Projected repayments, interest and property equity using your mortgage details.</p></div><span class="pill warn">Illustrative only</span></div>
+      <div id="mortForecastPane"><div class="section-head" style="margin-top:16px"><div><h2>Mortgage forecast</h2><p>Projected repayments, interest and property equity using your mortgage details.</p></div><span class="pill warn">Illustrative only</span></div>
       <div id="mortForecastEmpty" class="card"><p class="small-copy">Enter your outstanding balance, monthly payment and interest rate in Mortgage to see your repayment forecast.</p><button type="button" class="btn small" id="mortForecastSetup">Open mortgage details</button></div>
       <div id="mortForecastSection" class="hide">
         <article class="card" style="margin-bottom:13px">
@@ -431,6 +433,7 @@
           <div class="table-wrap"><table><thead><tr><th>Years</th><th>Mortgage left</th><th>Property value</th><th>Equity</th></tr></thead><tbody id="mortForecastTable"></tbody></table></div>
           <p class="small-copy" style="margin:14px 0 0">Monthly repayment model: interest is charged at the assumed annual rate divided by 12, and payments are made at the end of each period. Rate, payment and overpayment remain constant. No fees, early repayment charges or lender overpayment limits are included. Forecasts are capped at 60 years; actual lender balances may differ. Property values use annual compounding.</p>
         </article>
+      </div>
       </div>
     </section>
     <section class="view" id="view-settings">
@@ -935,6 +938,7 @@
   function mortgageDuration(months){if(months===null)return 'Not repaid within 60 years';const y=Math.floor(months/12),m=months%12;return [y?y+' yr'+(y===1?'':'s'):'',m?m+' mo':''].filter(Boolean).join(' ')||'0 months';}
   function forecastDateLabel(d){return d?new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'}):'—';}
   function forecastBalanceAt(scenario,n){return scenario.balances[n]??(scenario.paid?0:null);}
+  function chooseForecast(kind){const mortgage=kind==='mortgage';document.getElementById('isaForecastSection').classList.toggle('hide',mortgage);document.getElementById('mortForecastPane').classList.toggle('hide',!mortgage);const a=document.getElementById('forecastIsaChoice'),b=document.getElementById('forecastMortgageChoice');a.classList.toggle('primary',!mortgage);b.classList.toggle('primary',mortgage);a.setAttribute('aria-pressed',String(!mortgage));b.setAttribute('aria-pressed',String(mortgage));}
   function renderMortgageForecast(){
     const m=state.mortgage,p=state.mortgageForecast||normaliseMortgageForecast(null),configured=m.original>0||m.balance>0||m.baseValue>0;
     document.getElementById('mortForecastEmpty').classList.toggle('hide',configured);
@@ -1186,6 +1190,8 @@
   try{privacyEnabled=localStorage.getItem(PRIVACY_KEY)==='1';}catch(e){}applyPrivacy();
   document.getElementById('incomeForm').addEventListener('submit',e=>{e.preventDefault();addIncome();});
   Object.entries(MORT_FIELDS).forEach(([id,k])=>document.getElementById(id).addEventListener('change',()=>{const el=document.getElementById(id),m=state.mortgage;const value=k==='budget'?el.checked:['baseMonth','priceMode','region'].includes(k)?el.value:Number(el.value);const updated=normaliseMortgage({...m,[k]:value});if(['baseMonth','baseValue','region','priceMode'].includes(k)){updated.indexValue=null;updated.indexMonth=null;}state.mortgage=updated;saveState();renderAll();refreshProperty();}));
+  document.getElementById('forecastIsaChoice').addEventListener('click',()=>chooseForecast('isa'));
+  document.getElementById('forecastMortgageChoice').addEventListener('click',()=>chooseForecast('mortgage'));
   document.getElementById('mortForecastSetup').addEventListener('click',()=>switchTab('mortgage'));
   Object.entries({mortOverpay:'overpay',mortForecastRate:'rate',mortGrowth:'growth'}).forEach(([id,key])=>document.getElementById(id).addEventListener('change',()=>{const raw=document.getElementById(id).value;state.mortgageForecast=normaliseMortgageForecast({...state.mortgageForecast,[key]:key==='rate'&&!raw.trim()?null:Number(raw)});saveState();renderAll();}));
   document.getElementById('mortRecord').addEventListener('click',recordMortgage);
@@ -1209,7 +1215,7 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   cloudUI();updateInvestmentForm();loadState();initRecovery();saveState();renderAll();initCloud().then(refreshProperty);refreshPrices(false);refreshIsa();refreshProperty();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=21').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=22').then(reg=>reg.update()).catch(()=>{});
   setInterval(()=>{if(document.visibilityState==='visible'){autoIsaNow();renderAll();refreshPrices(false);refreshIsa();}},5*60*1000);
 })();
 </script>
