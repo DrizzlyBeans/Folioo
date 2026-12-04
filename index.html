@@ -380,6 +380,32 @@
       <button id="mortRecord" class="btn small" type="button">Record monthly payment</button><p id="mortStatus" class="small-copy private-detail" role="status"></p>
       <div class="isa-split"><div><span>Next month's estimated interest</span><strong id="mortInterest">£—</strong></div><div><span>Estimated principal repayment</span><strong id="mortPrincipal">£—</strong></div></div>
       <p class="small-copy">Repayment mortgage estimate using annual rate ÷ 12. Record a payment when it clears; correct the balance to match your lender. Interest-only payments, fees and daily interest may differ.</p></article>
+      <article class="card outgoing-editor" style="margin-top:13px">
+        <div class="chart-header"><div><h2>Mortgage overpayments</h2><p>Record extra payments already cleared by your lender.</p></div></div>
+        <div class="isa-split"><div><span>Recorded overpayments</span><strong id="mortActualExtraTotal">£0.00</strong></div><div><span>Current calendar year</span><strong id="mortActualExtraYear">£0.00</strong></div></div>
+        <form id="mortExtraForm" class="add-expense-form" style="margin-top:14px"><div class="field"><label for="mortExtraAmount">Actual overpayment (£)</label><input id="mortExtraAmount" type="number" min="0.01" max="999999999" step="0.01" inputmode="decimal" required placeholder="e.g. 250.00"></div><button class="btn primary" id="mortExtraRecord" type="submit">Record overpayment</button></form>
+        <p id="mortExtraStatus" class="small-copy private-detail" role="status" aria-live="polite"></p>
+        <details style="margin-top:10px"><summary>Overpayment history</summary><div class="table-wrap"><table><thead><tr><th>Recorded date</th><th>Amount</th></tr></thead><tbody id="mortExtraHistory"></tbody></table></div></details>
+        <p class="small-copy">Only record money already paid towards principal. This reduces your tracked mortgage balance, not your cash balance or recurring budget. Do not record it twice if you have already corrected the outstanding balance. Check your lender's allowance and any charges.</p>
+      </article>
+      <article class="card outgoing-editor" style="margin-top:13px">
+        <div class="chart-header"><div><h2>Overpayment simulator</h2><p>Compare your normal repayments against extra payments.</p></div><span class="pill warn">Forecast only</span></div>
+        <div class="field-grid">
+          <div class="field"><label for="mortSimMonthly">Extra per month (£)</label><input id="mortSimMonthly" type="number" min="0" max="999999999" step="0.01" inputmode="decimal"><small>Added to your normal monthly payment.</small></div>
+          <div class="field"><label for="mortSimLump">One-off lump sum (£)</label><input id="mortSimLump" type="number" min="0" max="999999999" step="0.01" inputmode="decimal"><small>Assumed paid immediately.</small></div>
+          <div class="field"><label for="mortSimRate">Forecast interest rate (%)</label><input id="mortSimRate" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="Current rate"></div>
+        </div>
+        <div class="footer-actions" style="margin:10px 0"><button class="btn small" type="button" data-mort-extra="50">+£50/mo</button><button class="btn small" type="button" data-mort-extra="100">+£100/mo</button><button class="btn small" type="button" data-mort-extra="250">+£250/mo</button><button class="btn small" type="button" id="mortSimReset">Reset scenario</button></div>
+        <div id="mortSimEmpty" class="small-copy">Enter your mortgage balance, regular payment and rate above to simulate overpayments.</div>
+        <div id="mortSimResults" class="hide">
+          <div class="grid two"><div class="card"><div class="card-head"><span>Interest saved</span></div><div class="metric" id="mortSimInterest">£—</div></div><div class="card"><div class="card-head"><span>Time saved</span></div><div class="metric" id="mortSimTime">—</div></div><div class="card"><div class="card-head"><span>Mortgage-free</span></div><div class="metric" id="mortSimPayoff">—</div><div class="submetric private-detail" id="mortSimBaseDate">—</div></div><div class="card"><div class="card-head"><span>Total monthly payment</span></div><div class="metric" id="mortSimPayment">£—</div><div class="submetric private-detail" id="mortSimLumpNote">—</div></div></div>
+          <div class="mort-forecast-legend"><span><i style="background:#89958e"></i> Normal payments</span><span><i style="background:#20ce91"></i> With overpayments</span></div>
+          <div id="mortSimChart" class="performance-chart" role="img" aria-label="Mortgage balance comparison"></div>
+          <p id="mortSimWarning" class="small-copy private-detail" role="status"></p>
+        </div>
+        <button type="button" class="btn small" id="mortSimFull">Full mortgage forecast</button>
+        <p class="small-copy">Illustration assumes a constant rate and unchanged normal payment, with monthly interest and no early repayment fees. Actual lender calculations may differ. This never changes your actual mortgage or budget.</p>
+      </article>
       <article class="card outgoing-editor" style="margin-top:13px"><h2>Property valuation</h2><div class="field-grid">
       <div class="field"><label>Known property value (£)</label><input id="mortBaseValue" type="number" min="0" step="0.01"></div>
       <div class="field"><label>Valuation month</label><input id="mortBaseMonth" type="month"></div>
@@ -389,7 +415,7 @@
       <article class="card" style="margin-top:13px"><div class="card-head"><span>Net worth including property equity</span></div><div class="metric" id="mortNetWorth">£—</div><p class="small-copy">Investment portfolio plus property equity; investment performance chart remains separate.</p></article>
     </section>
     <section class="view" id="view-forecast">
-      <div class="section-head"><div><h2>Financial forecasts</h2><p>Explore investment growth and mortgage repayment scenarios.</p></div><span class="pill neutral">v22</span></div>
+      <div class="section-head"><div><h2>Financial forecasts</h2><p>Explore investment growth and mortgage repayment scenarios.</p></div><span class="pill neutral">v28</span></div>
       <div class="forecast-switch" role="group" aria-label="Forecast type"><button type="button" id="forecastIsaChoice" class="btn" aria-pressed="false">ISA growth</button><button type="button" id="forecastMortgageChoice" class="btn primary" aria-pressed="true">Mortgage forecast</button></div>
       <div id="isaForecastSection" class="hide"><p class="data-note hide" id="forecastSetupNote">Add the Vanguard ISA tracker in Investments to configure its balance and monthly contribution for these scenarios.</p>
       <div class="section-head"><div><h2>ISA growth scenarios</h2><p>Starting balance plus recurring contributions on your selected day each month.</p></div><span class="pill warn">Illustrative only</span></div>
@@ -413,7 +439,7 @@
         <article class="card" style="margin-bottom:13px">
           <div class="field-grid">
             <div class="field"><label for="mortOverpay">Extra monthly payment (£)</label><input id="mortOverpay" type="number" min="0" max="999999999" step="0.01" inputmode="decimal"><small>Forecast only. Does not change your budget or actual mortgage.</small></div>
-            <div class="field"><label for="mortForecastRate">Forecast interest rate (%)</label><input id="mortForecastRate" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="Use current rate"><small>Leave blank to use the Mortgage tab's rate.</small></div>
+            <div class="field"><label for="mortForecastLump">One-off lump sum (£)</label><input id="mortForecastLump" type="number" min="0" max="999999999" step="0.01" inputmode="decimal"><small>Forecast only; assumed paid immediately.</small></div><div class="field"><label for="mortForecastRate">Forecast interest rate (%)</label><input id="mortForecastRate" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="Use current rate"><small>Leave blank to use the Mortgage tab's rate.</small></div>
             <div class="field"><label for="mortGrowth">Annual property growth (%)</label><input id="mortGrowth" type="number" min="-30" max="40" step="0.5" inputmode="decimal"><small>Illustrative property price growth, not a prediction.</small></div>
           </div>
         </article>
@@ -432,7 +458,7 @@
         <article class="card" style="margin-top:13px">
           <div class="chart-header"><div><h2>Future property equity</h2><p>Mortgage balance and projected property value at each milestone</p></div></div>
           <div class="table-wrap"><table><thead><tr><th>Years</th><th>Mortgage left</th><th>Property value</th><th>Equity</th></tr></thead><tbody id="mortForecastTable"></tbody></table></div>
-          <p class="small-copy" style="margin:14px 0 0">Monthly repayment model: interest is charged at the assumed annual rate divided by 12, and payments are made at the end of each period. Rate, payment and overpayment remain constant. No fees, early repayment charges or lender overpayment limits are included. Forecasts are capped at 60 years; actual lender balances may differ. Property values use annual compounding.</p>
+          <p class="small-copy" style="margin:14px 0 0">Monthly repayment model: interest is charged at the assumed annual rate divided by 12, and payments are made at the end of each period. The optional lump sum is deducted immediately. Rate, payment and monthly overpayment remain constant. No fees, early repayment charges or lender overpayment limits are included. Forecasts are capped at 60 years; actual lender balances may differ. Property values use annual compounding.</p>
         </article>
       </div>
       </div>
@@ -485,7 +511,7 @@
   const RECOVERY_KEY = STORAGE_KEY+'-recovery';
   const RECOVERY_DB = 'folioo-recovery-v1';
   const BASE = {
-    mortgageForecast:{overpay:0,rate:null,growth:0}, starterVersion:1, showIsa:false, showTao:false, showCash:true, extraIncome: [], mortgage:{original:0,balance:0,payment:0,rate:0,day:1,budget:false,baseValue:0,baseMonth:"",region:"United Kingdom",priceMode:"manual",indexValue:null,indexMonth:null,lastPayment:null},
+    mortgageForecast:{overpay:0,lump:0,rate:null,growth:0}, starterVersion:1, showIsa:false, showTao:false, showCash:true, extraIncome: [], mortgage:{original:0,balance:0,payment:0,rate:0,day:1,budget:false,baseValue:0,baseMonth:"",region:"United Kingdom",priceMode:"manual",indexValue:null,indexMonth:null,lastPayment:null,overpayments:[]},
     isaValue: 0, isaUnits: 0, isaMonthly: 0, isaDay: 1, isaCash: 0, isaLastDebitMonth: null, isaAutoFrom: null, isaAutoPending: [], isaAutoLastTrade: null, isaAutoEnabled: true, isaManualRevision: null,
     taoUnits: 0, taoManualPrice: null, taoLivePrice: null, taoPriceChange: null, taoPriceUpdatedAt: null,
     cash: 0, income: 0, annualReturn: 7, isaNav: null, isaNavDate: null, history: [], investments: [{id:'asset-starter-btc',name:'Bitcoin (BTC)',coin:'bitcoin',category:'crypto',priceMode:'auto',units:0,manualPrice:null,livePrice:null,quoteDate:null,cost:null}], assetHistory: {}, archivedAssets: {},
@@ -896,7 +922,7 @@
     m.priceMode=m.priceMode==='index'?'index':'manual';m.region=HPI_REGIONS.includes(m.region)?m.region:'United Kingdom';
     m.baseMonth=typeof m.baseMonth==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(m.baseMonth)?m.baseMonth:'';
     m.indexValue=Number.isFinite(Number(m.indexValue))&&Number(m.indexValue)>0?Number(m.indexValue):null;
-    m.indexMonth=typeof m.indexMonth==='string'?m.indexMonth:null;m.lastPayment=typeof m.lastPayment==='string'?m.lastPayment:null;return m;
+    m.indexMonth=typeof m.indexMonth==='string'?m.indexMonth:null;m.lastPayment=typeof m.lastPayment==='string'?m.lastPayment:null;m.overpayments=(Array.isArray(m.overpayments)?m.overpayments:[]).filter(x=>x&&validIsoDate(x.date)&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0&&Number(x.amount)<=999999999).map(x=>({date:x.date,amount:Math.round(Number(x.amount)*100)/100}));return m;
   }
   let incomeRowKey=null,incomeControls=new Map();
   function renderIncome(){
@@ -921,8 +947,9 @@
     document.getElementById('mortPriceStatus').textContent=m.priceMode==='index'&&m.indexValue?'Regional HPI estimate · '+m.indexMonth:m.priceMode==='index'?'Awaiting index data; using known valuation':'Manual valuation';
     document.getElementById('mortRecord').disabled=m.balance<=0||m.payment<=0||p.principal<=0||m.lastPayment===today.slice(0,7);
     for(const [id,k] of Object.entries(MORT_FIELDS)){const el=document.getElementById(id);if(k==='budget')el.checked=m.budget;else if(document.activeElement!==el)el.value=m[k];}
-    document.getElementById('mortStatus').textContent=m.lastPayment?'Last recorded payment: '+m.lastPayment:m.budget&&m.balance>0?'Mortgage payment included in monthly outgoings.':'';
+    const extra=m.overpayments||[];document.getElementById('mortActualExtraTotal').textContent=money(extra.reduce((sum,x)=>sum+x.amount,0));document.getElementById('mortActualExtraYear').textContent=money(extra.filter(x=>x.date.slice(0,4)===today.slice(0,4)).reduce((sum,x)=>sum+x.amount,0));document.getElementById('mortExtraRecord').disabled=m.balance<=0;const log=document.getElementById('mortExtraHistory');log.innerHTML='';if(!extra.length){const row=document.createElement('tr');row.innerHTML='<td colspan="2">No overpayments recorded</td>';log.appendChild(row);}else for(const item of [...extra].reverse()){const row=document.createElement('tr');const d=document.createElement('td'),v=document.createElement('td');d.textContent=item.date;d.className='private-detail';v.textContent=money(item.amount);v.className='private-figure';row.append(d,v);log.appendChild(row);}document.getElementById('mortStatus').textContent=m.lastPayment?'Last recorded payment: '+m.lastPayment:m.budget&&m.balance>0?'Mortgage payment included in monthly outgoings.':'';
   }
+  function recordActualOverpayment(){const m=state.mortgage,el=document.getElementById('mortExtraAmount'),status=document.getElementById('mortExtraStatus'),amount=Math.round(Number(el.value)*100)/100;if(!Number.isFinite(amount)||amount<=0||amount>m.balance){status.textContent='Enter a positive amount no greater than the outstanding balance.';return;}if(!confirm('Record '+money(amount)+' already paid towards principal? New outstanding balance: '+money(Math.round((m.balance-amount)*100)/100)))return;m.balance=Math.round((m.balance-amount)*100)/100;m.overpayments.push({date:londonDate(new Date()),amount});el.value='';saveState();renderAll();status.textContent='Overpayment recorded.';}
   function recordMortgage(){const m=state.mortgage,today=londonDate(new Date()),p=mortgagePayment(m);if(m.lastPayment===today.slice(0,7)||p.principal<=0)return;if(!confirm('Record this month’s payment? Estimated principal reduction: '+money(p.principal)))return;m.balance=Math.round((m.balance-p.principal)*100)/100;m.lastPayment=today.slice(0,7);saveState();renderAll();}
   let hpiData=null,hpiBusy=false;
   async function refreshProperty(){
@@ -933,7 +960,7 @@
   async function removeBuiltIn(type){const key={cash:'showCash',isa:'showIsa',tao:'showTao'}[type];if(!state[key]||!confirm('Remove this holding? Its current balance will be cleared and recorded history retained.'))return;await checkpoint();state[key]=false;if(type==='cash')state.cash=0;else if(type==='tao'){state.taoUnits=0;state.taoManualPrice=null;}else{Object.assign(state,{isaValue:0,isaUnits:0,isaCash:0,isaMonthly:0,isaAutoEnabled:false,isaAutoPending:[],isaAutoFrom:null,isaManualRevision:new Date().toISOString()});state.expenses=state.expenses.filter(x=>x.id!=='isa');}saveState();renderAll();}
   function normaliseMortgageForecast(v){
     const p=v&&typeof v==='object'?v:{};
-    return {overpay:Math.min(999999999,Math.max(0,safe(Number(p.overpay)))),rate:p.rate===null||p.rate===undefined||p.rate===''?null:Math.min(100,Math.max(0,safe(Number(p.rate)))),growth:Math.min(40,Math.max(-30,safe(Number(p.growth))))};
+    return {overpay:Math.min(999999999,Math.max(0,safe(Number(p.overpay)))),lump:Math.min(999999999,Math.max(0,safe(Number(p.lump)))),rate:p.rate===null||p.rate===undefined||p.rate===''?null:Math.min(100,Math.max(0,safe(Number(p.rate)))),growth:Math.min(40,Math.max(-30,safe(Number(p.growth))))};
   }
   function forecastMortgage(balance,rate,payment,maxMonths=720){
     let cents=Math.max(0,Math.round(balance*100)),monthly=Math.max(0,Math.round(payment*100)),interestTotal=0;
@@ -962,15 +989,16 @@
     const m=state.mortgage,p=state.mortgageForecast||normaliseMortgageForecast(null),configured=m.original>0||m.balance>0||m.baseValue>0;
     document.getElementById('mortForecastEmpty').classList.toggle('hide',configured);
     document.getElementById('mortForecastSection').classList.toggle('hide',!configured);
+    document.getElementById('mortSimEmpty').classList.toggle('hide',m.balance>0);document.getElementById('mortSimResults').classList.toggle('hide',m.balance<=0);
+    for(const [id,val] of Object.entries({mortOverpay:p.overpay,mortForecastLump:p.lump,mortForecastRate:p.rate??'',mortGrowth:p.growth,mortSimMonthly:p.overpay,mortSimLump:p.lump,mortSimRate:p.rate??''})){const el=document.getElementById(id);if(document.activeElement!==el)el.value=val;}
     if(!configured)return;
-    for(const [id,val] of Object.entries({mortOverpay:p.overpay,mortForecastRate:p.rate??'',mortGrowth:p.growth})){const el=document.getElementById(id);if(document.activeElement!==el)el.value=val;}
-    const rate=p.rate??m.rate,base=forecastMortgage(m.balance,rate,m.payment),extra=forecastMortgage(m.balance,rate,m.payment+p.overpay);
+    const rate=p.rate??m.rate,lump=Math.min(m.balance,p.lump),base=forecastMortgage(m.balance,rate,m.payment),extra=forecastMortgage(m.balance-lump,rate,m.payment+p.overpay);
     const first=firstForecastPayment(m,londonDate(new Date())),date=mortgageForecastDate(first,extra.months,m.day),baseDate=mortgageForecastDate(first,base.months,m.day);
     const set=(id,v)=>document.getElementById(id).textContent=v;
-    set('mortForecastPayoff',m.balance===0?'Paid off':extra.paid?forecastDateLabel(date):'Not reached');
+    set('mortForecastPayoff',m.balance===0?'Paid off':extra.months===0?'Immediately':extra.paid?forecastDateLabel(date):'Not reached');
     set('mortForecastTerm',mortgageDuration(extra.months));
     set('mortForecastInterest',extra.interest===null?'—':money(extra.interest));
-    set('mortForecastPayment',money(m.payment+p.overpay)+' per month · '+rate.toFixed(2)+'% interest');
+    set('mortForecastPayment',money(m.payment+p.overpay)+' per month · '+rate.toFixed(2)+'% interest'+(lump?' · '+money(lump)+' upfront':''));
     set('mortForecastOriginalDate','Without overpayments: '+(m.balance===0?'Paid off':base.paid?forecastDateLabel(baseDate):'Not reached within 60 years'));
     set('mortForecastSavedTime',base.paid&&extra.paid?mortgageDuration(Math.max(0,base.months-extra.months)):'—');
     set('mortForecastSavedInterest',base.interest!==null&&extra.interest!==null?money(Math.max(0,base.interest-extra.interest)):'—');
@@ -986,7 +1014,7 @@
     for(let i=0;i<5;i++){const v=max*(1-i/4),yy=y(v);svg+='<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="#28312d" stroke-dasharray="3 5"/><text x="'+(L-7)+'" y="'+(yy+4)+'" fill="#8a9991" font-size="10" text-anchor="end">'+(v>=1000?'£'+(v/1000).toFixed(0)+'k':'£'+v.toFixed(0))+'</text>';}
     for(let i=0;i<=4;i++){const n=end*i/4;svg+='<text x="'+x(n)+'" y="'+(H-9)+'" font-size="10" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'" fill="#8a9991">'+(n/12).toFixed(n%12?1:0)+'y</text>';}
     for(const [arr,color,dash] of [[b,'#89958e','5 4'],[e,'#20ce91','']]){const path=arr.map(([n,v],i)=>(i?'L':'M')+x(n).toFixed(1)+','+y(v).toFixed(1)).join(' ');svg+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-dasharray="'+dash+'" stroke-linecap="round" stroke-linejoin="round"/>';}
-    document.getElementById('mortForecastChart').innerHTML=svg+'</svg>';
+    const chart=svg+'</svg>';document.getElementById('mortForecastChart').innerHTML=chart;document.getElementById('mortSimChart').innerHTML=chart;set('mortSimInterest',document.getElementById('mortForecastSavedInterest').textContent);set('mortSimTime',document.getElementById('mortForecastSavedTime').textContent);set('mortSimPayoff',document.getElementById('mortForecastPayoff').textContent);set('mortSimBaseDate',document.getElementById('mortForecastOriginalDate').textContent);set('mortSimPayment',money(extra.months===0?0:m.payment+p.overpay));set('mortSimLumpNote',lump?money(lump)+' paid upfront':'No upfront payment');set('mortSimWarning',(p.lump>m.balance?'Lump sum capped at outstanding balance. ':'')+document.getElementById('mortForecastWarning').textContent);
   }
   function renderAll(){document.getElementById('forecastSetupNote').classList.toggle('hide',state.showIsa);autoIsaNow();renderOverview();renderPortfolio();renderBudget();renderForecast();renderIsaQuote();renderExtraInvestments();renderIncome();renderMortgage();renderMortgageForecast();}
   async function refreshPrices(showToast=true){
@@ -1214,8 +1242,12 @@
   document.getElementById('forecastIsaChoice').addEventListener('click',()=>chooseForecast('isa'));
   document.getElementById('forecastMortgageChoice').addEventListener('click',()=>chooseForecast('mortgage'));
   document.getElementById('mortForecastSetup').addEventListener('click',()=>switchTab('mortgage'));
-  Object.entries({mortOverpay:'overpay',mortForecastRate:'rate',mortGrowth:'growth'}).forEach(([id,key])=>document.getElementById(id).addEventListener('change',()=>{const raw=document.getElementById(id).value;state.mortgageForecast=normaliseMortgageForecast({...state.mortgageForecast,[key]:key==='rate'&&!raw.trim()?null:Number(raw)});saveState();renderAll();}));
+  Object.entries({mortOverpay:'overpay',mortForecastLump:'lump',mortForecastRate:'rate',mortGrowth:'growth',mortSimMonthly:'overpay',mortSimLump:'lump',mortSimRate:'rate'}).forEach(([id,key])=>document.getElementById(id).addEventListener('change',()=>{const raw=document.getElementById(id).value;state.mortgageForecast=normaliseMortgageForecast({...state.mortgageForecast,[key]:key==='rate'&&!raw.trim()?null:Number(raw)});saveState();renderAll();}));
   document.getElementById('mortRecord').addEventListener('click',recordMortgage);
+  document.getElementById('mortExtraForm').addEventListener('submit',e=>{e.preventDefault();recordActualOverpayment();});
+  document.querySelectorAll('[data-mort-extra]').forEach(b=>b.addEventListener('click',()=>{state.mortgageForecast=normaliseMortgageForecast({...state.mortgageForecast,overpay:Number(b.dataset.mortExtra)});saveState();renderAll();}));
+  document.getElementById('mortSimReset').addEventListener('click',()=>{state.mortgageForecast=normaliseMortgageForecast({...state.mortgageForecast,overpay:0,lump:0,rate:null});saveState();renderAll();});
+  document.getElementById('mortSimFull').addEventListener('click',()=>{switchTab('forecast');chooseForecast('mortgage');});
   document.getElementById('mortRefresh').addEventListener('click',refreshProperty);
   document.getElementById('addExpenseForm').addEventListener('submit',e=>{e.preventDefault();addExpense();});
   document.getElementById('refreshBtn').addEventListener('click',()=>{refreshPrices(true);refreshIsa();});
@@ -1236,7 +1268,7 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   cloudUI();updateInvestmentForm();loadState();initRecovery();saveState();renderAll();initCloud().then(()=>{refreshProperty();previewStock();refreshStockPrices();});refreshPrices(false);refreshIsa();refreshProperty();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=27').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=28').then(reg=>reg.update()).catch(()=>{});
   setInterval(()=>{if(document.visibilityState==='visible'){autoIsaNow();renderAll();refreshPrices(false);refreshIsa();}},5*60*1000);
 })();
 </script>
