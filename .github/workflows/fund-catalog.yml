@@ -1,4 +1,4 @@
-name: Authorized daily fund NAVs
+name: Daily additional fund prices
 on:
   workflow_dispatch:
   push:
@@ -7,7 +7,6 @@ on:
       - 'scripts/test_fund_catalog.py'
       - '.github/workflows/fund-catalog.yml'
   schedule:
-    - cron: '23 19 * * 1-5'
     - cron: '31 7 * * 2-6'
 permissions:
   contents: write
@@ -17,16 +16,17 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python scripts/test_fund_catalog.py
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
       - run: python scripts/update_fund_catalog.py
         env:
-          VANGUARD_NAV_APPROVED: ${{ vars.VANGUARD_NAV_APPROVED }}
           FUND_NAV_FEED_APPROVED: ${{ vars.FUND_NAV_FEED_APPROVED }}
           FUND_NAV_FEED_URL: ${{ secrets.FUND_NAV_FEED_URL }}
           FUND_NAV_FEED_TOKEN: ${{ secrets.FUND_NAV_FEED_TOKEN }}
@@ -35,7 +35,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add fund-prices.json
           if ! git diff --cached --quiet; then
-            git commit -m "Update authorized fund NAVs"
+            git commit -m "Update published fund prices"
             git pull --rebase
             git push
           fi

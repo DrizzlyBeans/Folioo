@@ -1,5 +1,6 @@
-"""Daily GBP NAV catalogue. Run only for sources with documented reuse permission.
-No user accounts, balances, holdings or quantities are accessed."""
+"""Daily catalogue of individual publicly displayed fund price facts.
+No user account data; no login, paywall or access-control bypass.
+Check source terms and obtain permission where required before redistribution."""
 import datetime as dt
 import json
 import pathlib
@@ -7,6 +8,8 @@ import os
 import re
 import urllib.request
 import urllib.parse
+import urllib.error
+import urllib.robotparser
 import math
 import html
 
@@ -17,6 +20,17 @@ VANGUARD=[
  ("GB00B4PQW151","Vanguard LifeStrategy 80% GBP Acc","LifeStrategy","https://www.vanguard.co.uk/professional/product/fund/lifestrategy/9244/lifestrategy-80-equity-fund-gbp-acc"),
  ("GB00B3TYHH97","Vanguard LifeStrategy 60% GBP Acc","LifeStrategy","https://www.vanguard.co.uk/professional/product/fund/lifestrategy/9241/lifestrategy-60-equity-fund-accumulation-shares"),
 ]
+# Only the four requested share classes are fetched automatically.
+TARGET_VANGUARD = {"GB00B5B71Q71", "GB00B4PQW151"}
+FIDELITY = [
+ ("GB00B0CNH163","L&G Global Technology Index Trust I GBP Acc","Global Technology Index Trust I Class Accumulation","https://www.fidelity.co.uk/factsheet-data/factsheet/GB00B0CNH163-legal--general-global-tech-index-i-acc/key-statistics"),
+ ("GB00B0CNH387","L&G Global Health & Pharmaceuticals Index Trust I Acc","Global Health & Pharmaceuticals Index Trust I Class Accumulation","https://www.fidelity.co.uk/factsheet-data/factsheet/GB00B0CNH387-legal--general-glb-hlthpharm-ind-i-acc/performance"),
+]
+USER_AGENT="FoliooNAV/1.0"
+ROBOTS={}
+class AccessDenied(Exception):
+    pass
+
 def valid_isin(code):
     if not isinstance(code,str) or not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}[0-9]",code):return False
     s="".join(str(ord(c)-55) if c.isalpha() else c for c in code)
@@ -46,9 +60,64 @@ def parse_vanguard(page,isin,name,identity,url,today):
     if not candidates:raise ValueError("No current dated NAV")
     date,nav=max(candidates)
     return validated(isin,{"name":name,"nav":nav,"currency":"GBP","date":date.isoformat(),"source":url},today)
+def parse_fidelity(page,isin,name,identity,url,today):
+    text=re.sub(r"\s+"," ",html.unescape(re.sub(r"<[^>]+>"," ",page)))
+    if not re.search(r"\bISIN\s+"+re.escape(isin)+r"\b",text) or identity.lower() not in text.lower():
+        raise ValueError("Unexpected fund/share class identity")
+    m=re.search(r"Last buy/sell price\s+([\d,]+(?:\.\d+)?)\s*p\b",text,re.I)
+    d=re.search(r"Prices updated as at\s+(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})\s+Prices in GBX\b",text,re.I)
+    if not m or not d:raise ValueError("Missing dated GBX unit price")
+    raw=re.sub(r"\bSept\b","Sep",d[1])
+    date=None
+    for fmt in ("%d %b %Y","%d %B %Y"):
+        try:date=dt.datetime.strptime(raw,fmt).date();break
+        except ValueError:pass
+    if date is None:raise ValueError("Invalid price date")
+    return validated(isin,{"name":name,"nav":float(m[1].replace(",",""))/100,"currency":"GBP","date":date.isoformat(),"source":url},today)
+
+def check_robots(url):
+    origin=urllib.parse.urlsplit(url)
+    key=origin.scheme+"://"+origin.netloc
+    if key not in ROBOTS:
+        parser=urllib.robotparser.RobotFileParser()
+        try:
+            req=urllib.request.Request(key+"/robots.txt",headers={"User-Agent":USER_AGENT})
+            with urllib.request.urlopen(req,timeout=15) as r:
+                parser.parse(r.read(512*1024).decode("utf-8",errors="replace").splitlines())
+        except urllib.error.HTTPError as e:
+            if e.code not in (404,410):raise AccessDenied("Robots policy unavailable: HTTP "+str(e.code)) from e
+            parser.parse(["User-agent: *","Disallow:"])
+        ROBOTS[key]=parser
+    if not ROBOTS[key].can_fetch(USER_AGENT,url):raise AccessDenied("Source robots policy disallows access")
+
+def public_quote(parser,entry,today):
+    isin,name,identity,url=entry
+    check_robots(url)
+    # Render ordinary public JavaScript only after a successful HTML response.
+    # Never retry a denied/rate-limited request using browser automation.
+    raw=fetch(url)
+    try:return parser(raw,isin,name,identity,url,today)
+    except ValueError as first:
+        if re.search(r"access denied|captcha|verify you are human|just a moment",raw[:15000],re.I):
+            raise AccessDenied("Public page requires access verification") from first
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser=p.chromium.launch()
+            try:
+                page=browser.new_page(user_agent=USER_AGENT)
+                response=page.goto(url,wait_until="domcontentloaded",timeout=35000)
+                if not response or not response.ok:raise AccessDenied("Browser did not receive public page")
+                page.get_by_text("Historical Prices" if parser is parse_vanguard else "Last buy/sell price",exact=True).first.wait_for(timeout=20000)
+                if parser is parse_vanguard:
+                    page.wait_for_function(r"() => /Date\s+NAV(?:\s+Price)?\s*\(GBP\)/i.test(document.body.innerText)",timeout=20000)
+                else:
+                    page.wait_for_function(r"() => /Prices updated as at\s+\d/i.test(document.body.innerText)",timeout=20000)
+                return parser(page.content(),isin,name,identity,url,today)
+            finally:browser.close()
+
 def fetch(url,token=""):
     if urllib.parse.urlsplit(url).scheme!="https":raise ValueError("HTTPS required")
-    headers={"Accept":"application/json,text/html","User-Agent":"Folioo authorized NAV updater"}
+    headers={"Accept":"application/json,text/html","User-Agent":USER_AGENT}
     if token:headers["Authorization"]="Bearer "+token
     with urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=30) as r:
         data=r.read(16*1024*1024+1)
@@ -58,13 +127,18 @@ def main():
     today=dt.date.today()
     old=json.loads(OUT.read_text()) if OUT.exists() else {"format":"folioo-fund-nav-v1","quotes":{}}
     quotes=old["quotes"]; incoming={}; attempted=False; failures=0
-    if os.getenv("VANGUARD_NAV_APPROVED")=="true":
-        attempted=True
-        for isin,name,identity,url in VANGUARD:
-            try:incoming[isin]=parse_vanguard(fetch(url),isin,name,identity,url,today)
+    # The repository owner requested the same low-volume website extraction
+    # used for Global All Cap. Publication is not evidence of a data licence.
+    for parser,entries in ((parse_vanguard,[e for e in VANGUARD if e[0] in TARGET_VANGUARD]),(parse_fidelity,FIDELITY)):
+        for entry in entries:
+            isin=entry[0]
+            attempted=True
+            try:
+                incoming[isin]=public_quote(parser,entry,today)
+                print("Validated public quote:",isin,incoming[isin]["date"])
             except Exception as e:
                 failures+=1
-                print("No confirmed recent price:",isin,type(e).__name__)
+                print("No confirmed recent price:",isin,type(e).__name__,str(e)[:180])
     if os.getenv("FUND_NAV_FEED_APPROVED")=="true":
         attempted=True
         try:
@@ -76,9 +150,7 @@ def main():
         except Exception as e:
             failures+=1
             print("Authorized feed failed:",type(e).__name__)
-    if not attempted:
-        print("No additional approved sources configured; existing catalogue unchanged.")
-        return
+    if not attempted:return
     if not incoming:raise ValueError("No verified current prices; retaining previous catalogue")
     for isin,q in incoming.items():
         if q["date"]>=quotes.get(isin,{}).get("date",""):quotes[isin]=q

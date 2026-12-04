@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from update_fund_catalog import valid_isin, validated, parse_vanguard, VANGUARD
+from update_fund_catalog import valid_isin, validated, parse_vanguard, VANGUARD, parse_fidelity, FIDELITY
 
 class NavTest(unittest.TestCase):
     def setUp(self):
@@ -19,4 +19,13 @@ class NavTest(unittest.TestCase):
         result=parse_vanguard(page,self.isin,self.name,self.identity,self.url,self.today)
         self.assertEqual(result["nav"],1234.5678)
         with self.assertRaises(ValueError):parse_vanguard(page.replace(self.isin,"GB00B59G4Q74"),self.isin,self.name,self.identity,self.url,self.today)
+    def test_fidelity_prices(self):
+        for isin,name,identity,url in FIDELITY:
+            with self.subTest(isin=isin):
+                self.assertTrue(valid_isin(isin))
+                page=f"<h1>{identity}</h1><div>Last buy/sell price</div><h3>248.10p</h3><div>ISIN</div><h3>{isin}</h3><p>Prices updated as at 03 Dec 2026</p><p>Prices in GBX</p>"
+                q=parse_fidelity(page,isin,name,identity,url,self.today)
+                self.assertAlmostEqual(q["nav"],2.481)
+                for bad in (page.replace("03 Dec 2026","03 Nov 2026"),page.replace("GBX","GBP"),page.replace(isin,"GB00B0CNH000"),page.replace("248.10p","£248.10")):
+                    with self.assertRaises(ValueError):parse_fidelity(bad,isin,name,identity,url,self.today)
 if __name__=="__main__":unittest.main()
