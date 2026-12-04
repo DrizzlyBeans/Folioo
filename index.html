@@ -185,6 +185,13 @@
     .settings-backup{display:grid;gap:16px;margin-top:13px}.settings-backup .footer-actions{gap:10px}.settings-backup .expense-remove{padding:7px 12px}
     #view-settings .import-panel{margin-top:0}
     @media(max-width:580px){.tabs{gap:1px;padding:2px 0;justify-content:space-between}.tab{padding:9px 7px;font-size:10px;flex:1 0 auto}}
+    .budget-outgoings-card{--budget-color:var(--muted);--budget-track:#26312b;--budget-fill:#89958e}
+    .budget-outgoings-card[data-budget-status="over"]{--budget-color:#ff959a;--budget-fill:#e56873;--budget-track:#352224;border-color:#754047;background:linear-gradient(135deg,#231719,#111514 85%)}
+    .budget-outgoings-card[data-budget-status="within"]{--budget-color:#79e7b8;--budget-fill:#36ce94;--budget-track:#19392c;border-color:#315c49;background:linear-gradient(135deg,#14251e,#111514 85%)}
+    .budget-outgoings-card .metric,.budget-outgoings-card .card-icon,.budget-comparison{color:var(--budget-color)}
+    .budget-comparison{font-size:13px;font-weight:700;margin:7px 0 10px;font-variant-numeric:tabular-nums}
+    .budget-meter{height:5px;border-radius:999px;background:var(--budget-track);overflow:hidden;margin:0 0 10px}
+    .budget-meter i{display:block;height:100%;width:0;background:var(--budget-fill);border-radius:999px;transition:width .2s ease}
   </style>
 </head>
 <body>
@@ -301,7 +308,7 @@
       <div class="section-head"><div><h2>Monthly budget</h2><p>Add, edit or remove monthly outgoings. Changes save automatically.</p></div><span class="pill neutral">Monthly</span></div>
       <div class="grid two" style="margin-bottom:13px">
         <article class="card"><div class="card-head"><span>Take-home income</span><span class="card-icon">IN</span></div><div class="metric" id="budgetIncomeDisplay">£—</div><div class="field" style="margin-top:10px"><label for="income">Monthly take-home pay (£)</label><input id="income" type="number" min="0" step="0.01" data-field="income"></div></article>
-        <article class="card"><div class="card-head"><span>Monthly outgoings</span><span class="card-icon">OUT</span></div><div class="metric" id="budgetOutgoings">£—</div><div class="submetric">Total of listed monthly expenses and investments</div></article>
+        <article class="card budget-outgoings-card" id="budgetOutgoingsCard" data-budget-status="neutral"><div class="card-head"><span>Monthly outgoings</span><span class="card-icon">OUT</span></div><div class="metric" id="budgetOutgoings">£—</div><div class="budget-comparison" id="budgetComparison" role="status" aria-live="polite">Enter income to compare</div><div class="budget-meter" aria-hidden="true"><i id="budgetMeter"></i></div><div class="submetric">Total of listed monthly expenses and investments</div></article>
       </div>
       <div class="card outgoing-editor">
         <div class="chart-header"><div><h2>Manage outgoings</h2><p>Tap a name or amount to edit it. Remove expenses you no longer pay.</p></div></div>
@@ -634,9 +641,17 @@
   let expenseRowKey=null;
   let expenseControls=new Map();
   function expenseNotice(message){document.getElementById('expenseStatus').textContent=message;}
+  function budgetComparison(income,outgoings){
+    const incomePence=Math.round(income*100),outgoingPence=Math.round(outgoings*100),difference=incomePence-outgoingPence;
+    return {status:difference<0?'over':'within',label:difference<0?money(-difference/100)+' over budget':difference===0?'On target · '+money(0)+' difference':money(difference/100)+' under budget',fill:incomePence>0?Math.min(100,Math.max(0,outgoingPence/incomePence*100)):(outgoingPence>0?100:0)};
+  }
   function renderBudget() {
+    const outgoings=totalExpenses(),comparison=budgetComparison(num(state.income),outgoings);
     document.getElementById('budgetIncomeDisplay').textContent=money(state.income);
-    document.getElementById('budgetOutgoings').textContent=money(totalExpenses());
+    document.getElementById('budgetOutgoings').textContent=money(outgoings);
+    document.getElementById('budgetOutgoingsCard').dataset.budgetStatus=comparison.status;
+    document.getElementById('budgetComparison').textContent=comparison.label;
+    document.getElementById('budgetMeter').style.width=comparison.fill+'%';
     const incomeInput=document.getElementById('income');if(document.activeElement!==incomeInput)incomeInput.value=state.income;
     const body=document.getElementById('budgetRows');
     const key=JSON.stringify(state.expenses.map(item=>item.id));
@@ -860,7 +875,7 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   cloudUI();loadState();initRecovery();saveState();renderAll();initCloud();refreshPrices(false);refreshIsa();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=13').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=14').then(reg=>reg.update()).catch(()=>{});
   setInterval(()=>{if(document.visibilityState==='visible'){refreshPrices(false);refreshIsa();}},5*60*1000);
 })();
 </script>
