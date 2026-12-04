@@ -1,0 +1,29 @@
+name: Daily Vanguard NAV
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 19 * * 1-5'
+    - cron: '41 7 * * 1-6'
+permissions:
+  contents: write
+concurrency:
+  group: daily-vanguard-nav
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/update_fund_price.py
+      - name: Publish only changed fund price
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fund-price.json
+          git diff --cached --quiet || (git commit -m "Update public Vanguard NAV" && git push)
