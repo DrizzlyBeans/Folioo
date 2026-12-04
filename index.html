@@ -224,6 +224,8 @@
     .monthly-add{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}.monthly-add .field-grid{margin:0}.monthly-plan{border-top:1px solid var(--line);padding-top:12px;margin-top:10px}.monthly-plan summary{cursor:pointer;font-weight:650;font-size:13px;overflow-wrap:anywhere}.monthly-plan .field-grid{margin:10px 0}.monthly-plan .footer-actions{margin:8px 0}.monthly-plan .btn{min-height:38px}.monthly-plan .small-copy{margin:6px 0}.monthly-pending{display:grid;gap:6px}.monthly-pending .field{min-width:0}.monthly-plan .field-grid input{min-width:0;width:100%}
   
     .fold-card{display:block;align-self:start;min-width:0}.fold-card:not([open])>.fold-body{display:none!important}.fold-summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;min-width:0;min-height:36px;user-select:none}.fold-summary::-webkit-details-marker{display:none}.fold-summary::marker{content:""}.fold-summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}.fold-label{min-width:0;flex:1;display:grid;gap:4px}.fold-label strong{font-size:14px;overflow-wrap:anywhere}.fold-label>span{font-size:11px;color:var(--muted)}.fold-chevron{display:block;flex:0 0 10px;width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-3px);margin:0 3px 0 2px;transition:transform .15s}.fold-card[open]>.fold-summary>.fold-chevron{transform:rotate(225deg) translate(-2px,-2px)}.fold-body{border-top:1px solid var(--line);margin-top:13px;padding-top:13px;min-width:0}.fold-number{font-size:15px;font-weight:700;text-align:right;max-width:47%;overflow-wrap:anywhere}.holding.fold-card{display:block;padding:12px 14px}.holding-summary .holding-name{flex:1;min-width:0}.holding-summary .holding-name strong{overflow-wrap:anywhere}.holding-summary .holding-value{flex:0 1 auto;max-width:49%;min-width:0}.holding-summary .holding-value strong{font-size:clamp(15px,4vw,20px);overflow-wrap:anywhere}.holding-fold-info{display:grid;gap:6px;font-size:12px;color:var(--muted)}.holding-fold-info span:empty{display:none}.fold-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.fold-actions .btn{flex:1;min-height:36px;white-space:normal}.asset-fold-summary .card-head{flex:1;min-width:0;gap:5px}.asset-fold-summary .card-icon{display:none}.asset-fold-summary .metric{margin:0;font-size:clamp(17px,4vw,22px);overflow-wrap:anywhere;text-align:right;max-width:48%}.asset-fold-body{display:grid;gap:9px}.extra-asset.fold-card{display:block}.extra-asset .fold-summary .extra-asset-head{flex:1;min-width:0}.extra-asset .fold-summary .metric{font-size:clamp(16px,4.2vw,23px);text-align:right;overflow-wrap:anywhere;max-width:48%}.extra-asset .fold-body{display:grid;gap:10px}.fold-card .chart-header h2{font-size:13px}.privacy-mode .fold-number.private-figure{position:relative}.holdings-grid:empty{display:none!important}#overviewDebitCard .fold-label strong{font-size:13px}#overviewDebitCard .fold-number{font-size:14px}.fold-card .fold-body .chart-header{margin-bottom:8px}@media(max-width:580px){.fold-summary{gap:8px}.holding.fold-card{padding:11px 12px}.holding-summary .holding-icon{width:32px;height:32px}.fold-label strong{font-size:14px}.fold-number{font-size:14px}.fold-card .fold-body{margin-top:10px;padding-top:10px}}
+  
+    .isa-forecast-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.isa-forecast-summary>div{min-width:0;display:grid;gap:5px;border:1px solid var(--line);border-radius:9px;padding:11px}.isa-forecast-summary span{font-size:12px;color:var(--muted)}.isa-forecast-summary strong{font-size:clamp(16px,4.4vw,23px);overflow-wrap:anywhere}#isaForecastScope{width:100%;min-width:0}#isaForecastWarning:empty{display:none}#isaForecastHoldingRows td:first-child{min-width:130px;white-space:normal;overflow-wrap:anywhere}#isaForecastHoldingRows td:not(:first-child){white-space:nowrap}.forecast-card .forecast-growth{margin-top:5px;font-size:12px;color:var(--muted)}#isaForecastBreakdown .table-wrap{overflow-x:auto}
   </style>
 </head>
 <body>
@@ -461,25 +463,26 @@
       </div>
     </section>
     <section class="view" id="view-forecast">
-      <div class="section-head"><div><h2>Financial forecasts</h2><p>Explore investment growth and mortgage repayment scenarios.</p></div><span class="pill neutral">v44</span></div>
-      <div class="forecast-switch" role="group" aria-label="Forecast type"><button type="button" id="forecastIsaChoice" class="btn" aria-pressed="false">ISA growth</button><button type="button" id="forecastMortgageChoice" class="btn primary" aria-pressed="true">Mortgage forecast</button></div>
-      <div id="isaForecastSection" class="hide"><p class="data-note hide" id="forecastSetupNote">Add the Vanguard ISA tracker in Investments to configure its balance and monthly contribution for these scenarios.</p>
-      <div class="section-head"><div><h2>ISA growth scenarios</h2><p>Starting balance plus recurring contributions on your selected day each month.</p></div><span class="pill warn">Illustrative only</span></div>
+      <div class="section-head"><div><h2>Financial forecasts</h2><p>Explore investment growth and mortgage repayment scenarios.</p></div><span class="pill neutral">v45</span></div>
+      <div class="forecast-switch" role="group" aria-label="Forecast type"><button type="button" id="forecastIsaChoice" class="btn primary" aria-pressed="true">ISA growth</button><button type="button" id="forecastMortgageChoice" class="btn" aria-pressed="false">Mortgage forecast</button></div>
+      <div id="isaForecastSection"><p class="data-note hide" id="forecastSetupNote">Add an investment fund or ISA holding in Investments to start. Enter its ISA platform if held within an ISA, and set its monthly contribution if applicable.</p>
+      <div class="section-head"><div><h2>ISA growth scenarios</h2><p>Forecast all your ISAs together, by platform or by individual fund.</p></div><span class="pill warn">Illustrative only</span></div>
       <article class="card" style="margin-bottom:13px">
+        <div class="field" style="margin-bottom:12px"><label for="isaForecastScope">Forecast holdings</label><select id="isaForecastScope"></select><small id="isaForecastScopeNote"></small></div><div class="isa-forecast-summary"><div><span>Current value</span><strong class="private-figure" id="isaForecastStart">£—</strong></div><div><span>Active monthly contributions</span><strong class="private-figure" id="isaForecastLinked">£—</strong></div></div><p class="small-copy" role="status" id="isaForecastWarning"></p>
         <div class="field-grid">
           <div class="field"><label for="annualReturn">Annual growth assumption (%)</label><input id="annualReturn" type="number" min="-30" max="40" step="0.5" data-field="annualReturn"><small>Used for the headline 5, 10 and 20-year estimates.</small></div>
-          <div class="field"><label>Monthly contribution</label><input type="text" id="forecastMonthly" value="£—" readonly><small>Linked to your direct debit setting.</small></div>
+          <div class="field"><label for="forecastMonthly">Monthly contribution (£, scenario)</label><input type="number" min="0" max="999999999" step="0.01" id="forecastMonthly" placeholder="Use linked plans"><small>Leave blank to use each holding’s active monthly plan. Enter a total to model a different contribution, without changing your real plans.</small></div>
         </div>
       </article>
-      <div class="forecast-grid" id="forecastCards"></div>
+      <div class="forecast-grid" id="forecastCards"></div><details class="card fold-card" id="isaForecastBreakdown" style="margin-top:13px"><summary class="fold-summary"><span class="fold-label"><strong>Individual holding breakdown</strong><span>Current balances, monthly contributions and 5/10/20-year scenarios</span></span><span class="fold-chevron" aria-hidden="true"></span></summary><div class="fold-body"><p class="small-copy" id="isaForecastBreakdownNote"></p><div class="table-wrap"><table><thead><tr><th>Holding</th><th>Current</th><th>Monthly</th><th>5 years</th><th>10 years</th><th>20 years</th></tr></thead><tbody id="isaForecastHoldingRows"></tbody></table></div></div></details>
       <article class="card" style="margin-top:13px">
-        <div class="section-head" style="margin:0"><div><h2>Return sensitivity</h2><p>Estimated ISA value at different annual growth assumptions</p></div></div>
+        <div class="section-head" style="margin:0"><div><h2>Return sensitivity</h2><p>Estimated selected holdings at different annual growth assumptions</p></div></div>
         <div class="bar-chart" id="forecastChart"></div>
         <div class="table-wrap" style="margin-top:18px"><table><thead><tr><th>Annual return</th><th>5 years</th><th>10 years</th><th>20 years</th></tr></thead><tbody id="forecastTable"></tbody></table></div>
-        <p class="small-copy" style="margin:14px 0 0">The calculation compounds a daily equivalent return and adds the monthly contribution on the chosen day. It excludes fees, tax changes, inflation and any contribution interruptions. Actual returns are uneven and can be negative; these are scenarios, not predictions or guarantees.</p>
+        <p class="small-copy" style="margin:14px 0 0">The calculation uses the current recorded value and compounds an equivalent daily return, with each active monthly contribution on its own scheduled day. A scenario override instead uses one monthly deposit on the 1st. Pending unconfirmed purchases are excluded from the starting value unless already included in the dedicated ISA cash balance. Paused plans are excluded. All selected holdings use the same assumed return. Fees, tax changes, inflation and ISA allowance limits are not modelled. Actual returns can be negative; these are scenarios, not predictions or guarantees.</p>
       </article>
       </div>
-      <div id="mortForecastPane"><div class="field"><label for="forecastPropertySelector">Property to forecast</label><select id="forecastPropertySelector"></select></div><div class="section-head" style="margin-top:16px"><div><h2>Mortgage forecast</h2><p>Projected repayments, interest and property equity using your mortgage details.</p></div><span class="pill warn">Illustrative only</span></div>
+      <div id="mortForecastPane" class="hide"><div class="field"><label for="forecastPropertySelector">Property to forecast</label><select id="forecastPropertySelector"></select></div><div class="section-head" style="margin-top:16px"><div><h2>Mortgage forecast</h2><p>Projected repayments, interest and property equity using your mortgage details.</p></div><span class="pill warn">Illustrative only</span></div>
       <div id="mortForecastEmpty" class="card"><p class="small-copy">Enter your outstanding balance, monthly payment and interest rate in Mortgage to see your repayment forecast.</p><button type="button" class="btn small" id="mortForecastSetup">Open mortgage details</button></div>
       <div id="mortForecastSection" class="hide">
         <article class="card" style="margin-bottom:13px">
@@ -965,42 +968,33 @@
     if(!confirm('Remove '+item.name+' from your monthly outgoings?'))return;
     state.expenses=state.expenses.filter(x=>x.id!==id);saveState();renderAll();expenseNotice('Removed '+item.name+'.');
   }
-  function futureValue(years, annualRate) {
-    let balance=Math.max(0,isaAccountValue());
-    const dailyRate=Math.pow(1+annualRate/100,1/365.25)-1;
-    const start=new Date(); const end=new Date(start); end.setFullYear(end.getFullYear()+years);
-    let d=new Date(start.getFullYear(),start.getMonth(),start.getDate());
-    const debitDay=Math.min(28,Math.max(1,Math.round(num(state.isaDay)||1)));
-    while(d<end){
-      d.setDate(d.getDate()+1);
-      balance*=1+dailyRate;
-      if(d.getDate()===debitDay && d<=end) balance+=num(state.isaMonthly);
-    }
-    return balance;
+  let isaForecastSelection=null,isaForecastOverride=null;
+  function isaForecastHoldings(p,now=new Date()){
+    const rows=[],today=londonDate(now);
+    if(p.showIsa){const day=Math.min(28,Math.max(1,Math.round(num(p.isaDay)||1))),monthly=p.isaAutoEnabled!==false?Math.max(0,safe(num(p.isaMonthly))):0;let next=nextAutoStart(now,day);if(validScheduleDate(p.isaAutoFrom)&&p.isaAutoFrom>next){const earliest=p.isaAutoFrom.slice(0,7)+"-"+String(day).padStart(2,"0");next=earliest>=p.isaAutoFrom?earliest:nextScheduleDate(earliest,day);}
+      rows.push({id:"isa",name:"Global All Cap ("+(p.isaProvider||"Vanguard")+")",provider:(p.isaProvider||"Vanguard").trim(),fund:true,value:isaAccountValue(),monthly,day,next,missing:num(p.isaUnits)>0&&num(p.isaNav)<=0&&num(p.isaValue)<=0,stale:num(p.isaUnits)>0&&(!p.isaNavDate||Date.parse(today)-Date.parse(p.isaNavDate)>7*86400000),pending:0});}
+    for(const item of p.investments||[]){const provider=typeof item.isaProvider==="string"&&!["crypto","pension"].includes(item.category)?item.isaProvider.trim():"",fund=item.category==="fund"||item.category==="etf";if(!provider&&!fund)continue;const plan=normaliseMonthlyPlan(item.monthlyPlan),value=investmentValue(item),next=validScheduleDate(plan.next)&&plan.next>today?plan.next:nextAutoStart(now,plan.day);rows.push({id:item.id,name:item.name,provider,fund,value:value===null?0:value,monthly:plan.enabled?plan.amount:0,day:plan.day,next,missing:value===null,stale:item.priceMode!=="manual"&&num(item.units)>0&&(!item.quoteDate||Date.parse(today)-Date.parse(item.quoteDate.slice(0,10))>7*86400000),pending:plan.pending.length});}
+    return rows;
   }
-  function renderForecast() {
-    const rate=num(state.annualReturn); const rateInput=document.getElementById('annualReturn');
-    if(document.activeElement!==rateInput)rateInput.value=state.annualReturn;
-    document.getElementById('forecastMonthly').value=money(state.isaMonthly);
-    const horizons=[5,10,20]; const cards=document.getElementById('forecastCards'); cards.innerHTML='';
-    horizons.forEach(years=>{
-      const value=futureValue(years,rate); const contributions=state.isaMonthly*12*years;
-      const article=document.createElement('article');article.className='card forecast-card';
-      article.innerHTML=`<div class="card-head"><span>In ${years} years</span><span class="pill neutral">${rate.toFixed(1)}% p.a.</span></div><div class="metric">${money(value)}</div><div class="submetric">Includes ${money(contributions)} of future contributions</div>`;
-      cards.appendChild(article);
-    });
-    const scenarios=[0,5,7,10]; const table=document.getElementById('forecastTable');table.innerHTML='';
-    scenarios.forEach(r=>{
-      const tr=document.createElement('tr');
-      tr.innerHTML=`<td>${r.toFixed(1)}%</td><td>${money(futureValue(5,r))}</td><td>${money(futureValue(10,r))}</td><td>${money(futureValue(20,r))}</td>`;
-      table.appendChild(tr);
-    });
-    const vals=horizons.map(y=>futureValue(y,rate));const max=Math.max(...vals,1);const chart=document.getElementById('forecastChart');chart.innerHTML='';
-    horizons.forEach((y,i)=>{
-      const col=document.createElement('div');col.className='bar-col';
-      col.innerHTML=`<div class="bar-value">${money(vals[i])}</div><div class="bar" style="height:${Math.max(4,vals[i]/max*115)}px"></div><div class="bar-label">${y} years</div>`;
-      chart.appendChild(col);
-    });
+  function isaForecastOptions(rows){const options=[];const isa=rows.filter(x=>x.provider),funds=rows.filter(x=>x.fund);if(isa.length)options.push({key:"all-isa",name:"All ISAs combined",rows:isa});if(funds.some(x=>!x.provider)||!isa.length&&funds.length)options.push({key:"all-funds",name:"All funds & ETFs (including outside ISA)",rows:funds});const groups=new Map();for(const row of isa){const key=row.provider.toLowerCase();if(!groups.has(key))groups.set(key,{key:"provider:"+key,name:row.provider+" ISA",rows:[]});groups.get(key).rows.push(row);}options.push(...groups.values());for(const row of rows)options.push({key:"holding:"+row.id,name:row.name+(row.provider?"":" (outside ISA / unassigned)"),rows:[row]});return options;}
+  function forecastEndDate(today,years){const y=Number(today.slice(0,4))+years,m=Number(today.slice(5,7)),day=Number(today.slice(8,10)),last=new Date(Date.UTC(y,m,0)).getUTCDate();return new Date(Date.UTC(y,m-1,Math.min(day,last))).toISOString().slice(0,10);}
+  function projectIsaHoldings(rows,years,rate,today,override=null){const end=forecastEndDate(today,years),start=rows.reduce((s,x)=>s+x.value,0),endTime=Date.parse(end),growth=days=>Math.pow(1+rate/100,days/365.25);let value=start*growth((endTime-Date.parse(today))/86400000),contributions=0;const streams=override===null?rows:[{monthly:override,day:1,next:nextAutoStart(new Date(today+"T12:00:00Z"),1)}];for(const row of streams){if(row.monthly<=0||!validScheduleDate(row.next))continue;let due=row.next;for(let i=0;i<1200&&due<=end;i++){if(due>today){contributions+=row.monthly;value+=row.monthly*growth((endTime-Date.parse(due))/86400000);}due=nextScheduleDate(due,row.day);}}return {value,contributions,growth:value-start-contributions,start};}
+  function renderForecast(){
+    const now=new Date(),today=londonDate(now),rows=isaForecastHoldings(state,now),options=isaForecastOptions(rows),select=document.getElementById("isaForecastScope"),rateInput=document.getElementById("annualReturn"),rate=Math.min(40,Math.max(-30,safe(num(state.annualReturn))));
+    if(!options.some(x=>x.key===isaForecastSelection)){isaForecastSelection=options[0]?.key||null;isaForecastOverride=null;}
+    const key=JSON.stringify(options.map(x=>[x.key,x.name]));if(select.dataset.optionsKey!==key){select.dataset.optionsKey=key;select.replaceChildren();for(const option of options){const el=document.createElement("option");el.value=option.key;el.textContent=option.name;select.append(el);}if(!options.length){const el=document.createElement("option");el.textContent="No ISA or fund holdings";el.value="";select.append(el);}}
+    select.disabled=!options.length;select.value=isaForecastSelection||"";const selection=options.find(x=>x.key===isaForecastSelection),selected=selection?.rows||[],start=selected.reduce((s,x)=>s+x.value,0),monthly=selected.reduce((s,x)=>s+x.monthly,0),missing=selected.filter(x=>x.missing).length,stale=selected.filter(x=>x.stale&&!x.missing).length,pending=selected.reduce((s,x)=>s+x.pending,0);
+    document.getElementById("forecastSetupNote").classList.toggle("hide",options.length>0);document.getElementById("isaForecastScopeNote").textContent=selection?selected.length+" holding"+(selected.length===1?"":"s")+(selected.some(x=>!x.provider)?" · includes funds not labelled as ISAs":""):"";
+    document.getElementById("isaForecastStart").textContent=money(start);document.getElementById("isaForecastLinked").textContent=money(monthly);
+    const warning=[];if(missing)warning.push(missing+" unpriced holding(s): starting balance is partial");if(stale)warning.push(stale+" holding(s) use saved or fallback valuations");if(pending)warning.push(pending+" pending contribution(s) excluded until recorded");document.getElementById("isaForecastWarning").textContent=warning.join(". ")+(warning.length?".":"");
+    if(document.activeElement!==rateInput)rateInput.value=state.annualReturn;const overrideInput=document.getElementById("forecastMonthly");overrideInput.disabled=!selected.length;if(document.activeElement!==overrideInput)overrideInput.value=isaForecastOverride===null?"":isaForecastOverride;overrideInput.placeholder=selected.length?monthly.toFixed(2):"Use linked plans";
+    const horizons=[5,10,20],cards=document.getElementById("forecastCards"),table=document.getElementById("forecastTable"),chart=document.getElementById("forecastChart");cards.replaceChildren();table.replaceChildren();chart.replaceChildren();
+    const breakdown=document.getElementById("isaForecastBreakdown");breakdown.classList.toggle("hide",!selected.length);const tbody=document.getElementById("isaForecastHoldingRows");tbody.replaceChildren();document.getElementById("isaForecastBreakdownNote").textContent=isaForecastOverride===null?"Uses the same annual growth assumption and each holding's linked monthly contributions.":"Individual rows retain linked contributions; the scenario override applies only to the combined forecast above.";
+    if(!selected.length)return;
+    const projections=horizons.map(y=>projectIsaHoldings(selected,y,rate,today,isaForecastOverride));horizons.forEach((years,i)=>{const p=projections[i],article=document.createElement("article");article.className="card forecast-card";article.innerHTML='<div class="card-head"><span>In '+years+' years</span><span class="pill neutral">'+rate.toFixed(1)+'% p.a.</span></div><div class="metric">'+money(p.value)+'</div><div class="submetric">Future contributions: '+money(p.contributions)+'</div><div class="forecast-growth private-detail">Estimated investment growth: '+money(p.growth)+'</div>';cards.append(article);});
+    for(const r of [0,5,7,10]){const tr=document.createElement("tr");tr.innerHTML="<td>"+r.toFixed(1)+"%</td>"+horizons.map(y=>"<td>"+money(projectIsaHoldings(selected,y,r,today,isaForecastOverride).value)+"</td>").join("");table.append(tr);}
+    const max=Math.max(1,...projections.map(p=>p.value));horizons.forEach((y,i)=>{const col=document.createElement("div");col.className="bar-col";col.innerHTML='<div class="bar-value">'+money(projections[i].value)+'</div><div class="bar" style="height:'+Math.max(4,projections[i].value/max*115)+'px"></div><div class="bar-label">'+y+' years</div>';chart.append(col);});
+    for(const row of selected){const tr=document.createElement("tr"),name=document.createElement("td");name.textContent=row.name+(row.missing?" · price pending":"");tr.append(name);for(const value of [row.missing?"—":money(row.value),money(row.monthly),...horizons.map(y=>row.missing?"—":money(projectIsaHoldings([row],y,rate,today).value))]){const td=document.createElement("td"),span=document.createElement("span");span.className="private-figure";span.textContent=value;td.append(span);tr.append(td);}tbody.append(tr);}
   }
   const HPI_REGIONS=['United Kingdom','England','North West','North East','Yorkshire and The Humber','East Midlands','West Midlands','East of England','London','South East','South West','Scotland','Wales','Northern Ireland'];
   function normaliseMortgage(input){
@@ -1163,7 +1157,7 @@
     for(const [arr,color,dash] of [[b,'#89958e','5 4'],[e,'#20ce91','']]){const path=arr.map(([n,v],i)=>(i?'L':'M')+x(n).toFixed(1)+','+y(v).toFixed(1)).join(' ');svg+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-dasharray="'+dash+'" stroke-linecap="round" stroke-linejoin="round"/>';}
     const chart=svg+'</svg>';document.getElementById('mortForecastChart').innerHTML=chart;document.getElementById('mortSimChart').innerHTML=chart;set('mortSimInterest',document.getElementById('mortForecastSavedInterest').textContent);set('mortSimTime',document.getElementById('mortForecastSavedTime').textContent);set('mortSimPayoff',document.getElementById('mortForecastPayoff').textContent);set('mortSimBaseDate',document.getElementById('mortForecastOriginalDate').textContent);set('mortSimPayment',money(extra.months===0?0:m.payment+p.overpay));set('mortSimLumpNote',lump?money(lump)+' paid upfront':'No upfront payment');set('mortSimWarning',(p.lump>m.balance?'Lump sum capped at outstanding balance. ':'')+document.getElementById('mortForecastWarning').textContent);
   }
-  function renderAll(){document.getElementById('forecastSetupNote').classList.toggle('hide',state.showIsa);autoIsaNow();autoMonthlyNow();renderOverview();renderPortfolio();renderBudget();renderForecast();renderIsaQuote();renderExtraInvestments();renderBuiltInMonthlyEditors();renderIncome();renderMortgage();renderMortgageForecast();}
+  function renderAll(){autoIsaNow();autoMonthlyNow();renderOverview();renderPortfolio();renderBudget();renderForecast();renderIsaQuote();renderExtraInvestments();renderBuiltInMonthlyEditors();renderIncome();renderMortgage();renderMortgageForecast();}
   async function refreshPrices(showToast=true){
     if(quoteRequest)return quoteRequest;
     quoteRequest=refreshMarketQuotes(showToast);try{const result=await quoteRequest;await refreshStockPrices();return result;}finally{quoteRequest=null;}
@@ -1388,6 +1382,8 @@
   try{privacyEnabled=localStorage.getItem(PRIVACY_KEY)==='1';}catch(e){}applyPrivacy();
   document.getElementById('incomeForm').addEventListener('submit',e=>{e.preventDefault();addIncome();});
   Object.entries(MORT_FIELDS).forEach(([id,k])=>document.getElementById(id).addEventListener('change',()=>{const el=document.getElementById(id),m=state.mortgage;const value=k==='budget'?el.checked:['baseMonth','priceMode','region'].includes(k)?el.value:Number(el.value);const updated=normaliseMortgage({...m,[k]:value});if(['baseMonth','baseValue','region','priceMode'].includes(k)){updated.indexValue=null;updated.indexMonth=null;}state.mortgage=updated;saveState();renderAll();refreshProperty();}));
+  document.getElementById('isaForecastScope').addEventListener('change',e=>{isaForecastSelection=e.target.value;isaForecastOverride=null;renderForecast();});
+  document.getElementById('forecastMonthly').addEventListener('change',e=>{const raw=e.target.value.trim(),v=Number(raw);isaForecastOverride=raw===''?null:Number.isFinite(v)&&v>=0?Math.min(999999999,Math.round(v*100)/100):null;e.target.value=isaForecastOverride===null?'':isaForecastOverride;renderForecast();});
   document.getElementById('forecastIsaChoice').addEventListener('click',()=>chooseForecast('isa'));
   document.getElementById('forecastMortgageChoice').addEventListener('click',()=>chooseForecast('mortgage'));
   document.getElementById('mortForecastSetup').addEventListener('click',()=>{switchTab('mortgage');choosePropertyPane('details');});
@@ -1439,7 +1435,7 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   cloudUI();updateInvestmentForm();loadState();initRecovery();saveState();renderAll();initCloud().then(()=>{applyFundCatalog();refreshFundCatalog();refreshProperty();previewStock();refreshStockPrices();});refreshPrices(false);refreshIsa();refreshProperty();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=44').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=45').then(reg=>reg.update()).catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){refreshFundCatalog();refreshProperty();}});
   setInterval(()=>{if(document.visibilityState==='visible'){autoIsaNow();renderAll();refreshPrices(false);refreshIsa();refreshProperty();}},5*60*1000);
 })();
