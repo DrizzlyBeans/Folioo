@@ -125,13 +125,13 @@
     .dashboard-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
     .dashboard-heading h1{font-size:23px;letter-spacing:-.045em;margin:0}.dashboard-heading p{font-size:12px;color:var(--muted);margin:3px 0 0}
     .local-indicator{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);white-space:nowrap}.local-indicator i{width:6px;height:6px;background:#31d99d;border-radius:50%}
-    .hero{display:grid;grid-template-columns:minmax(180px,1.1fr) 3fr;gap:12px;background:none;border:0;border-radius:0;padding:0;overflow:visible;margin-bottom:13px}
+    .hero{display:grid;grid-template-columns:minmax(180px,1.1fr) 2fr;gap:12px;background:none;border:0;border-radius:0;padding:0;overflow:visible;margin-bottom:13px}
     .hero:after{display:none}.hero>.eyebrow{grid-column:1;grid-row:1;align-self:start;margin:15px 14px 0;color:var(--muted);font-size:11px;letter-spacing:0;text-transform:none;z-index:2}
     .hero-main{grid-column:1;grid-row:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0;min-width:0;padding:41px 14px 14px;display:block}
     .hero h1{font-size:clamp(24px,3vw,37px);letter-spacing:-.045em;overflow-wrap:anywhere}
     .hero p{font-size:10px;color:var(--muted);margin:7px 0 0}
     .price-status{text-align:left;font-size:10px;min-width:0;margin-top:12px;color:var(--muted)}.price-status strong{font-size:10px;color:var(--accent);margin:3px 0}.price-status span{font-size:9px}
-    .hero-stats{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;border:0;gap:12px}
+    .hero-stats{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding:0;border:0;gap:12px}
     .hero-stat{padding:15px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
     .hero-stat span{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:7px;color:var(--muted);font-size:11px}
     .hero-stat strong{font-size:clamp(20px,2.5vw,30px);letter-spacing:-.045em;overflow-wrap:anywhere}
@@ -161,6 +161,21 @@
     .footer{margin-top:20px}.import-panel{margin-top:22px}
     @media(max-width:850px){.app{padding:18px 14px 35px}.hero{grid-template-columns:1fr;gap:9px}.hero-main{grid-column:1;grid-row:1;display:flex;align-items:end;justify-content:space-between;gap:12px}.price-status{text-align:right}.hero-stats{grid-column:1;grid-row:2;gap:8px}.hero-stat{gap:12px}.analytics-grid{grid-template-columns:1fr 1fr}.allocation-wrap{gap:12px}}
     @media(max-width:580px){.topbar{padding-bottom:13px;margin-bottom:9px}.tabs{width:100%;margin-bottom:17px;justify-content:space-between;gap:2px}.tab{padding:9px 10px;font-size:11px}.dashboard-heading h1{font-size:21px}.dashboard-heading p{font-size:11px}.hero h1{font-size:36px}.hero-main{padding:40px 14px 14px;align-items:center}.price-status{max-width:105px}.hero-stat{padding:11px 9px;gap:11px}.hero-stat span{font-size:9px;flex-direction:column;align-items:flex-start;gap:5px}.hero-stat strong{font-size:19px}.metric-symbol{width:23px;height:23px;font-size:13px}.analytics-grid{grid-template-columns:1fr;gap:9px}.card{padding:14px}.allocation-wrap{grid-template-columns:minmax(110px,0.9fr) minmax(0,1.2fr);gap:12px;align-items:center}.donut{width:min(140px,100%)}.donut-center strong{font-size:14px}.holdings-grid{grid-template-columns:1fr;gap:8px}.section-head{flex-direction:row;align-items:center;gap:8px;margin:18px 0 10px}.section-head h2{font-size:16px}.lower-grid{grid-template-columns:1fr}.grid.two{grid-template-columns:1fr}.field input{font-size:16px}.performance-chart{min-height:155px}.local-indicator{font-size:9px}.chart-foot{font-size:9px}.chart-summary strong{font-size:23px}}
+    .outgoing-editor{display:grid;gap:15px}
+    .add-expense-form{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) auto;gap:10px;align-items:end;padding:12px;background:#0c100e;border:1px solid var(--line);border-radius:9px}
+    .add-expense-form .btn{min-height:42px;white-space:nowrap}
+    .expense-list{display:grid;gap:0}
+    .expense-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(75px,115px) 68px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+    .expense-row input{width:100%;min-width:0;background:#0c100e;border:1px solid #303a34;border-radius:7px;color:var(--text);padding:9px 8px;font-size:16px;line-height:1.3}
+    .expense-row .expense-amount{text-align:right;font-variant-numeric:tabular-nums}
+    .expense-row .expense-name{font-size:14px}
+    .expense-row .expense-name:focus{font-size:16px}
+    .expense-remove{min-height:38px;border:1px solid #493133;border-radius:7px;color:#f19b9f;background:#26191b;font-size:11px;padding:6px 5px}
+    .expense-linked{font-size:10px;color:var(--muted);text-align:center}
+    .expense-total{display:flex;justify-content:space-between;gap:10px;align-items:center;padding-top:5px;font-size:13px}
+    .expense-total strong:last-child{font-size:20px;font-variant-numeric:tabular-nums;color:var(--accent2)}
+    #expenseStatus{margin:0}
+    @media(max-width:580px){.add-expense-form{grid-template-columns:minmax(0,1fr) minmax(0,.72fr);gap:9px}.add-expense-form .btn{grid-column:1/-1}.expense-row{grid-template-columns:minmax(0,1fr) 86px 62px;gap:6px}.expense-row .expense-name{font-size:16px}.hero-stat span{flex-direction:row-reverse;align-items:center;justify-content:space-between;font-size:10px}.hero-stat strong{font-size:23px}}
   </style>
 </head>
 <body>
@@ -189,7 +204,6 @@
     <div class="hero-stats">
       <div class="hero-stat"><span><i class="metric-symbol cash-symbol">£</i> Cash savings</span><strong id="accessibleAssets">£—</strong></div>
       <div class="hero-stat"><span><i class="metric-symbol isa-symbol">↗</i> Monthly ISA investment</span><strong id="heroIsaMonthly">£—</strong></div>
-      <div class="hero-stat"><span><i class="metric-symbol budget-symbol">≈</i> Budget remaining</span><strong id="heroRemaining">£—</strong></div>
     </div>
   </section>
 
@@ -265,13 +279,23 @@
     </section>
 
     <section class="view" id="view-budget">
-      <div class="section-head"><div><h2>Monthly budget</h2><p>Update any figure; the remaining balance recalculates automatically.</p></div><span class="pill neutral">Monthly</span></div>
+      <div class="section-head"><div><h2>Monthly budget</h2><p>Add, edit or remove monthly outgoings. Changes save automatically.</p></div><span class="pill neutral">Monthly</span></div>
       <div class="grid two" style="margin-bottom:13px">
         <article class="card"><div class="card-head"><span>Take-home income</span><span class="card-icon">IN</span></div><div class="metric" id="budgetIncomeDisplay">£—</div><div class="field" style="margin-top:10px"><label for="income">Monthly take-home pay (£)</label><input id="income" type="number" min="0" step="0.01" data-field="income"></div></article>
-        <article class="card"><div class="card-head"><span>Unallocated after budget</span><span class="card-icon">NET</span></div><div class="metric" id="budgetRemaining">£—</div><div class="submetric" id="budgetRemainingText">Income less listed commitments and living budget</div></article>
+        <article class="card"><div class="card-head"><span>Monthly outgoings</span><span class="card-icon">OUT</span></div><div class="metric" id="budgetOutgoings">£—</div><div class="submetric">Total of listed monthly expenses and investments</div></article>
       </div>
-      <div class="table-wrap"><table><thead><tr><th>Monthly outgoing</th><th>Amount</th></tr></thead><tbody id="budgetRows"></tbody><tfoot><tr><td><strong>Total monthly outgoings</strong></td><td id="budgetTotal"><strong>£—</strong></td></tr></tfoot></table></div>
-      <div class="data-note"><strong>ISA line:</strong> the Vanguard contribution is treated as a monthly direct debit on the selected day. Change it in Portfolio or here; the forecast uses the same amount.</div>
+      <div class="card outgoing-editor">
+        <div class="chart-header"><div><h2>Manage outgoings</h2><p>Tap a name or amount to edit it. Remove expenses you no longer pay.</p></div></div>
+        <form id="addExpenseForm" class="add-expense-form">
+          <div class="field"><label for="newExpenseName">Expense name</label><input id="newExpenseName" type="text" maxlength="70" placeholder="e.g. Streaming subscription" required></div>
+          <div class="field"><label for="newExpenseAmount">Monthly cost (£)</label><input id="newExpenseAmount" type="number" min="0" max="999999999" step="0.01" inputmode="decimal" placeholder="0.00" required></div>
+          <button type="submit" class="btn primary">+ Add outgoing</button>
+        </form>
+        <div id="budgetRows" class="expense-list"></div>
+        <div class="expense-total"><strong>Total monthly outgoings</strong><strong id="budgetTotal">£—</strong></div>
+        <p class="small-copy" id="expenseStatus" role="status" aria-live="polite"></p>
+      </div>
+      <div class="data-note"><strong>ISA line:</strong> the Vanguard contribution is treated as a monthly direct debit on the selected day. Change it in Portfolio or here; the forecast uses the same amount. To pause it, set its amount to £0.</div>
     </section>
 
     <section class="view" id="view-forecast">
@@ -385,7 +409,6 @@
   }
   function activeTaoPrice() { return num(state.taoLivePrice) > 0 ? num(state.taoLivePrice) : (num(state.taoManualPrice) > 0 ? num(state.taoManualPrice) : null); }
   function totalExpenses() { return state.expenses.reduce((s,x) => s + Math.max(0,num(x.amount)),0); }
-  function remaining() { return num(state.income) - totalExpenses(); }
   function dateForNextDebit() {
     const now = new Date(); const day = Math.min(28,Math.max(1,Math.round(num(state.isaDay)||1)));
     let year=now.getFullYear(), month=now.getMonth();
@@ -404,7 +427,6 @@
     document.getElementById('totalCaption').textContent=taoValue===null?'Tracked assets · TAO value not yet priced · liabilities excluded':'Tracked assets · liabilities not included';
     document.getElementById('accessibleAssets').textContent=money(state.cash);
     document.getElementById('heroIsaMonthly').textContent=money(state.isaMonthly);
-    document.getElementById('heroRemaining').textContent=money(remaining());
     document.getElementById('overviewIsa').textContent=money(isaMarketValue());
     document.getElementById('overviewTao').textContent=taoValue===null?'Price pending':money(taoValue);
     const changeText=state.taoPriceChange!==null&&state.taoPriceChange!==undefined&&Number.isFinite(Number(state.taoPriceChange))?` · 24h ${Number(state.taoPriceChange)>=0?'+':''}${Number(state.taoPriceChange).toFixed(2)}%`:'';
@@ -474,19 +496,44 @@
       const el=document.getElementById(id==='cash'?'cashValue':id); if(el && document.activeElement!==el) el.value=state[id]===null?'':state[id];
     });
   }
+  let expenseRowKey=null;
+  let expenseControls=new Map();
+  function expenseNotice(message){document.getElementById('expenseStatus').textContent=message;}
   function renderBudget() {
     document.getElementById('budgetIncomeDisplay').textContent=money(state.income);
-    document.getElementById('budgetRemaining').textContent=money(remaining());
-    document.getElementById('budgetRemainingText').textContent=remaining()<0?'Your listed budget is above take-home income.':'Income less listed commitments and living budget.';
-    const incomeInput=document.getElementById('income'); if(document.activeElement!==incomeInput)incomeInput.value=state.income;
-    const body=document.getElementById('budgetRows'); body.innerHTML='';
-    state.expenses.forEach(item=>{
-      const tr=document.createElement('tr');
-      const label=item.id==='isa'?`${item.name} · ${Math.min(28,Math.max(1,num(state.isaDay)||1))}th monthly`:item.name;
-      const td=document.createElement('td');td.textContent=label;const cell=document.createElement('td');const inp=document.createElement('input');inp.className='amount-input';inp.type='number';inp.min='0';inp.step='0.01';inp.value=num(item.amount);inp.dataset.expense=String(item.id);inp.setAttribute('aria-label',String(item.name)+' monthly amount');cell.appendChild(inp);tr.append(td,cell);
-      body.appendChild(tr);
-    });
-    document.getElementById('budgetTotal').innerHTML=`<strong>${money(totalExpenses())}</strong>`;
+    document.getElementById('budgetOutgoings').textContent=money(totalExpenses());
+    const incomeInput=document.getElementById('income');if(document.activeElement!==incomeInput)incomeInput.value=state.income;
+    const body=document.getElementById('budgetRows');
+    const key=JSON.stringify(state.expenses.map(item=>item.id));
+    if(expenseRowKey!==key){
+      expenseRowKey=key;expenseControls=new Map();body.innerHTML='';
+      state.expenses.forEach(item=>{
+        const row=document.createElement('div');row.className='expense-row';
+        const name=document.createElement('input');name.type='text';name.className='expense-name';name.maxLength=70;name.setAttribute('aria-label','Expense name');name.readOnly=item.id==='isa';
+        const amount=document.createElement('input');amount.type='number';amount.min='0';amount.max='999999999';amount.step='0.01';amount.inputMode='decimal';amount.className='expense-amount';amount.setAttribute('aria-label',item.name+' monthly amount in pounds');
+        const id=item.id;
+        name.addEventListener('change',()=>{const entry=state.expenses.find(x=>x.id===id);if(!entry||id==='isa')return;const value=name.value.trim();if(!value){name.value=entry.name;expenseNotice('Enter a name for this outgoing.');return;}entry.name=value;saveState();renderAll();expenseNotice('Outgoing updated.');});
+        amount.addEventListener('change',()=>{const entry=state.expenses.find(x=>x.id===id);if(!entry)return;const value=Number(amount.value);if(amount.value.trim()===''||!Number.isFinite(value)||value<0||value>999999999){amount.value=entry.amount;expenseNotice('Enter a valid non-negative monthly amount.');return;}entry.amount=Math.round(value*100)/100;if(id==='isa')state.isaMonthly=entry.amount;saveState();renderAll();expenseNotice('Monthly amount updated.');});
+        let action;
+        if(id==='isa'){action=document.createElement('span');action.className='expense-linked';action.textContent='ISA linked';}
+        else{action=document.createElement('button');action.type='button';action.className='expense-remove';action.textContent='Remove';action.addEventListener('click',()=>removeExpense(id));}
+        row.append(name,amount,action);body.appendChild(row);expenseControls.set(id,{name,amount,action});
+      });
+    }
+    state.expenses.forEach(item=>{const c=expenseControls.get(item.id);if(!c)return;if(document.activeElement!==c.name)c.name.value=item.name;if(document.activeElement!==c.amount)c.amount.value=num(item.amount).toFixed(2);c.amount.setAttribute('aria-label',item.name+' monthly amount in pounds');if(item.id!=='isa')c.action.setAttribute('aria-label','Remove '+item.name);});
+    document.getElementById('budgetTotal').textContent=money(totalExpenses());
+  }
+  function addExpense(){
+    const nameInput=document.getElementById('newExpenseName'),amountInput=document.getElementById('newExpenseAmount');
+    const name=nameInput.value.trim(),amount=Number(amountInput.value);
+    if(!name||name.length>70||amountInput.value.trim()===''||!Number.isFinite(amount)||amount<0||amount>999999999){expenseNotice('Enter an expense name and a valid monthly cost.');return;}
+    let id;do{id='custom-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);}while(state.expenses.some(x=>x.id===id));
+    state.expenses.push({id,name,amount:Math.round(amount*100)/100});saveState();renderAll();nameInput.value='';amountInput.value='';expenseNotice('Added '+name+'.');
+  }
+  function removeExpense(id){
+    const item=state.expenses.find(x=>x.id===id);if(!item||id==='isa')return;
+    if(!confirm('Remove '+item.name+' from your monthly outgoings?'))return;
+    state.expenses=state.expenses.filter(x=>x.id!==id);saveState();renderAll();expenseNotice('Removed '+item.name+'.');
   }
   function futureValue(years, annualRate) {
     let balance=Math.max(0,isaMarketValue());
@@ -581,6 +628,7 @@
 
   document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{historyRange=Number(b.dataset.range);document.querySelectorAll('[data-range]').forEach(el=>el.classList.toggle('active',el===b));renderHistory();}));
   document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+  document.getElementById('addExpenseForm').addEventListener('submit',e=>{e.preventDefault();addExpense();});
   document.getElementById('refreshBtn').addEventListener('click',()=>{refreshPrices(true);refreshIsa();});
   document.getElementById('importFile').addEventListener('change',e=>{importBackup(e.target.files[0]);e.target.value='';});
   document.getElementById('importPaste').addEventListener('click',()=>importText(document.getElementById('importText').value));
@@ -589,12 +637,9 @@
   document.addEventListener('change',e=>{
     const el=e.target;
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
-    if(el.matches('[data-expense]')){
-      const item=state.expenses.find(x=>x.id===el.dataset.expense);if(item){item.amount=Math.max(0,num(el.value));if(item.id==='isa')state.isaMonthly=item.amount;saveState();renderAll();}
-    }
   });
   loadState();saveState();renderAll();refreshPrices(false);refreshIsa();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=5').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=6').then(reg=>reg.update()).catch(()=>{});
   setInterval(()=>{if(document.visibilityState==='visible'){refreshPrices(false);refreshIsa();}},5*60*1000);
 })();
 </script>
