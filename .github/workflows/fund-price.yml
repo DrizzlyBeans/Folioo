@@ -1,6 +1,10 @@
 name: Daily Vanguard NAV
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/update_fund_price.py'
+      - '.github/workflows/fund-price.yml'
   schedule:
     - cron: '17 19 * * 1-5'
     - cron: '41 7 * * 1-6'
