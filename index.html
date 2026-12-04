@@ -541,7 +541,6 @@
     }finally{btn.disabled=false;btn.textContent='Refresh prices';}
   }
   function switchTab(tab){
-    document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{historyRange=Number(b.dataset.range);document.querySelectorAll('[data-range]').forEach(el=>el.classList.toggle('active',el===b));renderHistory();}));
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
     document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+tab));
   }
@@ -580,6 +579,7 @@
   }
   function resetData(){if(!confirm('Reset the finance data saved in this browser? Export a backup first if you need one.'))return;state=clone(BASE);saveState();renderAll();toast('This device has been reset.');}
 
+  document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{historyRange=Number(b.dataset.range);document.querySelectorAll('[data-range]').forEach(el=>el.classList.toggle('active',el===b));renderHistory();}));
   document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
   document.getElementById('refreshBtn').addEventListener('click',()=>{refreshPrices(true);refreshIsa();});
   document.getElementById('importFile').addEventListener('change',e=>{importBackup(e.target.files[0]);e.target.value='';});
