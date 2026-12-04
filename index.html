@@ -306,10 +306,10 @@
     const el = document.getElementById('toast'); el.textContent = message; el.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2600);
   }
-  function isaMarketValue(){return num(state.isaUnits)>0&&num(state.isaNav)>0?num(state.isaUnits)*num(state.isaNav):Math.max(0,num(state.isaValue));}
+  function isaMarketValue(){return num(state.isaUnits)>0&&num(state.isaNav)>0&&state.isaNavDate&&(Date.now()-Date.parse(state.isaNavDate+'T00:00:00Z'))/86400000<=5?num(state.isaUnits)*num(state.isaNav):Math.max(0,num(state.isaValue));}
   function renderIsaQuote(){
     const age=state.isaNavDate?Math.floor((Date.now()-Date.parse(state.isaNavDate+'T00:00:00Z'))/86400000):null;
-    const label=num(state.isaNav)>0&&num(state.isaUnits)>0?money(state.isaNav)+' per unit · '+state.isaNavDate+(age>4?' · older quote':''):'Last confirmed balance · daily price unavailable';
+    const label=num(state.isaNav)>0&&num(state.isaUnits)>0?money(state.isaNav)+' per unit · '+state.isaNavDate+(age>5?' · stale; showing last confirmed balance':''):'Last confirmed balance · daily price unavailable';
     document.getElementById('isaQuoteStatus').textContent=label;
     document.getElementById('overviewIsaQuote').textContent=label;
   }
@@ -479,7 +479,7 @@
       if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||!('isaValue' in parsed)||!('expenses' in parsed)||!Array.isArray(parsed.expenses))throw new Error('Not a Folioo profile');
       const next=normalise(parsed);
       if(!Number.isFinite(Number(next.isaValue))||!Number.isFinite(Number(next.isaMonthly)))throw new Error('Invalid financial values');
-      state=next;saveState();renderAll();
+      state=next;saveState();renderAll();refreshIsa();
       document.getElementById('importText').value='';
       importStatus(storageAvailable?'Financial profile imported and saved on this device.':'Imported, but browser storage is unavailable. Export a backup before closing.');
       if(storageAvailable){switchTab('overview');window.scrollTo({top:0,behavior:'smooth'});}
