@@ -349,7 +349,7 @@
           <button type="submit" class="btn primary">+ Add outgoing</button>
         </form>
         <div id="budgetRows" class="expense-list"></div>
-        <div class="expense-total"><strong>Total monthly outgoings</strong><strong id="budgetTotal">£—</strong></div>
+        <div id="budgetMortgageRow" class="expense-total hide"><span>Mortgage payment (linked)</span><strong class="private-figure" id="budgetMortgageValue">£—</strong></div><div class="expense-total"><strong>Total monthly outgoings</strong><strong id="budgetTotal">£—</strong></div>
         <p class="small-copy" id="expenseStatus" role="status" aria-live="polite"></p>
       </div>
       <div class="data-note"><strong>ISA line:</strong> the Vanguard contribution is treated as a monthly direct debit on the selected day. Change it in Portfolio or here; the forecast uses the same amount. To pause it, set its amount to £0.</div>
@@ -757,7 +757,7 @@
       });
     }
     state.expenses.forEach(item=>{const c=expenseControls.get(item.id);if(!c)return;if(document.activeElement!==c.name)c.name.value=item.name;if(document.activeElement!==c.amount)c.amount.value=num(item.amount).toFixed(2);c.amount.setAttribute('aria-label',item.name+' monthly amount in pounds');if(item.id!=='isa')c.action.setAttribute('aria-label','Remove '+item.name);});
-    document.getElementById('budgetTotal').textContent=money(totalExpenses());
+    document.getElementById('budgetMortgageRow').classList.toggle('hide',!(state.mortgage?.budget&&state.mortgage.balance>0));document.getElementById('budgetMortgageValue').textContent=money(state.mortgage?.payment||0);document.getElementById('budgetTotal').textContent=money(totalExpenses());
   }
   function addExpense(){
     const nameInput=document.getElementById('newExpenseName'),amountInput=document.getElementById('newExpenseAmount');
@@ -824,7 +824,7 @@
     if(key!==incomeRowKey){incomeRowKey=key;incomeControls=new Map();list.innerHTML='';state.extraIncome.forEach(x=>{
       const row=document.createElement('div');row.className='expense-row';const name=document.createElement('input');name.type='text';name.maxLength=70;name.setAttribute('aria-label','Income source');const amount=document.createElement('input');amount.type='number';amount.min='0';amount.step='0.01';amount.inputMode='decimal';amount.setAttribute('aria-label','Monthly income amount');
       const remove=document.createElement('button');remove.type='button';remove.className='expense-remove';remove.textContent='Remove';
-      name.addEventListener('change',()=>{const v=name.value.trim();if(v)x.name=v.slice(0,70);else name.value=x.name;saveState();renderAll();});amount.addEventListener('change',()=>{const v=Number(amount.value);if(amount.value.trim()&&Number.isFinite(v)&&v>=0&&v<=999999999)x.amount=Math.round(v*100)/100;else amount.value=x.amount;saveState();renderAll();});remove.addEventListener('click',()=>{if(confirm('Remove '+x.name+'?')){state.extraIncome=state.extraIncome.filter(y=>y.id!==x.id);saveState();renderAll();}});
+      name.addEventListener('change',()=>{const entry=state.extraIncome.find(y=>y.id===x.id);if(!entry)return;const v=name.value.trim();if(v)entry.name=v.slice(0,70);else name.value=entry.name;saveState();renderAll();});amount.addEventListener('change',()=>{const entry=state.extraIncome.find(y=>y.id===x.id);if(!entry)return;const v=Number(amount.value);if(amount.value.trim()&&Number.isFinite(v)&&v>=0&&v<=999999999)entry.amount=Math.round(v*100)/100;else amount.value=entry.amount;saveState();renderAll();});remove.addEventListener('click',()=>{const entry=state.extraIncome.find(y=>y.id===x.id);if(entry&&confirm('Remove '+entry.name+'?')){state.extraIncome=state.extraIncome.filter(y=>y.id!==x.id);saveState();renderAll();}});
       row.append(name,amount,remove);list.appendChild(row);incomeControls.set(x.id,{name,amount});});}
     state.extraIncome.forEach(x=>{const c=incomeControls.get(x.id);if(document.activeElement!==c.name)c.name.value=x.name;if(document.activeElement!==c.amount)c.amount.value=x.amount.toFixed(2);});document.getElementById('incomeTotal').textContent=money(totalIncome());
   }
@@ -847,7 +847,7 @@
   let hpiData=null,hpiBusy=false;
   async function refreshProperty(){
     const m=state.mortgage;if(m.priceMode!=='index'||!m.baseMonth||m.baseValue<=0||hpiBusy)return;hpiBusy=true;
-    try{const r=await fetch('https://raw.githubusercontent.com/DrizzlyBeans/Folioo/main/property-index.json',{cache:'no-store'});if(!r.ok)throw Error('Index feed not ready');const data=await r.json();hpiData=data;const series=data.regions?.[m.region],base=series?.[m.baseMonth];if(!(base>0))throw Error('Baseline month not published');const month=Object.keys(series).filter(k=>k>=m.baseMonth&&series[k]>0).sort().pop();if(!month)throw Error('No index quote');const val=Math.round(m.baseValue*series[month]/base*100)/100;if(m===state.mortgage&&m.indexValue!==val||m===state.mortgage&&m.indexMonth!==month){m.indexValue=val;m.indexMonth=month;saveState();renderAll();}}catch(e){document.getElementById('mortPriceStatus').textContent=m.indexValue?'Last saved HPI estimate · '+m.indexMonth:'Index not available yet; using known valuation';}finally{hpiBusy=false;}
+    try{const r=await fetch('https://raw.githubusercontent.com/DrizzlyBeans/Folioo/main/property-index.json',{cache:'no-store'});if(!r.ok)throw Error('Index feed not ready');const data=await r.json();hpiData=data;const series=data.regions?.[m.region],base=series?.[m.baseMonth];if(!(base>0))throw Error('Baseline month not published');const month=Object.keys(series).filter(k=>k>=m.baseMonth&&series[k]>0).sort().pop();if(!month)throw Error('No index quote');const val=Math.round(m.baseValue*series[month]/base*100)/100;if(m===state.mortgage&&(m.indexValue!==val||m.indexMonth!==month)){m.indexValue=val;m.indexMonth=month;saveState();renderAll();}}catch(e){document.getElementById('mortPriceStatus').textContent=m.indexValue?'Last saved HPI estimate · '+m.indexMonth:'Index not available yet; using known valuation';}finally{hpiBusy=false;}
   }
   function renderAll(){autoIsaNow();renderOverview();renderPortfolio();renderBudget();renderForecast();renderIsaQuote();renderExtraInvestments();renderIncome();renderMortgage();}
   async function refreshPrices(showToast=true){
