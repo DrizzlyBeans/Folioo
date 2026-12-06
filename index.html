@@ -281,7 +281,7 @@
         <article class="card performance-card" id="dashboardPerformance"><div class="chart-header"><div><h2>Investment &amp; cash performance</h2></div><div class="range-picker" aria-label="Chart range"><button type="button" data-range="1" class="active">1D</button><button type="button" data-range="7">1W</button><button type="button" data-range="30">1M</button><button type="button" data-range="90">3M</button><button type="button" data-range="365">1Y</button><button type="button" data-range="0">All</button></div></div>
           <div class="chart-summary"><strong id="chartValue">£—</strong><span id="chartChange" class="muted">Recording starts today</span></div>
           <div id="performanceChart" class="performance-chart" role="img" aria-label="Recorded portfolio history"></div>
-          <div class="chart-foot"><span>GBP</span></div></article>
+          <div class="chart-foot"><span class="history-period" style="margin-right:auto"></span><span>GBP</span></div></article>
         <article class="card allocation-card" id="dashboardAllocation"><div class="chart-header"><div><h2>Asset allocation</h2><p>Investments, cash and included positive property equity</p></div><span class="pill neutral">GBP</span></div>
           <div class="allocation-wrap"><div class="donut" id="allocationBar"><div class="donut-center"><span>Allocated value</span><strong id="allocationTotal">£—</strong></div></div><div class="legend" id="allocationLegend"></div></div><div id="allocationPropertySummary" class="isa-split hide"><div><span>Property value</span><strong id="allocationPropertyValue">£—</strong></div><div><span>Mortgage outstanding</span><strong id="allocationMortgageDebt">£—</strong></div><div><span>Net worth incl. property</span><strong id="allocationNetWorth">£—</strong></div></div><p id="allocationEquityNote" class="small-copy private-detail"></p><label class="auto-isa-toggle"><input id="overviewPropertyToggle" type="checkbox"> Include property equity in dashboard</label></article>
       </div>
@@ -355,7 +355,7 @@
         <div class="field" style="margin-top:12px"><label for="assetHistorySelect">Choose holding</label><select id="assetHistorySelect"></select></div>
         <div class="chart-summary"><strong id="assetChartValue">£—</strong><span id="assetChartChange" class="muted">Collecting daily snapshots</span></div>
         <div id="assetPerformanceChart" class="performance-chart" role="img" aria-label="Individual holding value history"></div>
-        <div class="chart-foot"><span>GBP</span></div>
+        <div class="chart-foot"><span class="history-period" style="margin-right:auto"></span><span>GBP</span></div>
         <p class="small-copy">Value changes include purchases and sales. They are not investment returns. No historical values are invented.</p>
       </div></details>
       <div class="data-note"><strong>Privacy:</strong> never enter your Vanguard, bank or Kraken passwords here. This is a personal tracker, not a regulated account connection.</div>
@@ -892,55 +892,49 @@
   }
   function chartDateLabel(date){const [year,month,day]=date.split('-');return Number(day)+'/'+Number(month)+'/'+year.slice(-2);}
   function historyAxisTicks(first,last,range){
-  const timeLabel=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit'});
-  const dateLabel=t=>chartDateLabel(londonDate(new Date(t)));
-  if(last<=first)return [{time:first,label:range===1?timeLabel(first):dateLabel(first),anchor:'middle'}];
-  if(range===1){
-    const minute=60000,span=(last-first)/minute;
-    if(span<1)return [{time:(first+last)/2,label:timeLabel(first),anchor:'middle'}];
-    const step=([1,2,5,10,15,30,60,120,180,240,360].find(n=>n>=span/6)||360)*minute;
-    const ticks=[{time:first,label:timeLabel(first),anchor:'start'}];
-    for(let time=Math.ceil(first/step)*step;time<last;time+=step){
-      if(time>first&&timeLabel(time)!==timeLabel(first)&&timeLabel(time)!==timeLabel(last))ticks.push({time,label:timeLabel(time),anchor:'middle'});
+    const timeLabel=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit'});
+    const dateLabel=t=>chartDateLabel(londonDate(new Date(t)));
+    if(last<=first)return [];
+    const minute=60000,day=86400000;
+    if(range===1){
+      const span=(last-first)/minute;
+      const step=([1,2,5,10,15,30,60,120,180,240,360].find(n=>n>=span/6)||360)*minute;
+      const ticks=[];
+      for(let time=Math.ceil(first/step)*step;time<=last;time+=step)ticks.push({time,label:timeLabel(time)});
+      return ticks;
     }
-    ticks.push({time:last,label:timeLabel(last),anchor:'end'});
-    return ticks;
-  }
-  const day=86400000,firstDay=Date.parse(londonDate(new Date(first))+'T00:00:00Z'),lastDay=Date.parse(londonDate(new Date(last))+'T00:00:00Z'),days=Math.round((lastDay-firstDay)/day);
-  if(days===0)return [{time:(first+last)/2,label:dateLabel(first),anchor:'middle',dayBand:true}];
-  // For short histories, place the date in the middle of its visible calendar-day segment.
-  // Midnight separators remain at their real London times, including BST transitions.
-  if(days<=7){
+    const firstDay=Date.parse(londonDate(new Date(first))+'T00:00:00Z'),lastDay=Date.parse(londonDate(new Date(last))+'T00:00:00Z'),days=Math.round((lastDay-firstDay)/day);
     const midnight=d=>londonDate(new Date(d-3600000))===new Date(d).toISOString().slice(0,10)?d-3600000:d;
     const ticks=[];
-    for(let i=0;i<=days;i++){
-      const from=midnight(firstDay+i*day),to=midnight(firstDay+(i+1)*day);
-      const a=Math.max(first,from),b=Math.min(last,to);
-      if(b<a)continue;
-      ticks.push({time:(a+b)/2,label:dateLabel(a),anchor:'middle',dayBand:true,boundary:i?from:null});
+    if(days>100){
+      const a=new Date(firstDay),b=new Date(lastDay),months=(b.getUTCFullYear()-a.getUTCFullYear())*12+b.getUTCMonth()-a.getUTCMonth();
+      const step=[1,2,3,6,12,24,36,60,120].find(n=>n>=months/6)||Math.ceil(months/72)*12;
+      const firstMonth=a.getUTCFullYear()*12+a.getUTCMonth();
+      for(let m=Math.ceil(firstMonth/step)*step;m<=firstMonth+months;m+=step){
+        const time=midnight(Date.UTC(Math.floor(m/12),m%12,1));
+        if(time>=first&&time<=last)ticks.push({time,label:dateLabel(time)});
+      }
+    }else{
+      const step=days<=7?1:days<=35?5:14;
+      for(let i=0;i<=days;i+=step){
+        const time=midnight(firstDay+i*day);
+        if(time>=first&&time<=last)ticks.push({time,label:dateLabel(time)});
+      }
     }
     return ticks;
   }
-  const ticks=[{time:first,label:dateLabel(first),anchor:'start'}];
-  const step=Math.max(1,Math.ceil(days/6));
-  for(let i=step;i<days;i+=step){
-    // Noon is within the corresponding London calendar day in both GMT and BST.
-    const time=firstDay+i*day+day/2;
-    if(time>first&&time<last)ticks.push({time,label:dateLabel(time),anchor:'middle'});
-  }
-  ticks.push({time:last,label:dateLabel(last),anchor:'end'});
-  return ticks;
-}
   function historyVisibleAxisTicks(ticks,first,last,left,right){
-  const width=right-left;
-  const pos=time=>last===first?(left+right)/2:left+(time-first)/(last-first)*width;
-  const positioned=ticks.map(t=>{const labelWidth=t.label.length*6.1;const raw=pos(t.time),x=t.dayBand?Math.max(left+labelWidth/2,Math.min(right-labelWidth/2,raw)):raw;return {...t,x,boundaryX:Number.isFinite(t.boundary)?pos(t.boundary):null,start:x-(t.anchor==='end'?labelWidth:t.anchor==='middle'?labelWidth/2:0),end:x+(t.anchor==='start'?labelWidth:t.anchor==='middle'?labelWidth/2:0)};});
-  if(positioned.length<=2)return positioned;
-  const result=[positioned[0]],end=positioned[positioned.length-1];
-  for(const t of positioned.slice(1,-1))if(t.start>=result[result.length-1].end+7&&t.end<=end.start-7)result.push(t);
-  result.push(end);
-  return result;
-}
+    const result=[];
+    for(const t of ticks){
+      const x=left+(t.time-first)/(last-first)*(right-left),half=t.label.length*3.1;
+      // Keep every text anchor on the actual timestamp, including near the plot edges.
+      const anchor=x-half<left?'start':x+half>right?'end':'middle';
+      const start=x-(anchor==='end'?half*2:anchor==='middle'?half:0),end=x+(anchor==='start'?half*2:anchor==='middle'?half:0);
+      if(result.length&&start<result[result.length-1].end+7)continue;
+      result.push({...t,x,anchor,start,end});
+    }
+    return result;
+  }
   function drawHistory(all,range,chartId,changeId,valueId,gradientId){
     const chart=document.getElementById(chartId),change=document.getElementById(changeId);
     const cutoff=Date.now()-range*86400000;const pointTime=p=>Number.isFinite(p.time)?p.time:Date.parse(p.date+'T23:59:59Z');const pts=all.filter(x=>!range||pointTime(x)>=cutoff);
@@ -950,11 +944,17 @@
     const W=560,H=215,L=60,R=14,T=12,B=31;const vals=pts.map(x=>x.value);const min=vals.length?Math.min(...vals):0,max=vals.length?Math.max(...vals):1,pad=range===1?Math.max((max-min)*.12,max*.001,.5):Math.max(max*.02,.5);const low=Math.max(0,min-pad),high=max+pad;const spread=Math.max(high-low,1);const first=pts.length?pointTime(pts[0]):0;const last=pts.length?pointTime(pts[pts.length-1]):0;const x=p=>pts.length===1?(L+W-R)/2:L+(pointTime(p)-first)/Math.max(last-first,1)*(W-L-R);const y=p=>T+(high-p.value)/spread*(H-T-B);
     let svg='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="'+gradientId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20ce91" stop-opacity=".28"/><stop offset="1" stop-color="#20ce91" stop-opacity=".01"/></linearGradient></defs>';
     for(let i=0;i<5;i++){const yy=T+i*(H-T-B)/4;svg+='<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="#28312d" stroke-width="1" stroke-dasharray="3 5"/>';if(vals.length){const v=high-i*spread/4;const label=range===1?'£'+v.toLocaleString('en-GB',{maximumFractionDigits:spread<10?2:0}):v>=1000?'£'+(v/1000).toFixed(1)+'k':'£'+v.toFixed(0);svg+='<text x="'+(L-8)+'" y="'+(yy+4)+'" text-anchor="end" font-size="10" fill="#8a9991">'+label+'</text>';}}
-    if(pts.length>1){const line=pts.map((p,i)=>(i?'L':'M')+x(p).toFixed(1)+','+y(p).toFixed(1)).join(' ');svg+='<path d="'+line+' L'+x(pts[pts.length-1])+','+(H-B)+' L'+x(pts[0])+','+(H-B)+' Z" fill="url(#'+gradientId+')"/><path d="'+line+'" fill="none" stroke="#32db9c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';const axisTicks=historyAxisTicks(first,last,range);historyVisibleAxisTicks(axisTicks,first,last,L,W-R).forEach(t=>{if(!t.dayBand)svg+='<line x1="'+t.x+'" x2="'+t.x+'" y1="'+(H-B)+'" y2="'+(H-B+4)+'" stroke="#39443e"/>';svg+='<text x="'+t.x+'" y="'+(H-8)+'" font-size="11" fill="#8a9991" text-anchor="'+t.anchor+'">'+t.label+'</text>';});for(const t of axisTicks){if(t.dayBand&&Number.isFinite(t.boundary)&&t.boundary>first&&t.boundary<last){const xx=L+(t.boundary-first)/(last-first)*(W-L-R);svg+='<line x1="'+xx+'" x2="'+xx+'" y1="'+(H-B)+'" y2="'+(H-B+5)+'" stroke="#39443e"/>';}}}
+    if(pts.length>1){const line=pts.map((p,i)=>(i?'L':'M')+x(p).toFixed(1)+','+y(p).toFixed(1)).join(' ');svg+='<path d="'+line+' L'+x(pts[pts.length-1])+','+(H-B)+' L'+x(pts[0])+','+(H-B)+' Z" fill="url(#'+gradientId+')"/><path d="'+line+'" fill="none" stroke="#32db9c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';const axisTicks=historyAxisTicks(first,last,range);historyVisibleAxisTicks(axisTicks,first,last,L,W-R).forEach(t=>{svg+='<line x1="'+t.x+'" x2="'+t.x+'" y1="'+(H-B)+'" y2="'+(H-B+5)+'" stroke="#39443e"/><text x="'+t.x+'" y="'+(H-8)+'" font-size="11" fill="#8a9991" text-anchor="'+t.anchor+'">'+t.label+'</text>';});}
+
     if(pts.length){const p=pts[pts.length-1];svg+='<circle cx="'+x(p)+'" cy="'+y(p)+'" r="4" fill="#32db9c" stroke="#122c21" stroke-width="2"/>';}
     for(const p of pts.filter(x=>x.trade)){const t=p.trade,color=t.side==='buy'?'#32db9c':'#f29b9b';svg+='<circle cx="'+x(p)+'" cy="'+y(p)+'" r="5" fill="'+color+'" stroke="#122c21" stroke-width="1.5"><title>'+(t.opening?'Opening purchase ':t.side==='buy'?'Buy ':'Sell ')+(t.amount===null?'Cost unknown':money(t.amount))+' · '+t.date+'</title></circle>';}
     if(pts.length<2){svg+='<text x="'+((L+W-R)/2)+'" y="'+(H-14)+'" text-anchor="middle" font-size="12" fill="#8a9991">'+(pts.length?'Trend appears after the next valuation':'Add balances to start tracking')+'</text>';}
     if(pts.length)svg+='<g class="history-scrub-indicator" visibility="hidden"><line x1="0" y1="'+T+'" x2="0" y2="'+(H-B)+'" stroke="#a5b5ad" stroke-width="1" stroke-dasharray="4 3"/><circle cx="0" cy="0" r="5" fill="#32db9c" stroke="#eaf8f0" stroke-width="1.8"/></g>';
+    const period=chart.parentElement.querySelector('.history-period');
+    if(period){
+      const stamp=t=>chartDateLabel(londonDate(new Date(t)))+(range===1?' '+new Date(t).toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit'}):'');
+      period.textContent=pts.length?(stamp(first)===stamp(last)?stamp(first):stamp(first)+' – '+stamp(last)):'';
+    }
     chart.innerHTML=svg+'</svg>';
     bindHistoryScrubber(chart,pts,x,y,pointTime,W,H);
   }
