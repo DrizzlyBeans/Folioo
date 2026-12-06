@@ -896,8 +896,14 @@
   const dateLabel=t=>chartDateLabel(londonDate(new Date(t)));
   if(last<=first)return [{time:first,label:range===1?timeLabel(first):dateLabel(first),anchor:'middle'}];
   if(range===1){
-    const ticks=[];
-    for(let i=0;i<=5;i++){const time=first+(last-first)*i/5,label=timeLabel(time);if(!ticks.some(t=>t.label===label))ticks.push({time,label,anchor:i===0?'start':i===5?'end':'middle'});}
+    const minute=60000,span=(last-first)/minute;
+    if(span<1)return [{time:(first+last)/2,label:timeLabel(first),anchor:'middle'}];
+    const step=([1,2,5,10,15,30,60,120,180,240,360].find(n=>n>=span/6)||360)*minute;
+    const ticks=[{time:first,label:timeLabel(first),anchor:'start'}];
+    for(let time=Math.ceil(first/step)*step;time<last;time+=step){
+      if(time>first&&timeLabel(time)!==timeLabel(first)&&timeLabel(time)!==timeLabel(last))ticks.push({time,label:timeLabel(time),anchor:'middle'});
+    }
+    ticks.push({time:last,label:timeLabel(last),anchor:'end'});
     return ticks;
   }
   const day=86400000,firstDay=Date.parse(londonDate(new Date(first))+'T00:00:00Z'),lastDay=Date.parse(londonDate(new Date(last))+'T00:00:00Z'),days=Math.round((lastDay-firstDay)/day);
