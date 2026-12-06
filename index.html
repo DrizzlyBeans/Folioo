@@ -907,7 +907,20 @@
     return ticks;
   }
   const day=86400000,firstDay=Date.parse(londonDate(new Date(first))+'T00:00:00Z'),lastDay=Date.parse(londonDate(new Date(last))+'T00:00:00Z'),days=Math.round((lastDay-firstDay)/day);
-  if(days===0)return [{time:(first+last)/2,label:dateLabel(first),anchor:'middle'}];
+  if(days===0)return [{time:(first+last)/2,label:dateLabel(first),anchor:'middle',dayBand:true}];
+  // For short histories, place the date in the middle of its visible calendar-day segment.
+  // Midnight separators remain at their real London times, including BST transitions.
+  if(days<=7){
+    const midnight=d=>londonDate(new Date(d-3600000))===new Date(d).toISOString().slice(0,10)?d-3600000:d;
+    const ticks=[];
+    for(let i=0;i<=days;i++){
+      const from=midnight(firstDay+i*day),to=midnight(firstDay+(i+1)*day);
+      const a=Math.max(first,from),b=Math.min(last,to);
+      if(b<a)continue;
+      ticks.push({time:(a+b)/2,label:dateLabel(a),anchor:'middle',dayBand:true,boundary:i?from:null});
+    }
+    return ticks;
+  }
   const ticks=[{time:first,label:dateLabel(first),anchor:'start'}];
   const step=Math.max(1,Math.ceil(days/6));
   for(let i=step;i<days;i+=step){
@@ -920,7 +933,8 @@
 }
   function historyVisibleAxisTicks(ticks,first,last,left,right){
   const width=right-left;
-  const positioned=ticks.map(t=>{const x=last===first?(left+right)/2:left+(t.time-first)/(last-first)*width;const labelWidth=t.label.length*5.8;return {...t,x,start:x-(t.anchor==='end'?labelWidth:t.anchor==='middle'?labelWidth/2:0),end:x+(t.anchor==='start'?labelWidth:t.anchor==='middle'?labelWidth/2:0)};});
+  const pos=time=>last===first?(left+right)/2:left+(time-first)/(last-first)*width;
+  const positioned=ticks.map(t=>{const labelWidth=t.label.length*6.1;const raw=pos(t.time),x=t.dayBand?Math.max(left+labelWidth/2,Math.min(right-labelWidth/2,raw)):raw;return {...t,x,boundaryX:Number.isFinite(t.boundary)?pos(t.boundary):null,start:x-(t.anchor==='end'?labelWidth:t.anchor==='middle'?labelWidth/2:0),end:x+(t.anchor==='start'?labelWidth:t.anchor==='middle'?labelWidth/2:0)};});
   if(positioned.length<=2)return positioned;
   const result=[positioned[0]],end=positioned[positioned.length-1];
   for(const t of positioned.slice(1,-1))if(t.start>=result[result.length-1].end+7&&t.end<=end.start-7)result.push(t);
@@ -936,7 +950,7 @@
     const W=560,H=215,L=60,R=14,T=12,B=31;const vals=pts.map(x=>x.value);const min=vals.length?Math.min(...vals):0,max=vals.length?Math.max(...vals):1,pad=range===1?Math.max((max-min)*.12,max*.001,.5):Math.max(max*.02,.5);const low=Math.max(0,min-pad),high=max+pad;const spread=Math.max(high-low,1);const first=pts.length?pointTime(pts[0]):0;const last=pts.length?pointTime(pts[pts.length-1]):0;const x=p=>pts.length===1?(L+W-R)/2:L+(pointTime(p)-first)/Math.max(last-first,1)*(W-L-R);const y=p=>T+(high-p.value)/spread*(H-T-B);
     let svg='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="'+gradientId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20ce91" stop-opacity=".28"/><stop offset="1" stop-color="#20ce91" stop-opacity=".01"/></linearGradient></defs>';
     for(let i=0;i<5;i++){const yy=T+i*(H-T-B)/4;svg+='<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="#28312d" stroke-width="1" stroke-dasharray="3 5"/>';if(vals.length){const v=high-i*spread/4;const label=range===1?'£'+v.toLocaleString('en-GB',{maximumFractionDigits:spread<10?2:0}):v>=1000?'£'+(v/1000).toFixed(1)+'k':'£'+v.toFixed(0);svg+='<text x="'+(L-8)+'" y="'+(yy+4)+'" text-anchor="end" font-size="10" fill="#8a9991">'+label+'</text>';}}
-    if(pts.length>1){const line=pts.map((p,i)=>(i?'L':'M')+x(p).toFixed(1)+','+y(p).toFixed(1)).join(' ');svg+='<path d="'+line+' L'+x(pts[pts.length-1])+','+(H-B)+' L'+x(pts[0])+','+(H-B)+' Z" fill="url(#'+gradientId+')"/><path d="'+line+'" fill="none" stroke="#32db9c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';historyVisibleAxisTicks(historyAxisTicks(first,last,range),first,last,L,W-R).forEach(t=>{svg+='<line x1="'+t.x+'" x2="'+t.x+'" y1="'+(H-B)+'" y2="'+(H-B+4)+'" stroke="#39443e"/><text x="'+t.x+'" y="'+(H-8)+'" font-size="10" fill="#8a9991" text-anchor="'+t.anchor+'">'+t.label+'</text>';});}
+    if(pts.length>1){const line=pts.map((p,i)=>(i?'L':'M')+x(p).toFixed(1)+','+y(p).toFixed(1)).join(' ');svg+='<path d="'+line+' L'+x(pts[pts.length-1])+','+(H-B)+' L'+x(pts[0])+','+(H-B)+' Z" fill="url(#'+gradientId+')"/><path d="'+line+'" fill="none" stroke="#32db9c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';const axisTicks=historyAxisTicks(first,last,range);historyVisibleAxisTicks(axisTicks,first,last,L,W-R).forEach(t=>{if(!t.dayBand)svg+='<line x1="'+t.x+'" x2="'+t.x+'" y1="'+(H-B)+'" y2="'+(H-B+4)+'" stroke="#39443e"/>';svg+='<text x="'+t.x+'" y="'+(H-8)+'" font-size="11" fill="#8a9991" text-anchor="'+t.anchor+'">'+t.label+'</text>';});for(const t of axisTicks){if(t.dayBand&&Number.isFinite(t.boundary)&&t.boundary>first&&t.boundary<last){const xx=L+(t.boundary-first)/(last-first)*(W-L-R);svg+='<line x1="'+xx+'" x2="'+xx+'" y1="'+(H-B)+'" y2="'+(H-B+5)+'" stroke="#39443e"/>';}}}
     if(pts.length){const p=pts[pts.length-1];svg+='<circle cx="'+x(p)+'" cy="'+y(p)+'" r="4" fill="#32db9c" stroke="#122c21" stroke-width="2"/>';}
     for(const p of pts.filter(x=>x.trade)){const t=p.trade,color=t.side==='buy'?'#32db9c':'#f29b9b';svg+='<circle cx="'+x(p)+'" cy="'+y(p)+'" r="5" fill="'+color+'" stroke="#122c21" stroke-width="1.5"><title>'+(t.opening?'Opening purchase ':t.side==='buy'?'Buy ':'Sell ')+(t.amount===null?'Cost unknown':money(t.amount))+' · '+t.date+'</title></circle>';}
     if(pts.length<2){svg+='<text x="'+((L+W-R)/2)+'" y="'+(H-14)+'" text-anchor="middle" font-size="12" fill="#8a9991">'+(pts.length?'Trend appears after the next valuation':'Add balances to start tracking')+'</text>';}
