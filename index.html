@@ -878,13 +878,18 @@
   if(d.apr==null||d.apr===''||!Number.isFinite(Number(d.apr))||Number(d.apr)<0)return {ok:false,reason:'Enter the APR to calculate remaining interest and payoff date.'};
   if(!payment)return {ok:false,reason:'Enter a monthly repayment to calculate a payoff date.'};
   let due=validScheduleDate(d.next)&&d.next>=today?d.next:debtDateInMonth(today,day);if(due<today)due=nextScheduleDate(due,day);
-  const first=scheduledDebtPayment({...d,balance,payment});
+  let prev=today,first=null,yearStartBalance=balance;
+  const logAnnual=Math.log1p(Number(d.apr)/100);
   for(let i=0;i<1200;i++){
-    const p=scheduledDebtPayment({...d,balance,payment});
-    if(p.balance>=balance)return {ok:false,reason:'Monthly payment does not cover interest sufficiently to reduce the balance.',next:first};
+    const days=Math.max(0,(Date.parse(due)-Date.parse(prev))/86400000);
+    const periodInterest=liabilityAmount(balance*Math.expm1(logAnnual*days/365));
+    const amount=Math.min(payment,liabilityAmount(balance+periodInterest));
+    const p={amount,interest:periodInterest,principal:Math.round((amount-periodInterest)*100)/100,balance:liabilityAmount(balance+periodInterest-amount)};
+    if(!first)first=p;
     balance=p.balance;interest=liabilityAmount(interest+p.interest);total=liabilityAmount(total+p.amount);months++;finalPayment=p.amount;date=due;
     if(!balance)return {ok:true,months,interest,total,finalPayment,date,oneOff,next:first};
-    due=nextScheduleDate(due,day);
+    if(months%12===0){if(balance>=yearStartBalance)return {ok:false,reason:'Monthly repayments are not sufficient to reduce the balance over a year.',next:first};yearStartBalance=balance;}
+    prev=due;due=nextScheduleDate(due,day);
   }
   return {ok:false,reason:'Estimated term exceeds 100 years. Increase the monthly repayment.',next:first};
 }
@@ -912,7 +917,7 @@
     const cell=document.createElement('div'),caption=document.createElement('span'),value=document.createElement('strong');caption.textContent=label;value.className='private-figure';value.textContent='—';cell.append(caption,value);results.append(cell);scenario[key]=value;
   }
   sim.append(results);const simNote=document.createElement('p');simNote.className='small-copy';simNote.setAttribute('role','status');sim.append(simNote);root.append(sim);
-  const note=document.createElement('p');note.className='small-copy';note.textContent='Estimates use current principal, fixed APR ÷ 12 and monthly payments. Actual lender interest, settlement figures and payment dates may differ. No changes to cash, debt, budget or history are made by this calculator.';root.append(note);
+  const note=document.createElement('p');note.className='small-copy';note.textContent='Forecast estimates use the outstanding balance as of today, effective annual APR converted to the actual days between payments (365-day basis), and fixed repayments. Lender rates, interest rounding, settlement quotes and exact schedules may differ. Automatic tracked-cash repayments use a separate monthly estimate. This calculator does not change cash, debt, budget or history.';root.append(note);
   const control={root,setup,cells,warning,sim,inputs,scenario,simNote};for(const input of Object.values(inputs))input.addEventListener('input',()=>{const d=state.liabilities.find(x=>x.id===id);if(d)renderDebtForecast(d,control);});
   return control;
 }
@@ -1899,7 +1904,7 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   cloudUI();updateInvestmentForm();loadState();initRecovery();saveState();renderAll();initCloud().then(()=>{applyFundCatalog();refreshFundCatalog();refreshProperty();previewStock();refreshStockPrices();});refreshPrices(false);refreshIsa();refreshProperty();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=78').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=79').then(reg=>reg.update()).catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderAll();if(cloudEnabled)loadCloudIntraday();refreshFundCatalog();refreshDynamicFunds(true);refreshProperty();}});setInterval(()=>{if(document.visibilityState==='visible'){refreshDynamicFunds();refreshFundCatalog();}},120000);window.addEventListener('online',()=>{refreshFundCatalog();refreshDynamicFunds(true);});
   setInterval(()=>{if(document.visibilityState==='visible'){autoIsaNow();renderAll();if(cloudEnabled)loadCloudIntraday();refreshPrices(false);refreshIsa();refreshProperty();}},5*60*1000);
 })();
