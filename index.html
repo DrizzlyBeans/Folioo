@@ -284,7 +284,7 @@
           <div id="performanceChart" class="performance-chart" role="img" aria-label="Recorded portfolio history"></div>
           <div class="chart-foot"><span class="history-period" style="margin-right:auto"></span><span>GBP</span></div><div id="mistakenEntryRepairs" class="private-detail" hidden></div></article>
         <article class="card allocation-card" id="dashboardAllocation"><div class="chart-header"><div><h2>Asset allocation</h2><p>Investments, cash and included positive property equity</p></div><span class="pill neutral">GBP</span></div>
-          <div class="allocation-wrap"><div class="donut" id="allocationBar"><div class="donut-center"><span>Allocated value</span><strong id="allocationTotal">£—</strong></div></div><div class="legend" id="allocationLegend"></div></div><div id="allocationPropertySummary" class="isa-split hide"><div><span>Property value</span><strong id="allocationPropertyValue">£—</strong></div><div><span>Mortgage outstanding</span><strong id="allocationMortgageDebt">£—</strong></div><div><span>Net worth incl. property</span><strong id="allocationNetWorth">£—</strong></div></div><p id="allocationEquityNote" class="small-copy private-detail"></p><label class="auto-isa-toggle"><input id="overviewPropertyToggle" type="checkbox"> Include property equity in dashboard</label></article>
+          <div class="allocation-wrap"><div class="donut" id="allocationBar"><div class="donut-center"><span>Allocated value</span><strong id="allocationTotal">£—</strong></div></div><div class="legend" id="allocationLegend"></div></div><div id="allocationPropertySummary" class="isa-split hide"><div><span>Property value</span><strong id="allocationPropertyValue">£—</strong></div><div><span>Mortgage outstanding</span><strong id="allocationMortgageDebt">£—</strong></div><div><span>Net worth incl. property</span><strong id="allocationNetWorth">£—</strong></div></div><label class="auto-isa-toggle"><input id="overviewPropertyToggle" type="checkbox"> Include property equity in dashboard</label></article>
       </div>
       <div class="section-head"><div><h2>Your holdings</h2><p>Latest available valuations</p></div><span class="pill neutral" id="snapshotStatus">Initial setup required</span></div>
       <div class="card privacy-holdings-placeholder">Holdings hidden</div><div class="holdings-grid">
@@ -298,7 +298,7 @@
         <details class="card debit-card hide fold-card" id="overviewDebitCard"><summary class="fold-summary"><span class="fold-label"><strong>Next ISA direct debit</strong></span><span id="nextDebitDate" class="fold-number private-detail">Monthly</span><span class="fold-chevron" aria-hidden="true"></span></summary><div class="fold-body"><div class="submetric" id="nextDebitCountdown">Import your contribution schedule</div>
           <div class="debit-bottom"><div><span class="small-copy">Annual contribution pace</span><br><strong id="annualIsa">£—</strong></div><div style="text-align:right"><span class="small-copy">Monthly amount</span><br><strong id="debitAmount">£—</strong></div></div>
         </div></details>
-        <article class="card" id="dashboardCashFlow"><div class="fold-summary cash-flow-header"><span class="fold-label"><strong>Monthly cash flow</strong><span>Income vs planned spending</span></span><span id="dashboardSurplus" class="fold-number private-figure">£—</span></div><div class="cash-flow-body"><div class="cash-flow"><div><span>Income</span><strong id="overviewIncome">£—</strong></div><div class="cash-track"><i id="incomeBar"></i></div><div><span>Planned outgoings</span><strong id="overviewExpenses">£—</strong></div><div class="cash-track outgoings"><i id="expenseBar"></i></div></div><p class="small-copy private-detail" id="dashboardCashFlowNote"></p></div></article>
+        <article class="card" id="dashboardCashFlow"><div class="fold-summary cash-flow-header"><span class="fold-label"><strong>Monthly cash flow</strong><span>Income vs planned spending</span></span><span id="dashboardSurplus" class="fold-number private-figure">£—</span></div><div class="cash-flow-body"><div class="cash-flow"><div><span>Income</span><strong id="overviewIncome">£—</strong></div><div class="cash-track"><i id="incomeBar"></i></div><div><span>Planned outgoings</span><strong id="overviewExpenses">£—</strong></div><div class="cash-track outgoings"><i id="expenseBar"></i></div></div></div></article>
       </div>
       <p class="small-copy">The historical chart tracks investments and cash only. The dashboard total includes combined property equity when enabled; allocation shows positive equity only. Negative equity reduces the dashboard total when enabled. Changes in portfolio value include contributions and withdrawals, not just investment returns.</p>
       <div class="data-note"><strong>Data handling:</strong> balances are stored in this browser on this device. Public market prices update supported holdings; a fixed public list of coin IDs and a public stock-price file are requested, never your quantities, balances or selected stock tickers. Your accounts are not connected.</div>
@@ -1019,7 +1019,7 @@
     renderAllocation(taoValue);
     document.getElementById('overviewIncome').textContent=money(totalIncome());
     document.getElementById('overviewExpenses').textContent=money(totalExpenses());
-    const surplus=totalIncome()-totalExpenses();document.getElementById('dashboardSurplus').textContent=money(surplus);document.getElementById('dashboardCashFlowNote').textContent=surplus>=0?'Remaining after planned outgoings: '+money(surplus):'Planned outgoings exceed income by '+money(-surplus);
+    const surplus=totalIncome()-totalExpenses();document.getElementById('dashboardSurplus').textContent=money(surplus);
     const scale=Math.max(1,totalIncome(),totalExpenses());
     document.getElementById('incomeBar').style.width=(totalIncome()/scale*100)+'%';
     document.getElementById('expenseBar').style.width=(totalExpenses()/scale*100)+'%';
@@ -1032,7 +1032,7 @@
     document.getElementById('allocationPropertyValue').textContent=money(property);
     document.getElementById('allocationMortgageDebt').textContent=money(totals.debt);
     document.getElementById('allocationNetWorth').textContent=money(netWorthValue(isaAccountValue()+num(state.cash)+(taoValue||0)+investmentTotal(),equity));
-    document.getElementById('allocationEquityNote').textContent=(configured?(equity<0?'Negative property equity is deducted from net worth, not drawn as a pie slice.':'Property equity is property value less outstanding mortgage.'):'')+(liabilityTotal()>0?' Other liabilities reduce net worth but are not included in the asset allocation chart.':'');
+    
     const items=[{name:'ISA fund',value:isaMarketValue(),color:'#24d39a'},{name:'ISA cash',value:num(state.isaCash),color:'#72d9cd'},{name:'TAO',value:taoValue||0,color:'#668bf4'},{name:'Cash',value:num(state.cash),color:'#e7b860'},{name:'Property equity',value:state.showProperty?Math.max(0,equity):0,color:'#c4a16f'},...state.investments.map((x,i)=>({name:x.name,value:investmentValue(x)||0,color:ASSET_COLORS[i%ASSET_COLORS.length]}))].filter(x=>x.value>0);
     const total=items.reduce((sum,x)=>sum+x.value,0);const bar=document.getElementById('allocationBar');const legend=document.getElementById('allocationLegend');legend.innerHTML='';
     document.getElementById('allocationTotal').textContent=money(total);
@@ -1929,7 +1929,7 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   cloudUI();updateInvestmentForm();loadState();initRecovery();saveState();renderAll();initCloud().then(()=>{applyFundCatalog();refreshFundCatalog();refreshProperty();previewStock();refreshStockPrices();});refreshPrices(false);refreshIsa();refreshProperty();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=84').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=85').then(reg=>reg.update()).catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderAll();if(cloudEnabled)loadCloudIntraday();refreshFundCatalog();refreshDynamicFunds(true);refreshProperty();}});setInterval(()=>{if(document.visibilityState==='visible'){refreshDynamicFunds();refreshFundCatalog();}},120000);window.addEventListener('online',()=>{refreshFundCatalog();refreshDynamicFunds(true);});
   setInterval(()=>{if(document.visibilityState==='visible'){autoIsaNow();renderAll();if(cloudEnabled)loadCloudIntraday();refreshPrices(false);refreshIsa();refreshProperty();}},5*60*1000);
 })();
