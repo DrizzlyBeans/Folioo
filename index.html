@@ -279,7 +279,7 @@
   <main>
     <section class="view active" id="view-overview">
       <div class="analytics-grid">
-        <article class="card performance-card" id="dashboardPerformance"><div class="chart-header"><div><h2>Investment &amp; cash performance</h2><p id="datedDebtChartNote" class="hide">Less dated liabilities · earlier debt balances estimated</p></div><div class="range-picker" aria-label="Chart range"><button type="button" data-range="1" class="active">1D</button><button type="button" data-range="7">1W</button><button type="button" data-range="30">1M</button><button type="button" data-range="90">3M</button><button type="button" data-range="365">1Y</button><button type="button" data-range="0">All</button></div></div>
+        <article class="card performance-card" id="dashboardPerformance"><div class="chart-header"><div><h2>Investment &amp; cash performance</h2><p id="datedDebtChartNote" class="hide">Less dated liabilities · earlier debt balances estimated · latest value uses available prices</p></div><div class="range-picker" aria-label="Chart range"><button type="button" data-range="1" class="active">1D</button><button type="button" data-range="7">1W</button><button type="button" data-range="30">1M</button><button type="button" data-range="90">3M</button><button type="button" data-range="365">1Y</button><button type="button" data-range="0">All</button></div></div>
           <div class="chart-summary"><strong id="chartValue">£—</strong><span id="chartChange" class="muted">Recording starts today</span></div>
           <div id="performanceChart" class="performance-chart" role="img" aria-label="Recorded portfolio history"></div>
           <div class="chart-foot"><span class="history-period" style="margin-right:auto"></span><span>GBP</span></div><div id="mistakenEntryRepairs" class="private-detail" hidden></div></article>
@@ -1035,7 +1035,18 @@
     p.investments=p.investments.filter(x=>x.id!==id);
     saveState();renderAll();if(latest)recordManualSnapshot();investNotice(latest?'Mistaken entry undone. Portfolio history repaired.':'Holding removed. Previous portfolio history retained.');
   }
-  function historyPoints(range,daily,holding=null){const points=combinedChartPoints(daily,state.intraday,state.refreshHistory,state.trades,holding,Date.now(),range);const corrected=correctedChartPoints(excludeMistakenPoints(points,state.mistakenEntries,holding),state.tradeCorrections,holding);return holding===null?debtChartPoints(corrected,state.liabilities):corrected;}
+  // Display the current dated-debt value without waiting for a fresh market snapshot.
+  // Use available asset prices for this display-only endpoint; do not rewrite recorded history.
+  function withCurrentDatedDebtPoint(points,liabilities,currentValue,now=Date.now()){
+    const dated=(liabilities||[]).filter(d=>d.startDate);
+    if(!dated.length||!Number.isFinite(currentValue)||currentValue<0)return points;
+    const date=londonDate(new Date(now)),last=points[points.length-1];
+    const latestDebtChange=dated.reduce((max,d)=>(d.balanceHistory||[]).reduce((m,h)=>Math.max(m,Date.parse(h.at)||0),max),0);
+    if(last&&last.time>=latestDebtChange&&last.value===currentValue&&last.date===date)return points;
+    const point={date,time:now,order:3,value:currentValue,current:true};
+    return [...points,point].sort((a,b)=>a.time-b.time||a.order-b.order);
+}
+  function historyPoints(range,daily,holding=null){const now=Date.now(),points=combinedChartPoints(daily,state.intraday,state.refreshHistory,state.trades,holding,now,range);const corrected=correctedChartPoints(excludeMistakenPoints(points,state.mistakenEntries,holding),state.tradeCorrections,holding);if(holding!==null)return corrected;const dated=(state.liabilities||[]).some(d=>d.startDate);const current=dated?tradePortfolioValue():null;return debtChartPoints(withCurrentDatedDebtPoint(corrected,state.liabilities,current,now),state.liabilities);}
   function recordManualSnapshot(){if(!freshCryptoSnapshot(state))return false;const total=tradePortfolioValue();if(total===null||!Number.isFinite(total)||total<0||(!total&&!state.history.length))return false;const assets={},active=activeInvestmentIds(state);for(const id of active){const h=tradeHolding(id);if(h&&typeof h.accountValue==='number'&&Number.isFinite(h.accountValue)&&h.accountValue>=0)assets[id]=tradeRound(h.accountValue);}let now=Date.now();while((state.refreshHistory||[]).some(r=>Date.parse(r.at)===now))now++;state.refreshHistory=mergeRefreshHistory(state.refreshHistory,[{at:new Date(now).toISOString(),value:tradeRound(total),assets,prices:snapshotPrices()}],active);saveState();renderHistory();renderAssetHistory();return true;}
   function recordSnapshot(value,taoValue){
     if(value<0||!Number.isFinite(value)||missingPrices()||(!value&&!state.history.length))return;
