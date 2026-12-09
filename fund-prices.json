@@ -3,16 +3,16 @@
   "quotes": {
     "GB00B0CNH163": {
       "currency": "GBP",
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "name": "L&G Global Technology Index Trust I GBP Acc",
-      "nav": 2.392,
+      "nav": 2.386,
       "source": "https://www.fidelity.co.uk/factsheet-data/factsheet/GB00B0CNH163-legal--general-global-tech-index-i-acc/key-statistics"
     },
     "GB00B0CNH387": {
       "currency": "GBP",
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "name": "L&G Global Health & Pharmaceuticals Index Trust I Acc",
-      "nav": 1.6059999999999999,
+      "nav": 1.6,
       "source": "https://www.fidelity.co.uk/factsheet-data/factsheet/GB00B0CNH387-legal--general-glb-hlthpharm-ind-i-acc/performance"
     },
     "GB00B3TYHH97": {
