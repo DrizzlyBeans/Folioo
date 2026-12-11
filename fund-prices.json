@@ -3,44 +3,44 @@
   "quotes": {
     "GB00B0CNH163": {
       "currency": "GBP",
-      "date": "2026-12-09",
+      "date": "2026-12-10",
       "name": "L&G Global Technology Index Trust I GBP Acc",
-      "nav": 2.386,
+      "nav": 2.412,
       "source": "https://www.fidelity.co.uk/factsheet-data/factsheet/GB00B0CNH163-legal--general-global-tech-index-i-acc/key-statistics"
     },
     "GB00B0CNH387": {
       "currency": "GBP",
-      "date": "2026-12-09",
+      "date": "2026-12-10",
       "name": "L&G Global Health & Pharmaceuticals Index Trust I Acc",
-      "nav": 1.6,
+      "nav": 1.5759999999999998,
       "source": "https://www.fidelity.co.uk/factsheet-data/factsheet/GB00B0CNH387-legal--general-glb-hlthpharm-ind-i-acc/performance"
     },
     "GB00B3TYHH97": {
       "currency": "GBP",
-      "date": "2026-12-09",
+      "date": "2026-12-10",
       "name": "Vanguard LifeStrategy 60% GBP Acc",
-      "nav": 299.7927,
+      "nav": 297.675,
       "source": "https://www.vanguard.co.uk/professional/product/fund/lifestrategy/9241/lifestrategy-60-equity-fund-accumulation-shares"
     },
     "GB00B4PQW151": {
       "currency": "GBP",
-      "date": "2026-12-09",
+      "date": "2026-12-10",
       "name": "Vanguard LifeStrategy 80% GBP Acc",
-      "nav": 383.4343,
+      "nav": 379.5997,
       "source": "https://www.vanguard.co.uk/professional/product/fund/lifestrategy/9244/lifestrategy-80-equity-fund-gbp-acc"
     },
     "GB00B5B71Q71": {
       "currency": "GBP",
-      "date": "2026-12-09",
+      "date": "2026-12-10",
       "name": "Vanguard US Equity Index GBP Acc",
-      "nav": 1256.3416,
+      "nav": 1230.5155,
       "source": "https://www.vanguard.co.uk/professional/product/fund/equity/9218/us-equity-index-fund-gbp-acc"
     },
     "GB00BZ82ZY13": {
       "currency": "GBP",
-      "date": "2026-12-09",
+      "date": "2026-12-10",
       "name": "Vanguard Global Emerging Markets Fund GBP Acc",
-      "nav": 307.5423,
+      "nav": 309.0575,
       "source": "https://www.vanguard.co.uk/professional/product/fund/equity/9413/global-emerging-markets-gbp-accumulation-shares"
     }
   }
