@@ -233,6 +233,7 @@
   
     .hero-main{flex-direction:column;gap:5px}.net-worth-breakdown{width:100%;box-sizing:border-box}.net-worth-label{display:block;color:var(--muted);font-size:12px;font-weight:650;letter-spacing:.04em;text-align:center}.net-worth-note{text-align:center;font-size:11px;color:var(--muted);margin-top:4px}.net-worth-breakdown{display:grid;gap:6px;margin:12px auto 0;max-width:420px;border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--muted)}.net-worth-breakdown>span{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left}.net-worth-breakdown strong{font-size:13px;color:var(--text);white-space:nowrap}.net-worth-breakdown #netWorthOtherDebt,.debt-negative{color:#e9a0a0!important}.debt-list,.debt-editor-rows{display:grid;gap:9px}.debt-list-row{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px;border-bottom:1px solid var(--line);padding:8px 0}.debt-list-row span{min-width:0;overflow-wrap:anywhere}.debt-list-row strong{white-space:nowrap}.debt-row-label{display:grid;gap:4px}.debt-row-heading{font-weight:600}.debt-row-schedule{font-size:11px;color:var(--muted)}.debt-list-row .debt-row-date{white-space:nowrap;overflow-wrap:normal;display:inline-block}.debt-row-status{display:block}.debt-form{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:9px;margin-bottom:12px}.debt-form input,.debt-form select,.debt-editor-rows input,.debt-editor-rows select{min-width:0;width:100%}.debt-form .auto-isa-toggle input,.debt-editor-rows .auto-isa-toggle input{width:auto}.debt-editor-rows .card{padding:12px}.debt-readonly{font-size:13px;color:var(--muted);margin-bottom:10px}.debt-editor-rows .debt-payment-actions{margin-bottom:10px}.debt-edit-fields{display:grid;gap:12px;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.debt-edit-fields .field-grid{min-width:0}.debt-edit-fields input[type=date]{box-sizing:border-box;max-width:100%;min-width:0}.debt-edit-fields .small-copy{margin:0}#dashboardDebtPanel .fold-label>.debt-interest-inline{color:var(--warn);font-size:11px;line-height:1.35;overflow-wrap:anywhere}#dashboardInterestMissing{display:block;color:var(--muted);font-size:10px;margin-top:3px}.privacy-mode #dashboardInterestNotice{display:none!important}.debt-add-panel{margin-top:12px}.debt-add-panel>summary{list-style:none;cursor:pointer;text-align:center;display:block}.debt-add-panel>summary::-webkit-details-marker{display:none}.debt-add-panel[open]>summary{margin-bottom:12px}.debt-add-body>.small-copy{margin:8px 0 12px}.debt-add-panel:not([open])>.debt-add-body{display:none}.debt-add-body .debt-form{margin-bottom:0}.privacy-mode .debt-negative{color:transparent!important}
   
+    .balance-view-picker{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:9px;margin:0 auto 8px;max-width:100%}.balance-view-picker button{background:transparent;border:0;border-radius:6px;color:var(--muted);font:inherit;font-size:12px;font-weight:650;padding:7px 15px;cursor:pointer;white-space:nowrap}.balance-view-picker button[aria-pressed="true"]{background:#1b372b;color:#6ce1b2}.balance-view-picker button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.privacy-mode .balance-view-picker{visibility:hidden}.assets-dashboard #dashboardDebtPanel,.assets-dashboard #allocationPropertySummary>div:nth-child(n+2){display:none!important}
     .cash-flow-header{cursor:default}.cash-flow-body{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}.cash-flow-body .cash-flow{margin-top:12px}
   
     .trade-ledger{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.trade-ledger summary{cursor:pointer;font-weight:600;font-size:13px}.trade-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.trade-row>div{min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}.trade-row span{font-size:11px;color:var(--muted)}.trade-row>strong{white-space:nowrap}.fold-actions{flex-wrap:wrap}
@@ -274,12 +275,12 @@
     <button class="tab" data-tab="settings">Settings</button>
   </nav>
   <section class="hero" id="balanceHero" aria-label="Net worth">
-    <div class="hero-main"><span class="net-worth-label" id="netWorthLabel">Net worth</span><h1 id="totalAssets">£—</h1><div class="net-worth-note" id="netWorthScope"></div><div class="net-worth-breakdown hide" id="netWorthDebtBreakdown"><span>Assets &amp; included property equity <strong class="private-figure" id="netWorthBeforeDebt">£—</strong></span><span>Other liabilities <strong class="private-figure" id="netWorthOtherDebt">−£—</strong></span></div></div>
+    <div class="hero-main"><div class="balance-view-picker" role="group" aria-label="Dashboard balance view"><button type="button" data-balance-view="net" aria-pressed="true">Net worth</button><button type="button" data-balance-view="assets" aria-pressed="false">Assets</button></div><span class="net-worth-label" id="netWorthLabel">Net worth</span><h1 id="totalAssets">£—</h1><div class="net-worth-note" id="netWorthScope"></div><div class="net-worth-breakdown hide" id="netWorthDebtBreakdown"><span>Assets &amp; included property equity <strong class="private-figure" id="netWorthBeforeDebt">£—</strong></span><span>Other liabilities <strong class="private-figure" id="netWorthOtherDebt">−£—</strong></span></div></div>
   </section>
   <main>
     <section class="view active" id="view-overview">
       <div class="analytics-grid">
-        <article class="card performance-card" id="dashboardPerformance"><div class="chart-header"><div><h2>Portfolio Performance</h2></div><div class="range-picker" aria-label="Chart range"><button type="button" data-range="1" class="active">1D</button><button type="button" data-range="7">1W</button><button type="button" data-range="30">1M</button><button type="button" data-range="90">3M</button><button type="button" data-range="365">1Y</button><button type="button" data-range="0">All</button></div></div>
+        <article class="card performance-card" id="dashboardPerformance"><div class="chart-header"><div><h2 id="dashboardHistoryTitle">Portfolio Performance</h2><p id="dashboardHistoryScope" class="hide">Financial assets only · excludes property</p></div><div class="range-picker" aria-label="Chart range"><button type="button" data-range="1" class="active">1D</button><button type="button" data-range="7">1W</button><button type="button" data-range="30">1M</button><button type="button" data-range="90">3M</button><button type="button" data-range="365">1Y</button><button type="button" data-range="0">All</button></div></div>
           <div class="chart-summary"><strong id="chartValue">£—</strong><span id="chartChange" class="muted">Recording starts today</span></div>
           <div id="performanceChart" class="performance-chart" role="img" aria-label="Recorded portfolio history"></div>
           <div class="chart-foot"><span class="history-period" style="margin-right:auto"></span><span>GBP</span></div><div id="mistakenEntryRepairs" class="private-detail" hidden></div></article>
@@ -999,13 +1000,37 @@
     const dueUTC = Date.UTC(due.getFullYear(),due.getMonth(),due.getDate());
     return {date:due,days:Math.round((dueUTC-todayUTC)/86400000)};
   }
+  const BALANCE_VIEW_KEY='folioo-dashboard-balance-view';
+  let balanceView='net';
+  try{if(localStorage.getItem(BALANCE_VIEW_KEY)==='assets')balanceView='assets';}catch(e){}
+  function renderBalanceView(knownTotal){
+    const assetsMode=balanceView==='assets',totals=propertyTotals(state),includedEquity=state.showProperty?totals.equity:0,otherDebt=liabilityTotal(),label=assetsMode?'Total assets':'Net worth',value=assetsMode?knownTotal+(state.showProperty?totals.value:0):netWorthValue(knownTotal,includedEquity),missing=missingPrices(),el=id=>document.getElementById(id);
+    document.documentElement.classList.toggle('assets-dashboard',assetsMode);
+    document.querySelectorAll('[data-balance-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.balanceView===balanceView)));
+    el('balanceHero').setAttribute('aria-label',label);
+    el('netWorthLabel').textContent=label;
+    el('totalAssets').textContent=money(value);
+    el('totalAssets').setAttribute('aria-label',(missing?'Partial '+label.toLowerCase()+', '+missing+' unpriced holdings':label)+': '+money(value));
+    el('netWorthScope').textContent=(missing?'Partial valuation · ':'')+(assetsMode?(!state.showProperty&&totals.count?'Before liabilities · excludes property':'Before liabilities'):(!state.showProperty&&totals.count?'Excludes property equity':'Assets less liabilities'));
+    el('netWorthDebtBreakdown').classList.toggle('hide',assetsMode||otherDebt===0);
+    el('netWorthBeforeDebt').textContent=money(knownTotal+includedEquity);
+    el('netWorthOtherDebt').textContent='−'+money(otherDebt);
+    el('dashboardHistoryTitle').textContent=assetsMode?'Assets history':'Portfolio Performance';
+    el('dashboardHistoryScope').classList.toggle('hide',!assetsMode);
+    el('performanceChart').setAttribute('aria-label',assetsMode?'Recorded financial assets history':'Recorded portfolio history');
+  }
+  function setBalanceView(view){
+    if(view!=='net'&&view!=='assets')return;
+    balanceView=view;try{localStorage.setItem(BALANCE_VIEW_KEY,view);}catch(e){}
+    renderBalanceView(isaAccountValue()+num(state.cash)+(activeTaoPrice()||0)*num(state.taoUnits)+investmentTotal());
+    renderHistory();
+  }
   function renderOverview() {
     document.getElementById('overviewIsaCard').classList.toggle('hide',!state.showIsa);document.getElementById('overviewTaoCard').classList.toggle('hide',!state.showTao);document.getElementById('overviewCashCard').classList.toggle('hide',!state.showCash);document.getElementById('overviewDebitCard').classList.toggle('hide',!state.showIsa);document.getElementById('overviewCash').textContent=money(state.cash);
     const taoPrice=activeTaoPrice(); const taoValue=taoPrice===null?null:num(state.taoUnits)*taoPrice;
     const knownTotal=isaAccountValue()+num(state.cash)+(taoValue||0)+investmentTotal();
     const accessible=isaAccountValue()+num(state.cash)+(taoValue||0);
-    const includedEquity=state.showProperty?propertyTotals(state).equity:0,otherDebt=liabilityTotal(),dashboardTotal=netWorthValue(knownTotal,includedEquity);document.getElementById('totalAssets').textContent=money(dashboardTotal);document.getElementById('netWorthScope').textContent=(missingPrices()?'Partial valuation · ': '')+(!state.showProperty&&propertyTotals(state).count?'Excludes property equity':'Assets less liabilities');document.getElementById('netWorthDebtBreakdown').classList.toggle('hide',otherDebt===0);document.getElementById('netWorthBeforeDebt').textContent=money(knownTotal+includedEquity);document.getElementById('netWorthOtherDebt').textContent='−'+money(otherDebt);renderOverviewProperties();
-    document.getElementById('totalAssets').setAttribute('aria-label',missingPrices()?'Partial net worth, '+missingPrices()+' unpriced holdings: '+money(dashboardTotal):'Net worth: '+money(dashboardTotal));
+    renderBalanceView(knownTotal);renderOverviewProperties();
     document.getElementById('overviewIsaProvider').textContent=state.isaProvider+' ISA';document.getElementById('overviewIsa').textContent=money(isaAccountValue());
     document.getElementById('overviewIsaCash').textContent=num(state.isaCash)>0?money(state.isaCash)+' awaiting investment':'';
     document.getElementById('overviewTao').textContent=taoValue===null?'Price pending':money(taoValue);
@@ -1174,7 +1199,7 @@
     const point={date,time:now,order:3,value:currentValue,current:true};
     return [...points,point].sort((a,b)=>a.time-b.time||a.order-b.order);
 }
-  function historyPoints(range,daily,holding=null){const now=Date.now(),points=combinedChartPoints(daily,state.intraday,state.refreshHistory,state.trades,holding,now,range);const corrected=correctedChartPoints(excludeMistakenPoints(points,state.mistakenEntries,holding),state.tradeCorrections,holding);if(holding!==null)return corrected;const dated=(state.liabilities||[]).some(d=>d.startDate);const current=dated?tradePortfolioValue():null;return debtChartPoints(withCurrentDatedDebtPoint(corrected,state.liabilities,current,now),state.liabilities);}
+  function historyPoints(range,daily,holding=null){const now=Date.now(),points=combinedChartPoints(daily,state.intraday,state.refreshHistory,state.trades,holding,now,range);const corrected=correctedChartPoints(excludeMistakenPoints(points,state.mistakenEntries,holding),state.tradeCorrections,holding);if(holding!==null||balanceView==='assets')return corrected;const dated=(state.liabilities||[]).some(d=>d.startDate);const current=dated?tradePortfolioValue():null;return debtChartPoints(withCurrentDatedDebtPoint(corrected,state.liabilities,current,now),state.liabilities);}
   function recordManualSnapshot(){if(!freshCryptoSnapshot(state))return false;const total=tradePortfolioValue();if(total===null||!Number.isFinite(total)||total<0||(!total&&!state.history.length))return false;const assets={},active=activeInvestmentIds(state);for(const id of active){const h=tradeHolding(id);if(h&&typeof h.accountValue==='number'&&Number.isFinite(h.accountValue)&&h.accountValue>=0)assets[id]=tradeRound(h.accountValue);}let now=Date.now();while((state.refreshHistory||[]).some(r=>Date.parse(r.at)===now))now++;state.refreshHistory=mergeRefreshHistory(state.refreshHistory,[{at:new Date(now).toISOString(),value:tradeRound(total),assets,prices:snapshotPrices()}],active);saveState();renderHistory();renderAssetHistory();return true;}
   function recordSnapshot(value,taoValue){
     if(value<0||!Number.isFinite(value)||missingPrices()||(!value&&!state.history.length))return;
@@ -1873,6 +1898,7 @@
   document.getElementById('addInvestmentForm').addEventListener('submit',e=>{e.preventDefault();addInvestment();});
   document.getElementById('assetHistorySelect').addEventListener('change',()=>{selectedAsset=document.getElementById('assetHistorySelect').value;renderAssetHistory();});
   document.querySelectorAll('[data-asset-range]').forEach(b=>b.addEventListener('click',()=>{assetRange=Number(b.dataset.assetRange);document.querySelectorAll('[data-asset-range]').forEach(el=>el.classList.toggle('active',el===b));renderAssetHistory();}));
+  document.querySelectorAll('[data-balance-view]').forEach(b=>b.addEventListener('click',()=>setBalanceView(b.dataset.balanceView)));
   document.getElementById('privacyToggle').addEventListener('click',()=>{privacyEnabled=!privacyEnabled;applyPrivacy();});
   document.getElementById('isaAutoEnabled').addEventListener('change',toggleAutoIsa);
   try{privacyEnabled=localStorage.getItem(PRIVACY_KEY)==='1';}catch(e){}applyPrivacy();
@@ -1933,7 +1959,7 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   cloudUI();updateInvestmentForm();loadState();initRecovery();saveState();renderAll();initCloud().then(()=>{applyFundCatalog();refreshFundCatalog();refreshProperty();previewStock();refreshStockPrices();});refreshPrices(false);refreshIsa();refreshProperty();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=87').then(reg=>reg.update()).catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=88').then(reg=>reg.update()).catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderAll();if(cloudEnabled)loadCloudIntraday();refreshFundCatalog();refreshDynamicFunds(true);refreshProperty();}});setInterval(()=>{if(document.visibilityState==='visible'){refreshDynamicFunds();refreshFundCatalog();}},120000);window.addEventListener('online',()=>{refreshFundCatalog();refreshDynamicFunds(true);});
   setInterval(()=>{if(document.visibilityState==='visible'){autoIsaNow();renderAll();if(cloudEnabled)loadCloudIntraday();refreshPrices(false);refreshIsa();refreshProperty();}},5*60*1000);
 })();
