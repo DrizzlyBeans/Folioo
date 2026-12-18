@@ -7,7 +7,12 @@ on:
       - '.github/workflows/fund-price.yml'
   schedule:
     - cron: '17 19 * * 1-5'
-    - cron: '41 7 * * 1-6'
+    # Retry every 30 minutes after the overnight NAV publication (UK local time).
+    # Offset checks from the hour to reduce scheduler congestion.
+    - cron: '35 1-7 * * 1-6'
+      timezone: 'Europe/London'
+    - cron: '5 2-8 * * 1-6'
+      timezone: 'Europe/London'
 permissions:
   contents: write
 concurrency:
