@@ -17,30 +17,30 @@
     },
     "GB00B3TYHH97": {
       "currency": "GBP",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "name": "Vanguard LifeStrategy 60% GBP Acc",
-      "nav": 299.8062,
+      "nav": 301.6571,
       "source": "https://www.vanguard.co.uk/professional/product/fund/lifestrategy/9241/lifestrategy-60-equity-fund-accumulation-shares"
     },
     "GB00B4PQW151": {
       "currency": "GBP",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "name": "Vanguard LifeStrategy 80% GBP Acc",
-      "nav": 383.3556,
+      "nav": 386.3833,
       "source": "https://www.vanguard.co.uk/professional/product/fund/lifestrategy/9244/lifestrategy-80-equity-fund-gbp-acc"
     },
     "GB00B5B71Q71": {
       "currency": "GBP",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "name": "Vanguard US Equity Index GBP Acc",
-      "nav": 1274.3196,
+      "nav": 1289.6961,
       "source": "https://www.vanguard.co.uk/professional/product/fund/equity/9218/us-equity-index-fund-gbp-acc"
     },
     "GB00BZ82ZY13": {
       "currency": "GBP",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "name": "Vanguard Global Emerging Markets Fund GBP Acc",
-      "nav": 308.6437,
+      "nav": 310.8458,
       "source": "https://www.vanguard.co.uk/professional/product/fund/equity/9413/global-emerging-markets-gbp-accumulation-shares"
     }
   }
