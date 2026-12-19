@@ -731,16 +731,60 @@
     document.getElementById('isaQuoteStatus').textContent=label;
     document.getElementById('overviewIsaQuote').textContent=label;
   }
-  async function refreshIsa(){
+  let isaRefreshRequest=null;
+  function validIsaQuote(q,now=new Date()){
+    const today=londonDate(now);
+    return q?.isin==='GB00BD3RZ582'&&q.currency==='GBP'&&Number.isFinite(q.nav)&&q.nav>0&&q.nav<100000&&validScheduleDate(q.date)&&q.date<=today&&Date.parse(today)-Date.parse(q.date)<=7*86400000;
+  }
+  function selectIsaQuote(results){
+    // Choose newest confirmed valuation date, not the latest network response.
+    let best=null;
+    for(const result of results){
+      if(result.status!=='fulfilled')continue;
+      const candidate=result.value;
+      if(!best||candidate.q.date>best.q.date||(candidate.q.date===best.q.date&&candidate.priority>best.priority))best=candidate;
+    }
+    return best?.q||null;
+  }
+  async function getIsaQuote(url,live,priority){
+    const options={cache:'no-store',signal:AbortSignal.timeout(live?26000:12000)};
+    if(live){options.method='POST';options.headers={apikey:CLOUD_KEY,'Content-Type':'application/json'};options.body='{}';}
+    const r=await fetch(url,options);
+    if(!r.ok)throw Error('Fund quote unavailable');
+    const q=await r.json();
+    if(!validIsaQuote(q))throw Error('Invalid NAV');
+    return {q,priority:live?(q.status==='verified'?3:0):priority};
+  }
+  function applyIsaQuote(p,q){
+    if(!q||!validIsaQuote(q)||p.isaNavDate&&q.date<p.isaNavDate)return false;
+    let changed=false;
+    if(p.isaNav!==q.nav||p.isaNavDate!==q.date){p.isaNav=q.nav;p.isaNavDate=q.date;changed=true;}
+    for(const item of p.investments){
+      if(item.fundIsin===q.isin&&item.priceMode!=='manual'&&(!item.quoteDate||q.date>=item.quoteDate)&&(item.livePrice!==q.nav||item.quoteDate!==q.date)){
+        item.livePrice=q.nav;item.quoteDate=q.date;changed=true;
+      }
+    }
+    return changed;
+  }
+  async function runIsaRefresh(){
     refreshFundCatalog();
     try{
-      const r=await fetch('https://raw.githubusercontent.com/DrizzlyBeans/Folioo/main/fund-price.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});
-      if(!r.ok)throw Error('Fund quote unavailable');
-      const q=await r.json();
-      if(q.isin!=='GB00BD3RZ582'||q.currency!=='GBP'||!Number.isFinite(q.nav)||q.nav<=0||!/^\d{4}-\d{2}-\d{2}$/.test(q.date)||!Number.isFinite(Date.parse(q.date))||Date.parse(q.date)>Date.now())throw Error('Invalid NAV');
-      if(!state.isaNavDate||q.date>=state.isaNavDate){state.isaNav=q.nav;state.isaNavDate=q.date;for(const item of state.investments){if(item.fundIsin===q.isin&&item.priceMode!=='manual'&&(!item.quoteDate||q.date>=item.quoteDate)){item.livePrice=q.nav;item.quoteDate=q.date;}}saveState();}updateInvestmentForm();
-      renderAll();return true;
+      const stamp=Date.now();
+      const results=await Promise.allSettled([
+        getIsaQuote(CLOUD_URL+'/functions/v1/folioo-vanguard-nav',true,0),
+        getIsaQuote('https://raw.githubusercontent.com/DrizzlyBeans/Folioo/main/fund-price.json?refresh='+stamp,false,2),
+        getIsaQuote('./fund-price.json?refresh='+stamp,false,1)
+      ]);
+      const q=selectIsaQuote(results);
+      if(!q){renderIsaQuote();return false;}
+      if(applyIsaQuote(state,q))saveState();
+      updateInvestmentForm();renderAll();return true;
     }catch(e){renderIsaQuote();return false;}
+  }
+  async function refreshIsa(){
+    if(isaRefreshRequest)return isaRefreshRequest;
+    isaRefreshRequest=runIsaRefresh();
+    try{return await isaRefreshRequest;}finally{isaRefreshRequest=null;}
   }
   function activeTaoPrice() { return num(state.taoLivePrice) > 0 ? num(state.taoLivePrice) : (num(state.taoManualPrice) > 0 ? num(state.taoManualPrice) : null); }
   function investmentPrice(item){return (item.coin||item.stockTicker||item.fundIsin)&&item.priceMode!=='manual'&&num(item.livePrice)>0?num(item.livePrice):num(item.manualPrice)>0?num(item.manualPrice):null;}
@@ -1963,8 +2007,8 @@
     if(el.matches('[data-field]'))updateField(el.dataset.field,el.value);
   });
   cloudUI();updateInvestmentForm();loadState();initRecovery();saveState();renderAll();initCloud().then(()=>{applyFundCatalog();refreshFundCatalog();refreshProperty();previewStock();refreshStockPrices();});refreshPrices(false);refreshIsa();refreshProperty();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=90').then(reg=>reg.update()).catch(()=>{});
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderAll();if(cloudEnabled)loadCloudIntraday();refreshFundCatalog();refreshDynamicFunds(true);refreshProperty();}});setInterval(()=>{if(document.visibilityState==='visible'){refreshDynamicFunds();refreshFundCatalog();}},120000);window.addEventListener('online',()=>{refreshFundCatalog();refreshDynamicFunds(true);});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=91').then(reg=>reg.update()).catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderAll();if(cloudEnabled)loadCloudIntraday();refreshIsa();refreshDynamicFunds(true);refreshProperty();}});setInterval(()=>{if(document.visibilityState==='visible'){refreshDynamicFunds();refreshFundCatalog();}},120000);window.addEventListener('online',()=>{refreshIsa();refreshDynamicFunds(true);});window.addEventListener('pageshow',e=>{if(e.persisted)refreshIsa();});
   setInterval(()=>{if(document.visibilityState==='visible'){autoIsaNow();renderAll();if(cloudEnabled)loadCloudIntraday();refreshPrices(false);refreshIsa();refreshProperty();}},5*60*1000);
 })();
 </script>
